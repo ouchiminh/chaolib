@@ -40,7 +40,7 @@ constexpr auto power(E&& base, F exp) noexcept
 /// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
 /// </summary>
 /// <returns>d = ax + byとなるような{d, x, y}</returns>
-template<class Int>
+template<detail::expression Int>
 constexpr auto ex_gcd(Int a, Int b)
 -> std::tuple<Int, Int, Int>
 {

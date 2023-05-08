@@ -92,8 +92,9 @@ public:
     static constexpr unsigned int size = byte_length;
 
 public:
-    constexpr int_representation() = default;
-    constexpr int_representation(const int_representation&) = default;
+    constexpr int_representation()
+        : poly{ 0 }
+    {}
     template<unsigned int Other>
     int_representation& operator=(const int_representation<Other>& other) & noexcept {
         return cpy<sign::mp_unsigned, Other>(other);
@@ -103,25 +104,25 @@ public:
     constexpr int_representation& operator=(T i) & noexcept {
         if (std::is_signed_v<T> && i < 0) {
             // std::memset(poly.data(), ~0, poly_byte_length);
-            for(auto& i : poly) i = ~0ull;
+            for(auto& i : poly) i = ~(std::uint64_t)(0);
             poly[0] &= (std::make_signed_t<coeff_type>)i;
         } else {
             // std::memset(poly.data(), 0, poly_byte_length);
-            for(auto& i : poly) i = 0ull;
+            for(auto& i : poly) i = (std::uint64_t)(0);
             poly[0] |= (std::make_unsigned_t<coeff_type>)(std::make_unsigned_t<T>)i;
         }
         return *this;
     }
     int_representation& operator=(bool i) & noexcept {
         // std::memset(poly.data(), 0, poly_byte_length);
-        for(auto& i : poly) i = 0ull;
+        for(auto& i : poly) i = (std::uint64_t)(0);
         poly[0] = i ? 1 : 0;
         return *this;
     }
 
     template<sign Sign, unsigned int Other>
     constexpr int_representation& cpy(const int_representation<Other>& src) & noexcept {
-        const coeff_type fill = (Sign == sign::mp_signed && src.msb()) ? ~0ull : 0;
+        const coeff_type fill = (Sign == sign::mp_signed && src.msb()) ? ~(std::uint64_t)(0) : 0;
         unsigned int i;
         for(i = 0u; i < std::min(length, src.length); ++i) {
             poly[i] = src.poly[i];
@@ -161,7 +162,7 @@ public:
         if (il.size() > coeff_length)
             throw std::length_error("initializer_list has invalid length" + ERR_PLACE);
         
-        auto i = 0ull;
+        auto i = (std::uint64_t)(0);
         for(auto k : il) poly[i++] = k;
     }
 
@@ -183,17 +184,17 @@ public:
     constexpr bool bitat(int i) const noexcept {
         constexpr unsigned int dig_bit_width = (CHAR_BIT * sizeof(coeff_type));
         static_assert(std::has_single_bit(dig_bit_width));
-        return poly[i / dig_bit_width] & (1ULL << (i & (dig_bit_width - 1))); 
+        return poly[i / dig_bit_width] & ((std::uint64_t)(1) << (i & (dig_bit_width - 1))); 
     }
     void bitset(int i) noexcept {
         constexpr unsigned int dig_bit_width = (CHAR_BIT * sizeof(coeff_type));
         static_assert(std::has_single_bit(dig_bit_width));
-        poly[i / dig_bit_width] |= (1ULL << (i & (dig_bit_width - 1))); 
+        poly[i / dig_bit_width] |= ((std::uint64_t)(1) << (i & (dig_bit_width - 1))); 
     }
     void bitreset(int i) noexcept {
         constexpr unsigned int dig_bit_width = (CHAR_BIT * sizeof(coeff_type));
         static_assert(std::has_single_bit(dig_bit_width));
-        poly[i / dig_bit_width] &= ((~0ULL - 1) << (i & (dig_bit_width - 1))); 
+        poly[i / dig_bit_width] &= ((~(std::uint64_t)(0) - 1) << (i & (dig_bit_width - 1))); 
     }
 
     /// @brief most significant bit

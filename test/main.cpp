@@ -5,5 +5,6 @@
 #include "test_modulus.hpp"
 #include "test_modint.hpp"
 #include "test_fundamental_mul_test.hpp"
+#include "test_ff_op.hpp"
 
 OUCHI_TEST_MAIN;

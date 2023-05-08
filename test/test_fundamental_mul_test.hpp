@@ -14,15 +14,15 @@
 #if 0
 OUCHI_TEST_CASE(int_representation_mul_digit_test128) {
     using namespace chao::detail;
-    std::uint64_t a = ~0ull, b = 2, dest;
+    std::uint64_t a = ~(std::uint64_t)(0), b = 2, dest;
     std::uint64_t destar[2];
     unsigned __int128 a128, b128;
     std::mt19937_64 r(std::random_device{}());
-    OUCHI_CHECK_EQUAL(naive_mul::mul(dest, a, b), 1ull);
-    OUCHI_CHECK_EQUAL(dest, ~0ull << 1);
+    OUCHI_CHECK_EQUAL(naive_mul::mul(dest, a, b), (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(dest, ~(std::uint64_t)(0) << 1);
     naive_mul::mul<2,1>(destar, &a, &b);
-    OUCHI_CHECK_EQUAL(destar[1], 1ull);
-    OUCHI_CHECK_EQUAL(destar[0], ~0ull << 1);
+    OUCHI_CHECK_EQUAL(destar[1], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(destar[0], ~(std::uint64_t)(0) << 1);
     for(auto i = 0u; i < 1000; ++i){
         a128 = a = r();
         b128 = b = r();

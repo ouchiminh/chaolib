@@ -23,7 +23,7 @@ public:
     /// @param a 左辺．
     /// @param b 右辺
     /// @return 繰り上がり
-    template<class Digit = std::uint64_t>
+    template<class Digit>
     static constexpr auto plus(Digit& a, Digit b) noexcept
     -> std::enable_if_t<std::is_fundamental_v<Digit> && std::is_unsigned_v<Digit>, bool>
     {
@@ -42,13 +42,14 @@ public:
         return c;
     }
     template<unsigned int Bits, std::integral Digit = typename int_representation<Bits>::coeff_type>
-    static constexpr auto plus(int_representation<Bits>& a, Digit b, unsigned int offset_in_coeff = 0) noexcept
+    static constexpr auto plus(int_representation<Bits>& a, Digit b, unsigned int offset_in_coeff = 0, Digit c = 0) noexcept
     -> std::enable_if_t<std::is_fundamental_v<Digit> && std::is_unsigned_v<Digit>, bool>
     {
+        c += plus<int_type>(a.poly[offset_in_coeff++], b);
         while(b && offset_in_coeff < a.coeff_length) {
-            b = plus(a.poly[offset_in_coeff++], b);
+            b = plus<int_type>(a.poly[offset_in_coeff++], c);
         }
-        return b;
+        return c;
     }
 
     /// @brief addition between 2 int_representation. First argument must have longer or same bit width.
@@ -82,7 +83,7 @@ public:
         using digit_t = typename int_representation<Bits>::coeff_type;
         digit_t carry = 1;
         unsigned int i;
-        constexpr digit_t expansion = ~0ull;
+        constexpr digit_t expansion = ~(std::uint64_t)(0);
         carry = impl_base::plus(a.poly[offset_in_coeff], carry);
         carry |= impl_base::plus(a.poly[offset_in_coeff], ~b);
         for(i = offset_in_coeff + 1; i < a.length; ++i) {
@@ -104,7 +105,7 @@ public:
     {
         using digit_t = typename int_representation<Bits1>::coeff_type;
         digit_t carry = 1;
-        constexpr digit_t expansion = ~0ull;
+        constexpr digit_t expansion = ~(std::uint64_t)(0);
         auto i = 0u;
         for(; i < b.coeff_length; ++i) {
             digit_t bcp = b.poly[i];
@@ -131,7 +132,7 @@ public:
             return msb(a, Len1) ? -1 : 1;
         }
         constexpr auto n = std::min(Len1, Len2), m = std::max(Len1, Len2);
-        const auto d = (Sign == sign::mp_signed && msb(b, Len2)) ? ~0ULL : 0;
+        const auto d = (Sign == sign::mp_signed && msb(b, Len2)) ? ~(std::uint64_t)(0) : 0;
         auto i = m;
         while(n != m && i-- > n) {
             if(a[i] != d) return (Sign == sign::mp_signed && msb(b, Len2)) ? -1 : 1;
@@ -154,7 +155,7 @@ public:
     static constexpr auto cmp(const int_representation<Bits1>& a, const int_representation<Bits2>& b) noexcept
     -> std::enable_if_t<(Bits1 >= Bits2), int>
     {
-        return cmp<Sign, a.length, b.length>(a.poly.data(), b.poly.data());
+        return cmp<Sign, Bits1 / 8 / 8, Bits2 / 8 / 8>(a.poly.data(), b.poly.data());
     }
     template<sign Sign, unsigned int Bits1, unsigned int Bits2>
     static constexpr auto cmp(const int_representation<Bits1>& a, const int_representation<Bits2>& b) noexcept
@@ -183,7 +184,7 @@ public:
             ++i;
         }
         if constexpr (Bits2 < Bits1) {
-            // typename int_representation<Bits1>::coeff_type fill_bit = (Signb == sign::mp_signed) && b.msb() ? ~0ull : 0;
+            // typename int_representation<Bits1>::coeff_type fill_bit = (Signb == sign::mp_signed) && b.msb() ? ~(std::uint64_t)(0) : 0;
             auto fill_bit = fill_bits<Signb>(b.msb());
             while(i < a.coeff_length){
                 a.poly[i++] |= fill_bit;
@@ -211,7 +212,7 @@ public:
     -> void
     {
         for(auto i = 0u; i < a.coeff_length; ++i) {
-            a.poly[i] ^= ~0ull;
+            a.poly[i] ^= ~(std::uint64_t)(0);
         }
     }
 
@@ -225,7 +226,7 @@ public:
             ++i;
         }
         if constexpr (Bits2 < Bits1) {
-            typename int_representation<Bits1>::coeff_type fill_bit = (Signb == sign::mp_signed) && b.msb() ? ~0ull : 0;
+            typename int_representation<Bits1>::coeff_type fill_bit = (Signb == sign::mp_signed) && b.msb() ? ~(std::uint64_t)(0) : 0;
             while(i < a.coeff_length){
                 a.poly[i++] ^= fill_bit;
             }
@@ -330,13 +331,13 @@ public:
     static constexpr auto mul(int_representation<Bits>& dest, const int_representation<Bits1>& a, const int_representation<Bits2>& b) noexcept
     -> std::enable_if_t<(Bits >= Bits1 && Bits1 >= Bits2), void>
     {
-        typename int_representation<Bits>::coeff_type digit;
+        typename int_representation<Bits>::coeff_type digit, c;
         dest.flush();
         for(auto i = 0u; i < std::min(dest.coeff_length, a.coeff_length + b.coeff_length); ++i) {
             for(auto j = 0u; j <= std::min(i, b.coeff_length - 1); ++j) {
                 auto k = i - j;
-                impl_base::plus(dest, mul(digit, a.poly[k], b.poly[j]), i + 1);
-                impl_base::plus(dest, digit, i);
+                c = mul(digit, a.poly[k], b.poly[j]);
+                impl_base::plus(dest, digit, i, c);
             }
         }
     }
@@ -365,7 +366,7 @@ public:
         remainder = dividend.msb() ? -1 : 0;
 
         for( int i = N-1; i >= 0; --i ) {
-            //bool new_bit = dividend & 1ull<<i;
+            //bool new_bit = dividend & (std::uint64_t)(1)<<i;
             bool new_bit = dividend.bitat(i);
             if( (remainder.msb()) != (divisor.msb()) ) {
                 bitop::shiftl(quotient, 1);
@@ -392,21 +393,21 @@ public:
         } else if( impl_base::cmp<sign::mp_signed>(remainder, divisor) == 0 ) {
             assert( divisor.msb() );
             // quotient += 1;
-            impl_base::plus(quotient, 1ull, 0);
+            impl_base::plus(quotient, (std::uint64_t)(std::uint64_t)(1), 0);
             remainder.flush();
         } else if(auto tmp = remainder; impl_base::plus(tmp, divisor), !tmp ) {
             assert(divisor.msb() == 0 && (bool)divisor );
-            impl_base::minus(quotient, 1ull, 0);
+            impl_base::minus(quotient, (std::uint64_t)(1), 0);
             remainder.flush();
         } else if( (remainder.msb()) != (dividend.msb()) ) {
             if( (remainder.msb()) != (divisor.msb()) ) {
                 // quotient -= 1;
-                impl_base::minus(quotient, 1ull, 0);
+                impl_base::minus(quotient, (std::uint64_t)(1), 0);
                 // remainder += divisor;
                 impl_base::plus(remainder, divisor);
             } else {
                 // quotient += 1;
-                impl_base::plus(quotient, 1ull, 0);
+                impl_base::plus(quotient, (std::uint64_t)(1), 0);
                 // remainder -= divisor;
                 impl_base::minus(remainder, divisor);
             }

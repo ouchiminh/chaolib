@@ -1,0 +1,110 @@
+#pragma once
+#include <array>
+#include <type_traits>
+
+#include "common.hpp"
+#include "../mp_int.hpp"
+#include "../modint.hpp"
+
+namespace chao {
+
+template<class T>
+concept field = requires(T t) {
+    t = t + t;
+    t = t - t;
+    t = t * t;
+    t = t / t;
+};
+
+template<auto Characteristic, auto ...PrimitivePolynomial>
+class finite_field : public detail::ff_property<Characteristic, PrimitivePolynomial...> {
+public:
+    using property_t = typename detail::ff_property<Characteristic, PrimitivePolynomial...>;
+    using typename property_t::int_type;
+    using typename property_t::underlying_type;
+    using typename property_t::repr_t;
+    using property_t::characteristic;
+    using property_t::degree;
+
+    static constexpr finite_field identity() noexcept {
+        return finite_field(repr_t{underlying_type(1)});
+    }
+    static constexpr finite_field zero() noexcept {
+        return finite_field(repr_t{underlying_type(0)});
+    }
+
+    constexpr finite_field() = default;
+    constexpr finite_field(finite_field&&) = default;
+    constexpr finite_field(const finite_field&) = default;
+
+    constexpr finite_field(const repr_t& expr)
+        : representation_{expr}
+    {}
+
+    constexpr const finite_field& evaluate() const noexcept {
+        return *this;
+    }
+    constexpr void evaluate(finite_field& dest) const noexcept {
+        dest = *this;
+    }
+
+    constexpr const repr_t get_representation() const noexcept {
+        return representation_;
+    }
+
+    constexpr finite_field& operator=(const finite_field&) & noexcept = default;
+
+    template<detail::ff_expr Expr>
+    constexpr auto operator=(const Expr& src) & noexcept
+    -> std::enable_if_t<is_same_field_v<finite_field, Expr>, finite_field&>
+    {
+        representation_ = src.evaluate().get_representation();
+        return *this;
+    }
+
+    template<detail::ff_expr E>
+    constexpr auto operator+=(const E& expr) & noexcept
+    -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
+    {
+        decltype(auto) src = expr.evaluate();
+        for(std::size_t i = 0; i < degree; ++i) {
+            representation_[i] += src.representation_[i];
+        }
+        return *this;
+    }
+    template<detail::ff_expr E>
+    constexpr auto operator-=(const E& expr) & noexcept
+    -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
+    {
+        decltype(auto) src = expr.evaluate();
+        for(std::size_t i = 0; i < degree; ++i) {
+            representation_[i] -= src.representation_[i];
+        }
+        return *this;
+    }
+    template<detail::ff_expr E>
+    finite_field& operator*=(const E& expr) & noexcept;
+    template<detail::ff_expr E>
+    finite_field& operator/=(const E& expr) & noexcept;
+
+    // scholar multiplication
+    template<detail::expression E>
+    finite_field& operator*=(const E& expr) & noexcept;
+
+    template<detail::ff_expr E, detail::ff_expr F>
+    friend constexpr auto operator==(const E& l, const F& r) noexcept
+    -> std::enable_if_t<is_same_field_v<E, F>, bool>
+    {
+        return l.evaluate().get_representation() == r.evaluate().get_representation();
+    }
+    template<detail::ff_expr E, detail::ff_expr F>
+    friend constexpr auto operator!=(const E& l, const F& r) noexcept 
+    -> std::enable_if_t<is_same_field_v<E, F>, bool>
+    {
+        return !(l == r);
+    }
+private:
+    repr_t representation_;
+};
+
+}

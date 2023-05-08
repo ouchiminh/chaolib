@@ -135,15 +135,15 @@ OUCHI_TEST_CASE(test_shiftl_tmpl512){
     for(int k = 0; k < 512; ++k) {
         r = 1;
         s = r << k;
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[0], !in_range(k,0,64) ? 0 : 1ULL << (k-0));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[1], !in_range(k,64,128) ? 0 : 1ULL << (k-64));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[2], !in_range(k,128,192) ? 0 : 1ULL << (k-128));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[3], !in_range(k,192,256) ? 0 : 1ULL << (k-192));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[0], !in_range(k,0,64) ? 0 : (std::uint64_t)(1) << (k-0));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[1], !in_range(k,64,128) ? 0 : (std::uint64_t)(1) << (k-64));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[2], !in_range(k,128,192) ? 0 : (std::uint64_t)(1) << (k-128));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[3], !in_range(k,192,256) ? 0 : (std::uint64_t)(1) << (k-192));
 
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[4], !in_range(k,256,320) ? 0 : 1ULL << (k-256));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[5], !in_range(k,320,384) ? 0 : 1ULL << (k-320));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[6], !in_range(k,384,448) ? 0 : 1ULL << (k-384));
-        OUCHI_REQUIRE_EQUAL(s.value_.poly[7], !in_range(k,448,512) ? 0 : 1ULL << (k-448));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[4], !in_range(k,256,320) ? 0 : (std::uint64_t)(1) << (k-256));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[5], !in_range(k,320,384) ? 0 : (std::uint64_t)(1) << (k-320));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[6], !in_range(k,384,448) ? 0 : (std::uint64_t)(1) << (k-384));
+        OUCHI_REQUIRE_EQUAL(s.value_.poly[7], !in_range(k,448,512) ? 0 : (std::uint64_t)(1) << (k-448));
     }
 
     {

@@ -78,6 +78,16 @@ OUCHI_TEST_CASE(test_modint_inv) {
     }
 }
 
+OUCHI_TEST_CASE(test_modint_additive_inv) {
+    using namespace chao::literals;
+    typedef chao::modint<chao::modulus128<23_i128>> modint;
+    modint a(1), b(2), c;
+    OUCHI_REQUIRE_EQUAL((a + (-a)).evaluate().get(), 0);
+    OUCHI_REQUIRE_EQUAL((b + (-b)).evaluate().get(), 0);
+    OUCHI_REQUIRE_EQUAL((-a).get(), 22);
+    OUCHI_REQUIRE_EQUAL((-b).get(), 21);
+}
+
 OUCHI_TEST_CASE(test_modint_equality) {
     using namespace chao::literals;
     typedef chao::modint<chao::modulus128<23_i128>> modint;

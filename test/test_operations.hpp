@@ -59,10 +59,10 @@ OUCHI_TEST_CASE(int_representation_plus_test128)
         OUCHI_REQUIRE_EQUAL(a.poly[1], (std::uint64_t)(c >> 64));
     }
 
-    c = a.poly[0] = ~0ULL;
+    c = a.poly[0] = ~(std::uint64_t)(0);
     d = b.poly[0] = 1;
-    a.poly[1] = ~0ULL;
-    b.poly[1] = ~0ULL;
+    a.poly[1] = ~(std::uint64_t)(0);
+    b.poly[1] = ~(std::uint64_t)(0);
     c += (__int128)a.poly[1] << 64;
     d += (__int128)b.poly[1] << 64;
 
@@ -80,53 +80,53 @@ OUCHI_TEST_CASE(int_representation_plus_test256)
     using namespace chao::detail;
     int_representation<256> a{0xffff'ffff'ffff'ffff}, b{1};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 1ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(1));
 
-    a = int_representation<256>{~0ull, ~0ull};
+    a = int_representation<256>{~(std::uint64_t)(0), ~(std::uint64_t)(0)};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
-    a = int_representation<256>{~0ull, 0x7fff'ffff'ffff'ffff};
+    a = int_representation<256>{~(std::uint64_t)(0), 0x7fff'ffff'ffff'ffff};
     b = int_representation<256>{1, 0x8000'0000'0000'0000};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
     a = int_representation<256>{1, 0x8000'0000'0000'0000};
-    b = int_representation<256>{~0ull, 0x7fff'ffff'ffff'ffff};
+    b = int_representation<256>{~(std::uint64_t)(0), 0x7fff'ffff'ffff'ffff};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
-    a = int_representation<256>{~0ull, ~0ull};
-    b = int_representation<256>{1ull, 1ull};
+    a = int_representation<256>{~(std::uint64_t)(0), ~(std::uint64_t)(0)};
+    b = int_representation<256>{(std::uint64_t)(1), (std::uint64_t)(1)};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
-    a = int_representation<256>{1, ~0ull};
+    a = int_representation<256>{1, ~(std::uint64_t)(0)};
     impl_base::plus(a,a);
-    OUCHI_CHECK_EQUAL(a.poly[0], 2ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(2));
     OUCHI_CHECK_EQUAL(a.poly[1], 0xffff'ffff'ffff'fffe);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
     a = int_representation<256>{1};
-    b = int_representation<256>{~0ull, ~0ull};
+    b = int_representation<256>{~(std::uint64_t)(0), ~(std::uint64_t)(0)};
     impl_base::plus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 1ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
 }
 
@@ -241,25 +241,25 @@ OUCHI_TEST_CASE(int_representation_minus_test256)
     using namespace chao::detail;
     int_representation<256> a{0,1}, b{1};
     impl_base::minus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], ~0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], ~(std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], (std::uint64_t)(0));
 
-    a = int_representation<256>{0ull,0ull,1ull};
-    b = int_representation<256>{1ull};
+    a = int_representation<256>{(std::uint64_t)(0),(std::uint64_t)(0),(std::uint64_t)(1)};
+    b = int_representation<256>{(std::uint64_t)(1)};
     impl_base::minus(a,b);
-    OUCHI_CHECK_EQUAL(a.poly[0], ~0ull);
-    OUCHI_CHECK_EQUAL(a.poly[1], ~0ull);
-    OUCHI_CHECK_EQUAL(a.poly[2], 0ull);
-    OUCHI_CHECK_EQUAL(a.poly[3], 0ull);
+    OUCHI_CHECK_EQUAL(a.poly[0], ~(std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[1], ~(std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[2], (std::uint64_t)(0));
+    OUCHI_CHECK_EQUAL(a.poly[3], (std::uint64_t)(0));
 
     std::mt19937_64 r(std::random_device{}());
     for(auto i = 0u; i < 1000; ++i) {
         a = int_representation<256>{r(), r(), r(), r()};
         impl_base::minus(a,a);
-        OUCHI_REQUIRE_EQUAL(a.poly[0], 0ull);
-        OUCHI_REQUIRE_EQUAL(a.poly[1], 0ull);
-        OUCHI_REQUIRE_EQUAL(a.poly[2], 0ull);
-        OUCHI_REQUIRE_EQUAL(a.poly[3], 0ull);
+        OUCHI_REQUIRE_EQUAL(a.poly[0], (std::uint64_t)(0));
+        OUCHI_REQUIRE_EQUAL(a.poly[1], (std::uint64_t)(0));
+        OUCHI_REQUIRE_EQUAL(a.poly[2], (std::uint64_t)(0));
+        OUCHI_REQUIRE_EQUAL(a.poly[3], (std::uint64_t)(0));
     }
     constexpr int_representation<128> c{1,1};
     impl_base::plus(a,c);
@@ -267,11 +267,11 @@ OUCHI_TEST_CASE(int_representation_minus_test256)
 
 OUCHI_TEST_CASE(int_representation_karatsuba_digit_test128) {
     using namespace chao::detail;
-    std::uint64_t a = ~0ull, b = 2, dest;
+    std::uint64_t a = ~(std::uint64_t)(0), b = 2, dest;
     unsigned __int128 a128, b128;
     std::mt19937_64 r(std::random_device{}());
-    OUCHI_CHECK_EQUAL(naive_mul::mul(dest, a, b), 1ull);
-    OUCHI_CHECK_EQUAL(dest, ~0ull << 1);
+    OUCHI_CHECK_EQUAL(naive_mul::mul(dest, a, b), (std::uint64_t)(1));
+    OUCHI_CHECK_EQUAL(dest, ~(std::uint64_t)(0) << 1);
     for(auto i = 0u; i < 1000; ++i){
         a128 = a = r();
         b128 = b = r();
@@ -482,7 +482,7 @@ OUCHI_TEST_CASE(mpint_bit_shift_test128) {
     for(auto i = 0u; i < loop; ++i) {
         auto w = r() & 127;
         a.poly[0] = r();
-        a.poly[1] = r() | (1ull << 63);
+        a.poly[1] = r() | ((std::uint64_t)(1) << 63);
         s128 = a.poly[0];
         s128 |= (__int128)a.poly[1] << 64;
 
@@ -644,7 +644,7 @@ OUCHI_TEST_CASE(signed_mpint_cmp_test_different_size) {
     }
     for(auto i = 0u; i < loop; ++i) {
         b.poly[0] = a.poly[0] = r();
-        a.poly[1] = b.msb() ? ~0ULL : 0;
+        a.poly[1] = b.msb() ? ~(std::uint64_t)(0) : 0;
         B = b.poly[0] = a.poly[0];
 
         auto s = impl_base::cmp<chao::sign::mp_signed>(a,b);
@@ -658,7 +658,7 @@ OUCHI_TEST_CASE(signed_mp_int_div_test) {
     const auto seed = std::random_device{}();
     std::mt19937_64 r(seed);
     for(auto i = 0u; i < loop; ++i) {
-        int_representation<128> a = r() >> 1, b = ((r() & r()) >> 1) | 1ull, q, rm;
+        int_representation<128> a = r() >> 1, b = ((r() & r()) >> 1) | (std::uint64_t)(1), q, rm;
         std::int64_t A = a.poly[0], B = b.poly[0];
         std::int64_t Q = A/B, R = A%B;
         naive_mul::div<chao::sign::mp_signed>(q,rm,a,b);
@@ -667,7 +667,7 @@ OUCHI_TEST_CASE(signed_mp_int_div_test) {
         OUCHI_REQUIRE_EQUAL(rm.poly[0], (std::uint64_t)R);
     }
     for(auto i = 0u; i < loop; ++i) {
-        int_representation<64> a = r(), b = ((r() & r())) | 1ull, q, rm;
+        int_representation<64> a = r(), b = ((r() & r())) | (std::uint64_t)(1), q, rm;
         std::int64_t A = a.poly[0], B = b.poly[0];
         std::int64_t Q = A/B, R = A%B;
         naive_mul::div<chao::sign::mp_signed>(q,rm,a,b);
@@ -683,7 +683,7 @@ OUCHI_TEST_CASE(unsigned_mp_int_div_test) {
     const auto seed = std::random_device{}();
     std::mt19937_64 r(seed);
     for(auto i = 0u; i < loop; ++i) {
-        int_representation<128> a = r(), b = ((r() & r())) | 1ull, q, rm;
+        int_representation<128> a = r(), b = ((r() & r())) | (std::uint64_t)(1), q, rm;
         std::uint64_t A = a.poly[0], B = b.poly[0];
         std::uint64_t Q = A/B, R = A%B;
         naive_mul::div<chao::sign::mp_unsigned>(q,rm,a,b);
@@ -692,7 +692,7 @@ OUCHI_TEST_CASE(unsigned_mp_int_div_test) {
         OUCHI_REQUIRE_EQUAL(rm.poly[0], (std::uint64_t)R);
     }
     for(auto i = 0u; i < loop; ++i) {
-        int_representation<64> a = r(), b = ((r() & r())) | 1ull, q, rm;
+        int_representation<64> a = r(), b = ((r() & r())) | (std::uint64_t)(1), q, rm;
         std::uint64_t A = a.poly[0], B = b.poly[0];
         std::uint64_t Q = A/B, R = A%B;
         naive_mul::div<chao::sign::mp_unsigned>(q,rm,a,b);

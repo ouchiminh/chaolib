@@ -62,6 +62,11 @@ public:
     }
     constexpr const modint& evaluate() const noexcept { return *this; }
 
+    constexpr modint operator-() const noexcept {
+        modint minus(mod.get_modulo());
+        return minus -= *this;
+    }
+
     template<detail::derived_mod_expr E>
     constexpr modint& operator=(E&& expr) & noexcept {
         expr.evaluate(*this);
