@@ -25,6 +25,8 @@ public:
     using typename property_t::repr_t;
     using property_t::characteristic;
     using property_t::degree;
+    using property_t::primitive;
+    using field_type = finite_field;
 
     static constexpr finite_field identity() noexcept {
         return finite_field(repr_t{underlying_type(1)});

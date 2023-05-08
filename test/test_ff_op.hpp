@@ -24,3 +24,13 @@ OUCHI_TEST_CASE(test_ff_addition) {
     b += gf5_4::zero();
     OUCHI_REQUIRE_EQUAL(b, gf5_4::identity());
 }
+
+OUCHI_TEST_CASE(test_ff_addition_op) {
+    using gf5_4 = chao::finite_field<5, 1,1,0,1>;
+    gf5_4 a = gf5_4::zero(), b = gf5_4::identity(), c;
+
+    c = a + b;
+
+    OUCHI_REQUIRE_EQUAL(c, gf5_4::identity());
+
+}
