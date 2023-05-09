@@ -45,7 +45,7 @@ constexpr auto calc_mul_table()
     using polynomial_t = polynomial<T, degree>;
     std::array<polynomial_t, degree * 2> result{};
     for(size_t i = 0; i < degree - 1; ++i) {
-        result[i][i + 1] = (int_type)1;
+        result[i][i] = (int_type)1;
     }
     for(size_t i = degree - 2; i < degree * 2; ++i) {
         result[i] = xmul<T, PrimitivePolynomial...>(result[i-1]);

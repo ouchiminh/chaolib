@@ -17,4 +17,9 @@ DEFINE_MOD_OPERATOR(/, mod_div_expr)
 
 #undef DEFINE_MOD_OPERATOR
 
+template<detail::expression E, detail::derived_mod_expr F>
+constexpr detail::mod_scalar_mul_expr<E, F> operator *(E&& e, F&& f) noexcept {
+    return detail::mod_scalar_mul_expr<E, F>(std::forward<E>(e), std::forward<F>(f));
+}
+
 }

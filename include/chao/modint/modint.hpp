@@ -91,6 +91,12 @@ public:
         shorten();
         return *this;
     }
+    // scalar multiplication
+    template<detail::expression E>
+    constexpr modint& operator*=(E&& expr) & noexcept {
+        mrep_ *= expr;
+        return *this;
+    }
     template<detail::derived_mod_expr E>
     constexpr modint& operator*=(E&& expr) & noexcept {
         assert(expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);

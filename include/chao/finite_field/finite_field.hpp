@@ -64,6 +64,16 @@ public:
         return *this;
     }
 
+    // scalar multiplication
+    template<detail::expression E>
+    finite_field& operator*=(const E& expr) & noexcept {
+        int_type src = expr;
+        for(std::size_t i = 0; i < degree; ++i) {
+            representation_[i] *= src;
+        }
+        return *this;
+    }
+
     template<detail::ff_expr E>
     constexpr auto operator+=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
@@ -85,13 +95,22 @@ public:
         return *this;
     }
     template<detail::ff_expr E>
-    finite_field& operator*=(const E& expr) & noexcept;
+    auto operator*=(const E& expr) & noexcept
+    -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
+    {
+        decltype(auto) src = expr.evaluate();
+        finite_field org{this->get_representation()};
+
+        for(std::size_t i = 0; i < degree; ++i) {
+            for(std::size_t j = 0; j < degree; ++j) {
+                auto coeff = org.get_representation()[i] * src.get_representation()[j]
+                *this += coeff.get() * finite_field(mul_table[i + j]);
+            }
+        }
+        return *this;
+    }
     template<detail::ff_expr E>
     finite_field& operator/=(const E& expr) & noexcept;
-
-    // scholar multiplication
-    template<detail::expression E>
-    finite_field& operator*=(const E& expr) & noexcept;
 
     template<detail::ff_expr E, detail::ff_expr F>
     friend constexpr auto operator==(const E& l, const F& r) noexcept

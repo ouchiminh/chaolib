@@ -16,7 +16,15 @@ constexpr auto operator op(E&& e, F&& f) noexcept\
 
 DEF_FF_OPERATOR(+, ff_add_expr)
 DEF_FF_OPERATOR(-, ff_sub_expr)
+DEF_FF_OPERATOR(*, ff_mul_expr)
 
 #undef DEF_FF_OPERATOR
+
+template<detail::expression E, detail::ff_expr F>
+constexpr auto operator *(E&& e, F&& f) noexcept
+-> detail::ff_scalar_mul_expr<std::remove_cvref_t<E>, std::remove_cvref_t<F>>
+{
+    return {std::forward<E>(e), std::forward<F>(f)};
+}
 
 }

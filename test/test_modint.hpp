@@ -35,7 +35,20 @@ OUCHI_TEST_CASE(test_mod_multiplication) {
             OUCHI_REQUIRE_EQUAL(c.get(), i * j % 23);
         }
     }
+}
 
+OUCHI_TEST_CASE(test_mod_scalar_mul) {
+    chao::modint<chao::mod<23>> a(1), b(2), c;
+    a *= 3;
+    OUCHI_REQUIRE_EQUAL(a.get(), 3);
+    a = 1;
+    c = 3 * a;
+    OUCHI_REQUIRE_EQUAL(c.get(), 3);
+    c = 14 * b;
+    OUCHI_REQUIRE_EQUAL(c.get(), 5);
+    b = 4;
+    c = 22 * b;
+    OUCHI_REQUIRE_EQUAL(c.get(), 19);
 }
 
 OUCHI_TEST_CASE(test_mod_division) {

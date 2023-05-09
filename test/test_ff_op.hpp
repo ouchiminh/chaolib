@@ -11,7 +11,7 @@ OUCHI_TEST_CASE(test_ff_xmul) {
     auto p = chao::detail::template calc_mul_table<mod5, 1,1,0,1>();
     std::array<mod5, 4> a{mod5(4),mod5(4),mod5(0),mod5(0)};
     for(int i = 0; i < 4; ++i) {
-        OUCHI_CHECK_EQUAL(p[2][i].get(), a[i].get());
+        OUCHI_CHECK_EQUAL(p[3][i].get(), a[i].get());
     }
 }
 
