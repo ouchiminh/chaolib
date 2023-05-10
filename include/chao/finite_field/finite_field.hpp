@@ -54,6 +54,8 @@ public:
         return representation_;
     }
 
+    constexpr finite_field inv() const noexcept;
+
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
 
     template<detail::ff_expr Expr>
@@ -61,16 +63,6 @@ public:
     -> std::enable_if_t<is_same_field_v<finite_field, Expr>, finite_field&>
     {
         representation_ = src.evaluate().get_representation();
-        return *this;
-    }
-
-    // scalar multiplication
-    template<detail::expression E>
-    finite_field& operator*=(const E& expr) & noexcept {
-        int_type src = expr;
-        for(std::size_t i = 0; i < degree; ++i) {
-            representation_[i] *= src;
-        }
         return *this;
     }
 
@@ -94,13 +86,24 @@ public:
         }
         return *this;
     }
+
+    // scalar multiplication
+    template<detail::expression E>
+    finite_field& operator*=(const E& expr) & noexcept {
+        decltype(auto) src = expr.evaluate();
+        for(std::size_t i = 0; i < degree; ++i) {
+            representation_[i] *= src;
+        }
+        return *this;
+    }
+
     template<detail::ff_expr E>
     auto operator*=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
         decltype(auto) src = expr.evaluate();
         finite_field org{this->get_representation()};
-
+        // 同次数はまとめて一度に掛け算したほうが安い。いつか直す。
         for(std::size_t i = 0; i < degree; ++i) {
             for(std::size_t j = 0; j < degree; ++j) {
                 auto coeff = org.get_representation()[i] * src.get_representation()[j]
@@ -110,7 +113,11 @@ public:
         return *this;
     }
     template<detail::ff_expr E>
-    finite_field& operator/=(const E& expr) & noexcept;
+    auto operator/=(const E& expr) & noexcept
+    -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
+    {
+        return *this;
+    }
 
     template<detail::ff_expr E, detail::ff_expr F>
     friend constexpr auto operator==(const E& l, const F& r) noexcept
