@@ -210,6 +210,21 @@ constexpr auto expr_to_mp_int(I e) noexcept
     return e;
 }
 
+template<detail::expression E>
+[[nodiscard]]
+constexpr auto expr_to_entity(const E& e) noexcept
+-> std::conditional_t<
+    std::is_base_of_v<detail::expression_base, std::remove_cvref_t<E>>,
+    decltype(expr_to_mp_int(std::declval<E>())),
+    std::decay_t<E>
+>
+{
+    if constexpr (std::is_base_of_v<detail::expression_base, std::remove_cvref_t<E>>)
+        return e.evaluate();
+    return e;
+}
+
+
 typedef mp_int<sign::mp_signed, 128> int128_t;
 typedef mp_int<sign::mp_unsigned, 128> uint128_t;
 typedef mp_int<sign::mp_signed, 192> int192_t;

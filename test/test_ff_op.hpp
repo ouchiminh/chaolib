@@ -15,22 +15,58 @@ OUCHI_TEST_CASE(test_ff_xmul) {
     }
 }
 
+
 OUCHI_TEST_CASE(test_ff_addition) {
-    using gf5_4 = chao::finite_field<5, 1,1,0,1>;
-    
-    gf5_4 a = gf5_4::zero(), b = gf5_4::identity();
+    using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+    gf5_3 a = gf5_3::zero(), b = gf5_3::identity();
     a += b;
-    OUCHI_REQUIRE_EQUAL(a, gf5_4::identity());
-    b += gf5_4::zero();
-    OUCHI_REQUIRE_EQUAL(b, gf5_4::identity());
+    OUCHI_REQUIRE_EQUAL(a, gf5_3::identity());
+    b += gf5_3::zero();
+    OUCHI_REQUIRE_EQUAL(b, gf5_3::identity());
 }
 
 OUCHI_TEST_CASE(test_ff_addition_op) {
-    using gf5_4 = chao::finite_field<5, 1,1,0,1>;
-    gf5_4 a = gf5_4::zero(), b = gf5_4::identity(), c;
+    using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+    gf5_3 a = gf5_3::zero(), b = gf5_3::identity(), c;
 
     c = a + b;
 
-    OUCHI_REQUIRE_EQUAL(c, gf5_4::identity());
+    OUCHI_REQUIRE_EQUAL(c, gf5_3::identity());
+}
 
+OUCHI_TEST_CASE(test_ff_mul_op) {
+    using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+    using modint = gf5_3::underlying_type;
+
+    for(int i = 1; i < 125; ++i) {
+        int j = i;
+        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+        const gf5_3 a(repr);
+        gf5_3 b(1);
+        b *= a;
+        OUCHI_REQUIRE_EQUAL(b, a);
+        for(int k = 0; k < 123; ++k) {
+            b *= a;
+        }
+        OUCHI_CHECK_EQUAL(b, gf5_3(1));
+        b *= a;
+        OUCHI_REQUIRE_EQUAL(b, a);
+        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 125u), a);
+        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 124u), gf5_3::identity());
+        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 5), frobenius(a));
+    }
+}
+
+OUCHI_TEST_CASE(test_ff_inv) {
+    using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+    using modint = gf5_3::underlying_type;
+
+    for(int i = 1; i < 125; ++i) {
+        int j = i;
+        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+        const gf5_3 a(repr);
+        gf5_3 b = a.inv();
+        std::cout << i << '\n';
+        OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());
+    }
 }

@@ -120,7 +120,7 @@ public:
     -> std::enable_if_t<detail::is_compatible_v<Mod, typename E::mod_type> != compatibility::incompatible, bool>
     {
         assert(mod && expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);
-        return mrep_ == expr.evaluate().mrep_;
+        return get() == expr.evaluate().get();
     }
     template<detail::derived_mod_expr E>
     constexpr auto operator!=(const E& expr) const noexcept

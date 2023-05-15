@@ -15,22 +15,36 @@ constexpr auto abs(E&& e) noexcept
 }
 
 template<detail::derived_expression E, detail::expression F>
-constexpr auto power(E&& base, F exp) noexcept
+constexpr auto power(const E& base, F exp) noexcept
 -> mp_int<
     detail::sign_v<std::remove_cvref_t<E>>,
     detail::bit_length_v<std::remove_cvref_t<E>>
 >
 {
     decltype(auto) n = expr_to_mp_int(base);
-    decltype(auto) expv = expr_to_mp_int(exp);
+    decltype(auto) expv = expr_to_entity(exp);
     mp_int<
         detail::sign_v<std::remove_cvref_t<E>>,
         detail::bit_length_v<std::remove_cvref_t<E>>
     > ret = 1;
     while(expv) {
-        expv >>= 1;
         if(expr_to_mp_int(expv & 1)) ret *= n;
         n *= n;
+        expv >>= 1;
+    }
+    return ret;
+}
+
+template<class T, detail::expression E>
+constexpr auto bi_pow(T base, E&& exp) noexcept
+-> std::remove_cvref_t<T>
+{
+    decltype(auto) expv = expr_to_entity(exp);
+    std::remove_cvref_t<T> ret = 1;
+    while(expv) {
+        if(expr_to_entity(expv & 1)) ret *= base;
+        base *= base;
+        expv = expv >> 1;
     }
     return ret;
 }

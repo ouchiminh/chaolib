@@ -16,6 +16,10 @@ concept field = requires(T t) {
     t = t / t;
 };
 
+template<detail::ff_expr E>
+constexpr auto frobenius(const E& expr)
+-> typename E::field_type;
+
 template<auto Characteristic, auto ...PrimitivePolynomial>
 class finite_field : public detail::ff_property<Characteristic, PrimitivePolynomial...> {
 public:
@@ -26,6 +30,7 @@ public:
     using property_t::characteristic;
     using property_t::degree;
     using property_t::primitive;
+    using property_t::mul_table;
     using field_type = finite_field;
 
     static constexpr finite_field identity() noexcept {
@@ -38,23 +43,49 @@ public:
     constexpr finite_field() = default;
     constexpr finite_field(finite_field&&) = default;
     constexpr finite_field(const finite_field&) = default;
+    constexpr finite_field(long long i)
+        : representation_{underlying_type(i)}
+    {}
 
     constexpr finite_field(const repr_t& expr)
         : representation_{expr}
     {}
 
-    constexpr const finite_field& evaluate() const noexcept {
+    template<detail::ff_expr E>
+    constexpr finite_field(const E& expr) {
+        *this = expr;
+    }
+
+    constexpr const finite_field& evaluate() const & noexcept {
         return *this;
     }
     constexpr void evaluate(finite_field& dest) const noexcept {
         dest = *this;
     }
 
-    constexpr const repr_t get_representation() const noexcept {
+    constexpr const repr_t& get_representation() const & noexcept {
         return representation_;
     }
 
-    constexpr finite_field inv() const noexcept;
+    constexpr bool is_on_prime_field() const noexcept {
+        constexpr underlying_type zero(int_type(0));
+        bool result = true;
+        for(std::size_t i = 1; i < degree && result; ++i) {
+            result = result && !!(representation_[i] == zero);
+        }
+        return result;
+    }
+
+    constexpr finite_field inv() const noexcept {
+        // norm法
+        finite_field xp = frobenius(*this);
+        finite_field ret = identity();
+        for(std::size_t i = 1; i < degree; ++i) {
+            ret *= xp;
+            xp = frobenius(xp);
+        }
+        return ret;
+    }
 
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
 
@@ -90,7 +121,7 @@ public:
     // scalar multiplication
     template<detail::expression E>
     finite_field& operator*=(const E& expr) & noexcept {
-        decltype(auto) src = expr.evaluate();
+        decltype(auto) src = expr_to_entity(expr);
         for(std::size_t i = 0; i < degree; ++i) {
             representation_[i] *= src;
         }
@@ -101,12 +132,14 @@ public:
     auto operator*=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        decltype(auto) src = expr.evaluate();
+        finite_field src = expr.evaluate();
         finite_field org{this->get_representation()};
-        // 同次数はまとめて一度に掛け算したほうが安い。いつか直す。
+        *this = finite_field::zero();
+        // 同次数はまとめて一度に掛け算したほうが安い? いつか直す。
+        // 同次数まとめる場合は記憶領域必要なもののスカラー倍演算は減る。
         for(std::size_t i = 0; i < degree; ++i) {
             for(std::size_t j = 0; j < degree; ++j) {
-                auto coeff = org.get_representation()[i] * src.get_representation()[j]
+                auto coeff = (org.get_representation()[i] * src.get_representation()[j]).evaluate();
                 *this += coeff.get() * finite_field(mul_table[i + j]);
             }
         }
@@ -134,5 +167,15 @@ public:
 private:
     repr_t representation_;
 };
+
+template<detail::ff_expr E>
+constexpr auto frobenius(const E& expr)
+-> typename E::field_type
+{
+    decltype(auto) entity = expr.evaluate();
+    if (entity.is_on_prime_field()) return entity;
+    return bi_pow(entity, E::characteristic);
+}
+
 
 }

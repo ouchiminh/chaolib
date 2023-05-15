@@ -55,7 +55,7 @@ public:
     using property_t::characteristic;
     using property_t::degree;
     using property_t::primitive;
-    using field_type = typename E::field_type;
+    using field_type = typename F::field_type;
 
     constexpr ff_scalar_mul_expr(const E& exp1, const F& exp2)
         : exp1_{exp1}

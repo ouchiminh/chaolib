@@ -18,18 +18,17 @@ template<derived_mod_expr T, auto ...PrimitivePolynomial>
 constexpr auto xmul(const polynomial<T, sizeof...(PrimitivePolynomial)>& multiplicand) noexcept
 -> polynomial<T, sizeof...(PrimitivePolynomial)>
 {
-    constexpr std::size_t degree = sizeof...(PrimitivePolynomial);
-    constexpr polynomial<T, degree> pp{T(PrimitivePolynomial)...};
+    constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
+    constexpr polynomial<T, sizeof...(PrimitivePolynomial)> pp{T(PrimitivePolynomial)...};
 
     polynomial<T, sizeof...(PrimitivePolynomial)> result{};
-    // 被乗数[degree-1]は常に0
-    for(std::size_t i = 0; i < degree - 1; ++i) {
+    for(std::size_t i = 0; i < degree; ++i) {
         result[i+1] += multiplicand[i];
     }
     auto topcoeff = result.back().evaluate();
     result.back() = (typename T::int_type)0;
     if(topcoeff.get() != 0) {
-        for(std::size_t i = 0; i < degree - 1; ++i) {
+        for(std::size_t i = 0; i < degree; ++i) {
             result[i] -= topcoeff * pp[i];
         }
     }
@@ -38,16 +37,16 @@ constexpr auto xmul(const polynomial<T, sizeof...(PrimitivePolynomial)>& multipl
 
 template<derived_mod_expr T, auto ...PrimitivePolynomial>
 constexpr auto calc_mul_table()
--> std::array<polynomial<T, sizeof...(PrimitivePolynomial)>, sizeof...(PrimitivePolynomial) * 2>
+-> std::array<polynomial<T, sizeof...(PrimitivePolynomial)>, sizeof...(PrimitivePolynomial) * 2 - 2>
 {
     using int_type = typename T::int_type;
-    constexpr std::size_t degree = sizeof...(PrimitivePolynomial);
-    using polynomial_t = polynomial<T, degree>;
+    constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
+    using polynomial_t = polynomial<T, degree + 1>;
     std::array<polynomial_t, degree * 2> result{};
-    for(size_t i = 0; i < degree - 1; ++i) {
+    for(size_t i = 0; i < degree; ++i) {
         result[i][i] = (int_type)1;
     }
-    for(size_t i = degree - 2; i < degree * 2; ++i) {
+    for(size_t i = degree - 1; i < degree * 2; ++i) {
         result[i] = xmul<T, PrimitivePolynomial...>(result[i-1]);
     }
     return result;
@@ -60,14 +59,14 @@ class ff_property : public ff_expr_base{
 public:
     typedef std::decay_t<decltype(Characteristic)> int_type;
     static constexpr int_type characteristic = Characteristic;
-    static constexpr std::size_t degree = sizeof...(PrimitivePolynomial);
+    static constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
 
     typedef modint<mod<characteristic>> underlying_type;
-    typedef std::array<underlying_type, degree> repr_t;
+    typedef std::array<underlying_type, degree + 1> repr_t;
 
     static_assert((std::is_same_v<int_type, std::decay_t<decltype(PrimitivePolynomial)>> && ...) && ((PrimitivePolynomial < Characteristic) && ...));
     static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
-    static constexpr std::array<polynomial<underlying_type, degree>, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
+    static constexpr std::array<polynomial<underlying_type, degree + 1>, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
 };
 
 template<class T>

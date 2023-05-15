@@ -103,7 +103,7 @@ struct mod {
     
     constexpr mod() = default;
 
-    const int_type& get_modulo() const noexcept { return value; }
+    constexpr const int_type& get_modulo() const noexcept { return value; }
     template<class OtherType>
     constexpr compatibility compatible_with([[maybe_unused]] const dynamic_modulus<OtherType>& m) const noexcept {
         if(std::is_constant_evaluated()) return compatibility::dynamic;
