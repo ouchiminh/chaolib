@@ -63,7 +63,6 @@ OUCHI_TEST_CASE(test_ff_inv) {
 
     for(int i = 1; i < 125; ++i) {
         int j = i;
-        std::cout << '\n' << i << '\n';
         gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
         const gf5_3 a(repr);
         gf5_3 b = a.inv();
