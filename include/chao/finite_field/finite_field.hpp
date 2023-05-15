@@ -78,10 +78,10 @@ public:
 
     constexpr finite_field inv() const noexcept {
         // norm法
+        finite_field ret = bi_pow(*this, characteristic - 2);
         finite_field xp = frobenius(*this);
-        finite_field ret = identity();
         for(std::size_t i = 1; i < degree; ++i) {
-            ret *= xp;
+            ret *= bi_pow(xp, characteristic - 1);
             xp = frobenius(xp);
         }
         return ret;
