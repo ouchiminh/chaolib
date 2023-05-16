@@ -20,6 +20,12 @@ template<detail::ff_expr E>
 constexpr auto frobenius(const E& expr)
 -> typename E::field_type;
 
+/**
+ * @brief 有限体を表現する型。拡大体もいける。
+ * @details PrimitivePolynomialは原始多項式の係数の列
+ * たとえば、原始多項式としてa + bx^2 + cx^3を指定するなら
+ * finite_field<P, a, b, c>と書く。
+ */
 template<auto Characteristic, auto ...PrimitivePolynomial>
 class finite_field : public detail::ff_property<Characteristic, PrimitivePolynomial...> {
 public:
@@ -149,24 +155,26 @@ public:
     auto operator/=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        return *this;
+        return *this *= this->inv();
     }
 
-    template<detail::ff_expr E, detail::ff_expr F>
-    friend constexpr auto operator==(const E& l, const F& r) noexcept
-    -> std::enable_if_t<is_same_field_v<E, F>, bool>
-    {
-        return l.evaluate().get_representation() == r.evaluate().get_representation();
-    }
-    template<detail::ff_expr E, detail::ff_expr F>
-    friend constexpr auto operator!=(const E& l, const F& r) noexcept 
-    -> std::enable_if_t<is_same_field_v<E, F>, bool>
-    {
-        return !(l == r);
-    }
-private:
+// private:
     repr_t representation_;
 };
+
+
+template<detail::ff_expr E, detail::ff_expr F>
+constexpr auto operator==(const E& l, const F& r) noexcept
+-> std::enable_if_t<is_same_field_v<E, F>, bool>
+{
+    return l.evaluate().get_representation() == r.evaluate().get_representation();
+}
+template<detail::ff_expr E, detail::ff_expr F>
+constexpr auto operator!=(const E& l, const F& r) noexcept 
+-> std::enable_if_t<is_same_field_v<E, F>, bool>
+{
+    return !(l == r);
+}
 
 template<detail::ff_expr E>
 constexpr auto frobenius(const E& expr)

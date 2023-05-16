@@ -40,6 +40,7 @@ private:\
 DEF_FF_EXPR(ff_add_expr, +);
 DEF_FF_EXPR(ff_sub_expr, -);
 DEF_FF_EXPR(ff_mul_expr, *);
+DEF_FF_EXPR(ff_div_expr, /);
 
 #undef DEF_FF_EXPR
 

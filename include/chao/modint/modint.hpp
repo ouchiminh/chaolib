@@ -128,7 +128,7 @@ public:
     {
         return !(*this == expr);
     }
-private:
+// private:
     constexpr void shorten() noexcept {
         if(mrep_ > mod.get_modulo()) mrep_ -= mod.get_modulo();
         else if (mrep_ < 0) mrep_ += mod.get_modulo();

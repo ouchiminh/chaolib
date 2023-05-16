@@ -17,6 +17,7 @@ constexpr auto operator op(E&& e, F&& f) noexcept\
 DEF_FF_OPERATOR(+, ff_add_expr)
 DEF_FF_OPERATOR(-, ff_sub_expr)
 DEF_FF_OPERATOR(*, ff_mul_expr)
+DEF_FF_OPERATOR(/, ff_div_expr)
 
 #undef DEF_FF_OPERATOR
 

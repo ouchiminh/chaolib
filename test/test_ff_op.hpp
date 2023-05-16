@@ -69,3 +69,17 @@ OUCHI_TEST_CASE(test_ff_inv) {
         OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());
     }
 }
+
+OUCHI_TEST_CASE(test_ff_mp_int) {
+    using namespace chao::literals;
+    using gf5_3 = chao::finite_field<5_i128, 1_i128,1_i128,0_i128,1_i128>;
+    using modint = gf5_3::underlying_type;
+
+    for(int i = 1; i < 125; ++i) {
+        int j = i;
+        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+        const gf5_3 a(repr);
+        gf5_3 b = a.inv();
+        OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());
+    }
+}
