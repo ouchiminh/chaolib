@@ -6,5 +6,6 @@
 #include "test_modint.hpp"
 #include "test_fundamental_mul_test.hpp"
 #include "test_ff_op.hpp"
+#include "test_elliptic_curve.hpp"
 
 OUCHI_TEST_MAIN;
