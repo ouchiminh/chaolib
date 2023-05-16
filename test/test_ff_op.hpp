@@ -6,6 +6,18 @@
 
 #include "chao/finite_field.hpp"
 
+OUCHI_TEST_CASE(test_ff_order) {
+    {
+        using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125);
+    }
+    {
+        using namespace chao::literals;
+        using gf5_3 = chao::finite_field<5_i128, 1_i128,1_i128,0_i128,1_i128>;
+        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125);
+    }
+}
+
 OUCHI_TEST_CASE(test_ff_xmul) {
     using mod5 = chao::modint<chao::mod<5>>;
     auto p = chao::detail::template calc_mul_table<mod5, 1,1,0,1>();

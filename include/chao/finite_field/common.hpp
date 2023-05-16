@@ -2,9 +2,11 @@
 
 #include <array>
 #include <cstddef>
+#include <algorithm>
 #include <type_traits>
 
 #include "../modint.hpp"
+#include "../mp_int/math.hpp"
 
 namespace chao::detail{
 
@@ -67,6 +69,14 @@ public:
     static_assert((std::is_same_v<int_type, std::decay_t<decltype(PrimitivePolynomial)>> && ...) && ((PrimitivePolynomial < Characteristic) && ...));
     static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
     static constexpr std::array<polynomial<underlying_type, degree + 1>, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
+
+    static constexpr auto calc_order() noexcept
+    -> mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> {
+        typedef mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> order_int_type;
+        order_int_type bigchar = characteristic;
+        return bi_pow(bigchar, degree);
+    }
+    static constexpr mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> order = calc_order();
 };
 
 template<class T>

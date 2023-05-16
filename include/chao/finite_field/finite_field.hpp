@@ -37,6 +37,7 @@ public:
     using property_t::degree;
     using property_t::primitive;
     using property_t::mul_table;
+    using property_t::order;
     using field_type = finite_field;
 
     static constexpr finite_field identity() noexcept {
