@@ -20,7 +20,7 @@ public:
     auto operator()() noexcept
     -> mp_int<sign::mp_unsigned, BitWidth>
     {
-        constexpr auto org_rnd_bit_size = sizeof(std::invoke_result_t<Rnd>) * CHAR_BIT;
+        constexpr auto org_rnd_bit_size = sizeof(std::invoke_result_t<Rnd>) * 8;
         mp_int<sign::mp_unsigned, BitWidth> res(0);
         for(auto i = 0u; i < BitWidth / org_rnd_bit_size; ++i) {
             res <<= org_rnd_bit_size;
@@ -29,5 +29,16 @@ public:
         return res;
     }
 };
+
+template<class Rnd, class T, class = void>
+class random_int_generator;
+
+template<class Rnd, class T, class = std::enable_if_t<std::is_base_of_v<detail::expression_base, T>>>
+class random_int_generator : public random_adaptor<Rnd, detail::bit_length_v<T>>
+{};
+
+template<class Rnd, class T, class = std::enable_if_t<std::is_integral_v<T>>>
+class random_int_generator : public Rnd
+{};
 
 }

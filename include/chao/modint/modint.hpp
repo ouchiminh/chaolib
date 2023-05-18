@@ -129,7 +129,7 @@ public:
         return !(*this == expr);
     }
 
-    static constexpr int_type primitive_root() noexcept {
+    static constexpr modint primitive_root() noexcept {
         random_int_generator<std::mt19937_64, int_type> rnd;
         // mod p 剰余群の元を乱択し、p - 1の約数乗で単位元にならないことを確認する。
         // 原始根を求める簡単な方法は知られていない。(https://pc1.math.gakushuin.ac.jp/~shin/html-files/Algebra_Introduction/2012/10.pdf)

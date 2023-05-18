@@ -48,7 +48,7 @@ constexpr auto calc_mul_table()
     for(size_t i = 0; i < degree; ++i) {
         result[i][i] = (int_type)1;
     }
-    for(size_t i = degree - 1; i < degree * 2; ++i) {
+    for(size_t i = degree; i < degree * 2; ++i) {
         result[i] = xmul<T, PrimitivePolynomial...>(result[i-1]);
     }
     return result;
