@@ -21,7 +21,7 @@ constexpr auto frobenius(const E& expr)
 -> typename E::field_type;
 
 /**
- * @brief 有限体を表現する型。拡大体もいける。
+ * @brief 有限体を表現する型。拡大次数は2次以上。
  * @details PrimitivePolynomialは原始多項式の係数の列
  * たとえば、原始多項式としてa + bx^2 + cx^3を指定するなら
  * finite_field<P, a, b, c>と書く。
@@ -46,12 +46,20 @@ public:
     static constexpr finite_field zero() noexcept {
         return finite_field(repr_t{underlying_type(0)});
     }
+    static constexpr finite_field primitive_element() noexcept {
+        if constexpr (degree > 1)
+            return finite_field(repr_t{underlying_type(0), underlying_type(1)});
+        else return finite_field{ underlying_type::primitive_root() };
+    }
 
     constexpr finite_field() = default;
     constexpr finite_field(finite_field&&) = default;
     constexpr finite_field(const finite_field&) = default;
-    constexpr finite_field(long long i)
+    constexpr finite_field(int_type i)
         : representation_{underlying_type(i)}
+    {}
+    constexpr finite_field(const underlying_type& i)
+        : representation_{i}
     {}
 
     constexpr finite_field(const repr_t& expr)
