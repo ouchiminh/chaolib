@@ -16,10 +16,6 @@ concept field = requires(T t) {
     t = t / t;
 };
 
-template<detail::ff_expr E>
-constexpr auto frobenius(const E& expr)
--> typename E::field_type;
-
 /**
  * @brief 有限体を表現する型。拡大次数は2次以上。
  * @details PrimitivePolynomialは原始多項式の係数の列
@@ -184,15 +180,5 @@ constexpr auto operator!=(const E& l, const F& r) noexcept
 {
     return !(l == r);
 }
-
-template<detail::ff_expr E>
-constexpr auto frobenius(const E& expr)
--> typename E::field_type
-{
-    decltype(auto) entity = expr.evaluate();
-    if (entity.is_on_prime_field()) return entity;
-    return bi_pow(entity, E::characteristic);
-}
-
 
 }
