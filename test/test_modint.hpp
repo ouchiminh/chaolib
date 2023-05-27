@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <random>
+#include <algorithm>
 
 #include "chao/modint.hpp"
 #include "chao/mp_int/math.hpp"
@@ -8,7 +9,7 @@
 
 OUCHI_TEST_CASE(test_modint_addition) {
     using namespace chao::literals;
-    chao::modint<chao::modulus128<23_i128>> a(1), b(2), c;
+    chao::modint<chao::mod<23_i128>> a(1), b(2), c;
     c = a + b;
     OUCHI_REQUIRE_EQUAL(c.get(), 3);
     c = a - b;
@@ -25,7 +26,7 @@ OUCHI_TEST_CASE(test_modint_addition) {
 
 OUCHI_TEST_CASE(test_mod_multiplication) {
     using namespace chao::literals;
-    chao::modint<chao::modulus128<23_i128>> a(1), b(2), c;
+    chao::modint<chao::mod<23_i128>> a(1), b(2), c;
 
     for(int i = 1; i < 23; ++i) {
         for(int j = 1; j < 23; ++j) {
@@ -53,7 +54,7 @@ OUCHI_TEST_CASE(test_mod_scalar_mul) {
 
 OUCHI_TEST_CASE(test_mod_division) {
     using namespace chao::literals;
-    chao::modint<chao::modulus128<23_i128>> a(1), b(2), c;
+    chao::modint<chao::mod<23_i128>> a(1), b(2), c;
 
     for(int i = 1; i < 23; ++i) {
         for(int j = 1; j < 23; ++j) {
@@ -79,7 +80,7 @@ OUCHI_TEST_CASE(test_modint_all_value_short) {
 
 OUCHI_TEST_CASE(test_modint_inv) {
     using namespace chao::literals;
-    typedef chao::modint<chao::modulus128<23_i128>> modint;
+    typedef chao::modint<chao::mod<23_i128>> modint;
     modint a(1), b(2), c;
 
     for(int j = 1; j < 23; ++j) {
@@ -103,7 +104,7 @@ OUCHI_TEST_CASE(test_modint_additive_inv) {
 
 OUCHI_TEST_CASE(test_modint_equality) {
     using namespace chao::literals;
-    typedef chao::modint<chao::modulus128<23_i128>> modint;
+    typedef chao::modint<chao::mod<23_i128>> modint;
     modint a(1), b(2);
     OUCHI_REQUIRE_TRUE(a != b);
     OUCHI_REQUIRE_TRUE(a != b * b);
@@ -124,7 +125,7 @@ OUCHI_TEST_CASE(test_okmr) {
     modint h = g.inv();
     OUCHI_REQUIRE_EQUAL((h * g).evaluate().get(), modint(1, std::in_place, modulo).get());
     modint i=h*h;
-    OUCHI_REQUIRE_EQUAL(i.mod.get_modulo(), modulo);
+    OUCHI_REQUIRE_EQUAL(i.mod.get_modulus(), modulo);
     OUCHI_REQUIRE_EQUAL((i * g * g).evaluate().get(), modint(1, std::in_place, modulo).get());
 #else
     using namespace chao::literals;
@@ -135,4 +136,42 @@ OUCHI_TEST_CASE(test_okmr) {
     modint i=h*h;
     OUCHI_REQUIRE_EQUAL((i * g * g).evaluate().get(), modint(1).get());
 #endif
+}
+
+OUCHI_TEST_CASE(test_modint_primitive_root) {
+    using namespace chao::literals;
+    {
+        using mod5 = chao::modint<chao::mod<5>>;
+        mod5 r = mod5().primitive_root();
+        OUCHI_REQUIRE_TRUE(r.get() == 3 || r.get() == 2);
+    }
+    {
+        using mod7 = chao::modint<chao::mod<7>>;
+        mod7 r = mod7().primitive_root();
+        OUCHI_REQUIRE_TRUE(r.get() == 3 || r.get() == 5);
+    }
+    {
+        using mod11 = chao::modint<chao::mod<11>>;
+        mod11 r = mod11().primitive_root();
+        OUCHI_REQUIRE_TRUE(
+            r.get() == 2 || r.get() == 6 ||
+            r.get() == 7 || r.get() == 8
+        );
+    }
+    {
+        std::int64_t pr[] = {
+            3,5,12,18,19,20,26,28,29,30,33,34
+        };
+        using mod43 = chao::modint<chao::mod<43>>;
+        const mod43 r = mod43().primitive_root();
+        OUCHI_REQUIRE_TRUE(std::find(std::begin(pr), std::end(pr), r.get()) != std::end(pr));
+    }
+    {
+        std::int64_t pr[] = {
+            3,5,12,13,14,20,24,26,27,28,31,33,37,40,45,48,51,52,53,54,55,56,57,62,63,66,69,71,74,75,77,79,80,85,87,89,90,95,96,102,103,104,105,107,108,110,112,114,115,117,118,119,123,124,125,126,129,132,133,134,138,139,141,142,143,145,147,148,149,150,151,154,158,160,161,163,170,173,174,175,178,179,180,183,190,192,193,195,199,202,203,204,205,206,208,210,211,212,214,215,219,220,221,224,227,228,229,230,234,235,236,238,239,241,243,245,246,248,249,250,251,257,258,263,264,266,268,273,274,276,278,279,282,284,287,290,291,296,297,298,299,300,301,302,305,308,313,316,320,322,325,326,327,329,333,339,340,341,348,350
+        };
+        using mod353 = chao::modint<chao::mod<353_i128>>;
+        mod353 r = mod353().primitive_root();
+        OUCHI_REQUIRE_TRUE(std::find(std::begin(pr), std::end(pr), r.get()) != std::end(pr));
+    }
 }

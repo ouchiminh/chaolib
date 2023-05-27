@@ -36,6 +36,10 @@ public:
         : mod{m}
         , mrep_(m.montgomery_representation(value))
     {}
+    constexpr explicit modint(const Mod& m) noexcept
+        : mod{m}
+        , mrep_(0)
+    {}
     template<class ...Args>
     constexpr explicit modint(const int_type& value, std::in_place_t, Args&& ...args) noexcept
         : mod{std::forward<Args>(args)...}
@@ -63,7 +67,7 @@ public:
     constexpr const modint& evaluate() const noexcept { return *this; }
 
     constexpr modint operator-() const noexcept {
-        modint minus(mod.get_modulo());
+        modint minus(mod.get_modulus(), mod);
         return minus -= *this;
     }
 
@@ -112,7 +116,7 @@ public:
     }
     constexpr modint inv() const noexcept {
         modint r = *this;
-        r = std::get<1>(ex_gcd(get(), mod.get_modulo()));
+        r = std::get<1>(ex_gcd(get(), mod.get_modulus()));
         return r;
     }
     template<detail::derived_mod_expr E>
@@ -129,15 +133,35 @@ public:
         return !(*this == expr);
     }
 
-    static constexpr modint primitive_root() noexcept {
+    constexpr modint primitive_root() const noexcept {
         random_int_generator<std::mt19937_64, int_type> rnd;
         // mod p 剰余群の元を乱択し、p - 1の約数乗で単位元にならないことを確認する。
         // 原始根を求める簡単な方法は知られていない。(https://pc1.math.gakushuin.ac.jp/~shin/html-files/Algebra_Introduction/2012/10.pdf)
+        if (mod.get_modulus() == 2) return modint(int_type(1), mod);
+        else if (mod.get_modulus() == 3) return modint(int_type(2), mod);
+
+        bool is_pr = true;
+        const int_type ord = mod.get_modulus() - 1;
+        modint e(0, mod);
+        do {
+            e = rnd();
+            is_pr = true;
+            int_type trial = 2;
+            int_type dual = ord / trial;
+            while(is_pr && trial <= dual) {
+                if (expr_to_entity(ord % trial) == 0){
+                    dual = ord / trial;
+                    is_pr = is_pr && e.get() != 0 && bi_pow(e, trial).get() != 1 && bi_pow(e, dual).get() != 1;
+                }
+                trial += 1;
+            }
+        } while(!is_pr);
+        return e;
     }
 // private:
     constexpr void shorten() noexcept {
-        if(mrep_ > mod.get_modulo()) mrep_ -= mod.get_modulo();
-        else if (mrep_ < 0) mrep_ += mod.get_modulo();
+        if(mrep_ > mod.get_modulus()) mrep_ -= mod.get_modulus();
+        else if (mrep_ < 0) mrep_ += mod.get_modulus();
     }
     int_type mrep_;
 };

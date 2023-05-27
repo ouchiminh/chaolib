@@ -31,15 +31,15 @@ auto mod_pow(T base, const T& e, const T& m)
     return ret;
 }
 
-template<class Rnd, class Int>
-bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = 20) noexcept {
+template<class Int, class Rnd = random_int_generator<std::mt19937_64, Int>>
+bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexcept {
     using int_type = std::remove_cvref_t<Int>;
     int_type d;
     n = n < 0 ? -n : n;
     if(n == 2) return true;
-    if(n == 1 || (n & 1) == 0) return false;
+    if(n == 1 || expr_to_entity(n & 1) == 0) return false;
     d = n - 1;
-    while((d & 1) == 0) d >>= 1;
+    while(expr_to_entity(d & 1) == 0) d >>= 1;
     for(int i = 0; i < k; ++i){
         int_type a = random() % (n-2) + 1;
         int_type t = d;
@@ -48,7 +48,7 @@ bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = 20) noexcept {
             y = mod_mul(y, y, n);
             t <<= 1;
         }
-        if((y != n - 1) && ((t & 1) == 0)) return false;
+        if((y != expr_to_entity(n - 1)) && (expr_to_entity(t & 1) == 0)) return false;
     }
     return true;
 }

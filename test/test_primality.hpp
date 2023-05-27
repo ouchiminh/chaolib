@@ -1,0 +1,28 @@
+#pragma once
+#include <cstdint>
+#include <random>
+#include <algorithm>
+
+#include "chao/modint.hpp"
+#include "chao/mp_int/math.hpp"
+#include "ouchitest/ouchitest.hpp"
+
+OUCHI_TEST_CASE(test_is_prime) {
+    using namespace chao;
+    using namespace chao::literals;
+    OUCHI_REQUIRE_TRUE(is_prime_number(3));
+    OUCHI_REQUIRE_TRUE(is_prime_number(11));
+    OUCHI_REQUIRE_TRUE(is_prime_number(353));
+    OUCHI_REQUIRE_TRUE(is_prime_number(3_i128));
+    OUCHI_REQUIRE_TRUE(is_prime_number(11_i128));
+    OUCHI_REQUIRE_TRUE(is_prime_number(353_i128));
+    OUCHI_REQUIRE_TRUE(is_prime_number(499_i128));
+
+
+    OUCHI_REQUIRE_TRUE(!is_prime_number(4));
+    OUCHI_REQUIRE_TRUE(!is_prime_number(49));
+    OUCHI_REQUIRE_TRUE(!is_prime_number(176'147));
+    OUCHI_REQUIRE_TRUE(!is_prime_number(4_i128));
+    OUCHI_REQUIRE_TRUE(!is_prime_number(49_i128));
+    OUCHI_REQUIRE_TRUE(!is_prime_number(176'147_i128));
+}

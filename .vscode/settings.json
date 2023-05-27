@@ -65,6 +65,8 @@
         "xtree": "cpp",
         "xutility": "cpp",
         "*.rh": "cpp",
-        "stop_token": "cpp"
+        "stop_token": "cpp",
+        "mutex": "cpp",
+        "thread": "cpp"
     }
 }

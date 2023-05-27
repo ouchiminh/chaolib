@@ -40,7 +40,7 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
 -> std::remove_cvref_t<T>
 {
     decltype(auto) expv = expr_to_entity(exp);
-    std::remove_cvref_t<T> ret = 1;
+    std::remove_cvref_t<T> ret(1);
     while(expv) {
         if(expr_to_entity(expv & 1)) ret *= base;
         base *= base;

@@ -21,7 +21,7 @@ OUCHI_TEST_CASE(ex_gcd_test) {
 
 OUCHI_TEST_CASE(modulus_compile_test) {
     using namespace chao::literals;
-    chao::modulus<128, 7_i128> a;
+    chao::mod<7_i128> a;
     OUCHI_REQUIRE_EQUAL(chao::mod_abs<chao::int128_t>(a.R * a.R_inv, a.value), 1);
     OUCHI_REQUIRE_EQUAL(chao::mod_abs<chao::int128_t>(a.M_dash * a.value, a.R), chao::expr_to_mp_int(a.R - 1));
     OUCHI_REQUIRE_TRUE(a.R_2 > 0);
@@ -45,7 +45,7 @@ OUCHI_TEST_CASE(modulo_compile_test) {
 
 OUCHI_TEST_CASE(montgomery_reduction_test) {
     using namespace chao::literals;
-    chao::modulus<128, 17_i128> a;
+    chao::mod<17_i128> a;
     for(int i = 1; i < 17; ++i) {
         for(int j = 1; j < 17; ++j) {
             auto mrep = a.montgomery_representation(chao::expr_to_mp_int(i * j));

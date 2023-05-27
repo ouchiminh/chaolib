@@ -33,12 +33,12 @@ public:
 template<class Rnd, class T, class = void>
 class random_int_generator;
 
-template<class Rnd, class T, class = std::enable_if_t<std::is_base_of_v<detail::expression_base, T>>>
-class random_int_generator : public random_adaptor<Rnd, detail::bit_length_v<T>>
+template<class Rnd, class T>
+class random_int_generator<Rnd, T, std::enable_if_t<std::is_base_of_v<detail::expression_base, T>>> : public random_adaptor<Rnd, detail::bit_length_v<T>>
 {};
 
-template<class Rnd, class T, class = std::enable_if_t<std::is_integral_v<T>>>
-class random_int_generator : public Rnd
+template<class Rnd, class T>
+class random_int_generator<Rnd, T, std::enable_if_t<std::is_integral_v<T>>> : public Rnd
 {};
 
 }
