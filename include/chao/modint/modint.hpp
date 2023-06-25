@@ -173,4 +173,5 @@ modint(const chao::mp_int<sign::mp_signed, std::remove_cvref_t<Mod>::bit_length>
 template<detail::derived_mod_expr E>
 modint(E&&)
 ->modint<typename std::remove_cvref_t<E>::mod_type>;
+
 }

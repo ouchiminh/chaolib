@@ -95,3 +95,15 @@ OUCHI_TEST_CASE(test_ff_mp_int) {
         OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());
     }
 }
+
+OUCHI_TEST_CASE(test_ff_primitive) {
+    using namespace chao::literals;
+    using gf3_4 = chao::finite_field<3, 2,1,0,0,1>;
+
+    auto p = gf3_4::primitive_element();
+    gf3_4 a(1);
+    for(int i = 1; i < chao::expr_to_entity(gf3_4::order - 1); ++i) {
+        a *= p;
+        OUCHI_REQUIRE_TRUE(a != gf3_4::identity());
+    }
+}

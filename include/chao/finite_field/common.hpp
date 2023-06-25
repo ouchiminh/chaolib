@@ -65,6 +65,7 @@ public:
 
     typedef modint<mod<characteristic>> underlying_type;
     typedef std::array<underlying_type, degree + 1> repr_t;
+    typedef mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> order_type;
 
     static_assert((std::is_same_v<int_type, std::decay_t<decltype(PrimitivePolynomial)>> && ...) && ((PrimitivePolynomial < Characteristic) && ...));
     static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
@@ -76,7 +77,7 @@ public:
         order_int_type bigchar = characteristic;
         return bi_pow(bigchar, degree);
     }
-    static constexpr mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> order = calc_order();
+    static constexpr order_type order = calc_order();
 };
 
 template<class T>

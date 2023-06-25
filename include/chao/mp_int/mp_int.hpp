@@ -72,7 +72,8 @@ public:
 
     template<sign OtherSign, unsigned int OtherBW>
     constexpr mp_int& operator=(const mp_int<OtherSign, OtherBW>& o) & noexcept {
-        value_.poly.template cpy<OtherSign, OtherBW>(o.value_);
+        value_.template cpy<OtherSign, OtherBW>(o.value_);
+        return *this;
     }
 
     template<detail::derived_expression T>

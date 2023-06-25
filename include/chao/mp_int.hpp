@@ -7,3 +7,4 @@
 #include "mp_int/io.hpp"
 #include "mp_int/math.hpp"
 #include "mp_int/adaptor.hpp"
+#include "mp_int/bit.hpp"

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <type_traits>
 
@@ -21,6 +22,7 @@ concept field = requires(T t) {
  * @details PrimitivePolynomialは原始多項式の係数の列
  * たとえば、原始多項式としてa + bx^2 + cx^3を指定するなら
  * finite_field<P, a, b, c>と書く。
+ * 原始多項式はmagmaで計算できる。(DefiningPolynomial)
  */
 template<auto Characteristic, auto ...PrimitivePolynomial>
 class finite_field : public detail::ff_property<Characteristic, PrimitivePolynomial...> {
@@ -43,9 +45,10 @@ public:
         return finite_field(repr_t{underlying_type(0)});
     }
     static constexpr finite_field primitive_element() noexcept {
-        if constexpr (degree > 1)
-            return finite_field(repr_t{underlying_type(0), underlying_type(1)});
-        else return finite_field{ underlying_type::primitive_root() };
+        // if constexpr (degree > 1)
+        //     return finite_field(repr_t{underlying_type(0), underlying_type(1)});
+        // else return finite_field{ underlying_type().primitive_root() };
+        return finite_field{mul_table[1]};
     }
 
     constexpr finite_field() = default;
@@ -100,6 +103,13 @@ public:
 
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
 
+    constexpr finite_field operator-() noexcept {
+        repr_t minus;
+        std::transform(representation_.begin(), representation_.end(),
+                       minus.begin(), [](const underlying_type& x){return -x;});
+        return finite_field(minus);
+    }
+
     template<detail::ff_expr Expr>
     constexpr auto operator=(const Expr& src) & noexcept
     -> std::enable_if_t<is_same_field_v<finite_field, Expr>, finite_field&>
@@ -131,7 +141,7 @@ public:
 
     // scalar multiplication
     template<detail::expression E>
-    finite_field& operator*=(const E& expr) & noexcept {
+    constexpr finite_field& operator*=(const E& expr) & noexcept {
         decltype(auto) src = expr_to_entity(expr);
         for(std::size_t i = 0; i < degree; ++i) {
             representation_[i] *= src;
@@ -140,7 +150,7 @@ public:
     }
 
     template<detail::ff_expr E>
-    auto operator*=(const E& expr) & noexcept
+    constexpr auto operator*=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
         finite_field src = expr.evaluate();
@@ -157,10 +167,10 @@ public:
         return *this;
     }
     template<detail::ff_expr E>
-    auto operator/=(const E& expr) & noexcept
+    constexpr auto operator/=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        return *this *= this->inv();
+        return *this *= expr->inv();
     }
 
 // private:
