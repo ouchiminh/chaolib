@@ -10,5 +10,6 @@
 #include "test_ff_op.hpp"
 #include "test_ff_math.hpp"
 #include "test_elliptic_curve.hpp"
+#include "test_conversions.hpp"
 
 OUCHI_TEST_MAIN;

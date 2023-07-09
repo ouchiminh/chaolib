@@ -6,6 +6,8 @@
 
 namespace chao{
 
+#ifdef FF_TMPEXPR
+
 #define DEF_FF_OPERATOR(op, expr_name) \
 template<detail::ff_expr E, detail::ff_expr F>\
 constexpr auto operator op(E&& e, F&& f) noexcept\
@@ -27,5 +29,44 @@ constexpr auto operator *(E&& e, F&& f) noexcept
 {
     return {std::forward<E>(e), std::forward<F>(f)};
 }
+
+template<detail::expression F, detail::ff_expr E>
+constexpr auto operator *(E&& e, F&& f) noexcept
+-> detail::ff_scalar_mul_expr<std::remove_cvref_t<F>, std::remove_cvref_t<E>>
+{
+    return {std::forward<F>(f), std::forward<E>(e)};
+}
+
+#else
+
+#define DEF_FF_OPERATOR(op) \
+template<detail::ff_expr E, detail::ff_expr F>\
+constexpr auto operator op(E e, F&& f) noexcept\
+-> typename std::remove_cvref_t<E>::field_type\
+{\
+    return e op ## = f;\
+}
+
+DEF_FF_OPERATOR(+)
+DEF_FF_OPERATOR(-)
+DEF_FF_OPERATOR(*)
+DEF_FF_OPERATOR(/)
+
+#undef DEF_FF_OPERATOR
+
+template<detail::expression E, detail::ff_expr F>
+constexpr auto operator *(E&& e, F f) noexcept
+-> typename std::remove_cvref_t<F>::field_type
+{
+    return f *= e;
+}
+template<detail::expression F, detail::ff_expr E>
+constexpr auto operator *(E e, const F& f) noexcept
+-> typename std::remove_cvref_t<E>::field_type
+{
+    return e *= f;
+}
+
+#endif
 
 }

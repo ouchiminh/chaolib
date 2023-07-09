@@ -119,20 +119,6 @@ public:
         r = std::get<1>(ex_gcd(get(), mod.get_modulus()));
         return r;
     }
-    template<detail::derived_mod_expr E>
-    constexpr auto operator==(const E& expr) const noexcept
-    -> std::enable_if_t<detail::is_compatible_v<Mod, typename E::mod_type> != compatibility::incompatible, bool>
-    {
-        assert(mod && expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);
-        return get() == expr.evaluate().get();
-    }
-    template<detail::derived_mod_expr E>
-    constexpr auto operator!=(const E& expr) const noexcept
-    -> std::enable_if_t<detail::is_compatible_v<Mod, typename E::mod_type> != compatibility::incompatible, bool>
-    {
-        return !(*this == expr);
-    }
-
     constexpr modint primitive_root() const noexcept {
         random_int_generator<std::mt19937_64, int_type> rnd;
         // mod p 剰余群の元を乱択し、p - 1の約数乗で単位元にならないことを確認する。
@@ -173,5 +159,41 @@ modint(const chao::mp_int<sign::mp_signed, std::remove_cvref_t<Mod>::bit_length>
 template<detail::derived_mod_expr E>
 modint(E&&)
 ->modint<typename std::remove_cvref_t<E>::mod_type>;
+
+
+template<detail::derived_mod_expr E, detail::derived_mod_expr F>
+constexpr auto operator==(const E& l, const F& r) noexcept
+-> std::enable_if_t<detail::is_compatible_v<typename F::mod_type, typename E::mod_type> != compatibility::incompatible, bool>
+{
+    assert(l.mod && r.mod && l.mod.compatible_with(r.mod) == compatibility::compatible);
+    return l.get() == r.evaluate().get();
+}
+template<detail::derived_mod_expr E, detail::derived_mod_expr F>
+constexpr auto operator!=(const E& l, const F& r) noexcept
+-> std::enable_if_t<detail::is_compatible_v<typename F::mod_type, typename E::mod_type> != compatibility::incompatible, bool>
+{
+    return !(l == r);
+}
+template<detail::expression E, detail::derived_mod_expr F>
+constexpr bool operator==(const E& l, const F& r) noexcept
+{
+    return r.get() == expr_to_entity(l);
+}
+template<detail::expression E, detail::derived_mod_expr F>
+constexpr bool operator!=(const E& l, const F& r) noexcept
+{
+    return !(l == r);
+}
+
+template<detail::expression F, detail::derived_mod_expr E>
+constexpr bool operator==(const E& l, const F& r) noexcept
+{
+    return l.get() == expr_to_entity(r);
+}
+template<detail::expression F, detail::derived_mod_expr E>
+constexpr bool operator!=(const E& l, const F& r) noexcept
+{
+    return !(l == r);
+}
 
 }

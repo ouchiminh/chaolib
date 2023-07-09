@@ -191,4 +191,28 @@ constexpr auto operator!=(const E& l, const F& r) noexcept
     return !(l == r);
 }
 
+template<detail::expression E, detail::ff_expr F>
+constexpr bool operator==(const E& l, const F& r) noexcept
+{
+    return
+        r.evaluate().is_on_prime_field() &&
+        r.evaluate().get_representation()[0].get() == expr_to_entity(l);
+}
+template<detail::expression E, detail::ff_expr F>
+constexpr bool operator!=(const E& l, const F& r) noexcept
+{
+    return !(l == r);
+}
+template<detail::ff_expr F, detail::expression E>
+constexpr bool operator==(const F& l, const E& r) noexcept
+{
+    return
+        l.evaluate().is_on_prime_field() &&
+        l.evaluate().get_representation()[0].get() == expr_to_entity(r);
+}
+template<detail::ff_expr F, detail::expression E>
+constexpr bool operator!=(const F& l, const E& r) noexcept
+{
+    return !(l == r);
+}
 }

@@ -5,3 +5,4 @@
 #include "modint/expression.hpp"
 #include "modint/operators.hpp"
 #include "modint/primality.hpp"
+#include "modint/io.hpp"
