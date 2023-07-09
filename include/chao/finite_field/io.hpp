@@ -14,13 +14,13 @@
 namespace chao {
 
 template<auto Char, auto ...FFArgs>
-std::string to_string(const finite_field<Char, FFArgs...>& elm, std::string_view root = "x") {
+std::string to_string(const finite_field<Char, FFArgs...>& elm, std::string_view root = "r") {
     using field = typename finite_field<Char, FFArgs...>::field_type;
     constexpr size_t deg = field::degree;
     const typename field::repr_t& repr = elm.get_representation();
     std::list<std::string> strlist;
-
-    for (size_t i = 0; i < deg; --i) {
+    strlist.push_back(to_string(repr[0]));
+    for (size_t i = 1; i < deg; ++i) {
         if (repr[i] == 0) continue;
         strlist.push_back(std::format("{}{}^{{{}}}", to_string(repr[i]), root, i));
     }
