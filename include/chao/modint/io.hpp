@@ -1,7 +1,7 @@
 #pragma once
 
 #include "modint.hpp"
-#include "chao/mp_int/convertion.hpp"
+#include "chao/mp_int/conversion.hpp"
 
 #include <string>
 #include <string_view>
@@ -10,18 +10,26 @@
 
 namespace chao {
 
-template<class Mod>
+template<detail::derived_from_mod_type Mod>
 std::string to_string(const modint<Mod>& value) {
     using std::to_string;
     return to_string(value.get());
 }
+template<detail::mod_expr Modint>
+Modint from_string(std::string_view str) {
+    typedef typename Modint::int_type int_type;
+    int_type value;
+    std::stringstream ss(str);
+    ss >> value
+    return Modint(value);
+}
 
-template<class Mod>
+template<detail::derived_from_mod_type Mod>
 std::ostream& operator<<(std::ostream& os, const modint<Mod>& value) {
     return os << to_string(value);
 }
 
-template<class Mod>
+template<detail::derived_from_mod_type Mod>
 std::istream& operator>>(std::istream& is, modint<Mod>& value) {
     typename modint<Mod>::int_type internal;
     is >> internal;

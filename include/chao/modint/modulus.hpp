@@ -11,15 +11,18 @@ enum class compatibility {
 };
 
 namespace detail {
+
+struct modulus_base {};
+
 template<expression E>
-struct basic_modulus {
+struct basic_modulus : public modulus_base {
     using int_type = E;
     static constexpr unsigned int bit_length = bit_length_v<E>;
     static constexpr unsigned int r_bit_len = bit_length / 2 - 1;
     static constexpr int_type R = int_type(1) << (r_bit_len);
     static constexpr int_type R_minus = R - 1;
     static constexpr int_type montgomery_reduction(const int_type& T, const int_type& mod, [[maybe_unused]] const int_type& r_inv, const int_type& m_dash) noexcept {
-        int_type t = (T + ((T * m_dash) & R_minus) * mod) >> (r_bit_len);
+        int_type t = (T + (((R_minus & T) * (R_minus & m_dash)) & R_minus) * mod) >> (r_bit_len);
         return t >= mod ? t - mod : t;
     }
     static constexpr int_type montgomery_representation(const int_type& t, const int_type& mod, const int_type& r_inv, const int_type& r_2, const int_type& m_dash) noexcept {
@@ -33,7 +36,7 @@ template<detail::expression E>
 struct dynamic_modulus;
 
 template<auto M>
-struct mod {
+struct mod : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
     using int_type = std::enable_if_t<detail::expression<std::remove_cvref_t<decltype(M)>> ,std::remove_cvref_t<decltype(M)>>;
     static constexpr unsigned int bit_length = detail::bit_length_v<int_type>;
     static constexpr int_type value = M;
@@ -69,7 +72,7 @@ struct mod {
 };
 
 template<detail::expression E>
-struct dynamic_modulus {
+struct dynamic_modulus : public detail::basic_modulus<E>{
     static constexpr unsigned int bit_length = detail::bit_length_v<std::remove_cvref_t<E>>;
     using int_type = E;
     static constexpr int_type R = detail::basic_modulus<int_type>::R;
@@ -147,6 +150,9 @@ struct is_compatible<dynamic_modulus<M>, dynamic_modulus<N>> {
 
 template<class Mod1, class Mod2>
 inline constexpr compatibility is_compatible_v = is_compatible<Mod1, Mod2>::value;
+
+template<class M>
+concept derived_from_mod_type = std::is_base_of_v<detail::modulus_base, M>;
 
 } // namespace detail
 
