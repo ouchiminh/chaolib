@@ -45,6 +45,9 @@ OUCHI_TEST_CASE(test_ff_input) {
 
     OUCHI_REQUIRE_EQUAL(chao::to_string(value), str);
 
+    value = chao::from_string<5,3,3,0,1>(std::string(str));
+    OUCHI_REQUIRE_EQUAL(chao::to_string(value), str);
+
     str = "2r^{2}+3r^{1}+3";
     value = chao::from_string<gf5_3>(std::string(str));
 
