@@ -69,7 +69,7 @@ public:
     {
         value_.template cpy<OtherSign & Sign>(other.value_);
     }
-
+    
     template<sign OtherSign, unsigned int OtherBW>
     constexpr mp_int& operator=(const mp_int<OtherSign, OtherBW>& o) & noexcept {
         value_.template cpy<OtherSign, OtherBW>(o.value_);

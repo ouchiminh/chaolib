@@ -83,7 +83,7 @@ public:
 template<class T>
 concept ff_expr = std::is_base_of_v<ff_expr_base, std::remove_cvref_t<T>>;
 
-}
+} // namespace chao::detail
 
 namespace chao{
 
@@ -109,4 +109,4 @@ struct is_isomorphic:
 template<detail::ff_expr E, detail::ff_expr F>
 inline constexpr bool is_isomorphic_v = is_isomorphic<E, F>::value;
 
-}
+} // namespace chao

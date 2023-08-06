@@ -1,0 +1,63 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <list>
+
+#include "polynomial.hpp"
+#include "../finite_field.hpp"
+#include "../mp_int/math.hpp"
+
+namespace chao {
+
+template<detail::ff_expr T, class U>
+auto square_free(::chao::polynomial<T, U> f)
+-> std::list<std::pair<::chao::polynomial<typename T::field_type, U>, int>>
+{
+    using field_type = typename T::field_type;
+    ::chao::polynomial<field_type, U> F(field_type::identity());
+    std::list<std::pair<::chao::polynomial<field_type, U>, int>> ret;
+    if (f.degree() == 0) {
+        ret.emplace_back(f, 1);
+        return ret;
+    }
+
+    if (f.diff() != field_type::zero()) {
+        auto flat = f / gcd(f, f.diff());
+        int m = 0;
+        while(flat.degree() > 0) {
+            while(f % flat == field_type::zero()) {
+                f /= flat;
+                ++m;
+            }
+            auto flat1 = gcd(flat, f);
+            auto g = flat / flat1;
+            flat = flat1;
+            F = F * bi_pow(g, m);
+            if(g != field_type::identity()) ret.emplace_back(g, m);
+        }
+    }
+    if (f.degree() > 0) {
+        constexpr int p = field_type::characteristic;
+        constexpr auto exp = expr_to_entity(field_type::order / p);
+        ::chao::polynomial<T, U> g = field_type::zero();
+        for(int i = 0; i <= f.degree(); i += p) {
+            g += bi_pow(f.get_poly()[i], exp) * (::chao::polynomial<field_type, U>::variable() ^ (i / p));
+        }
+        ret.splice(ret.end(), square_free(g));
+        for(auto&[_, m] : ret) m *= p;
+    }
+    return ret;
+}
+
+template<detail::ff_expr T, class U>
+std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
+    std::list<std::pair<::chao::polynomial<T, U>, int>> factors;
+    if (f.degree() <= 1) {
+        factors.emplace_back(f, 1);
+        return factors;
+    }
+
+}
+
+} // namespace chao

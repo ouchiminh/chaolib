@@ -44,7 +44,7 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
     while(expv) {
         if(expr_to_entity(expv & 1)) ret *= base;
         base *= base;
-        expv = expv >> 1;
+        expv >>= 1;
     }
     return ret;
 }
@@ -54,14 +54,24 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
 /// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
 /// </summary>
 /// <returns>d = ax + byとなるような{d, x, y}</returns>
-template<detail::expression Int>
-constexpr auto ex_gcd(Int a, Int b)
+template<class Int>
+constexpr auto ex_gcd(const Int& a, const Int& b)
 -> std::tuple<Int, Int, Int>
 {
     if (b == 0) return std::make_tuple((Int)a, (Int)1, (Int)0);
     auto [d, y, x] = ex_gcd<Int>(b, a % b);
     y -= a / b * x;
     return std::make_tuple(d, x, y);
+}
+
+/**
+ * @brief 最大公約数を求める
+ * @return 最大公約数
+ */
+template<class T>
+constexpr T gcd(const T& a, const T& b) noexcept {
+    auto [d, y, x] = ex_gcd(a, b);
+    return d;
 }
 
 template<class Int>

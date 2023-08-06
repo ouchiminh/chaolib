@@ -1,0 +1,75 @@
+#pragma once
+#include <cstdint>
+#include <random>
+#include <algorithm>
+
+#include "chao/finite_field.hpp"
+#include "chao/mp_int.hpp"
+#include "chao/polynomial.hpp"
+
+OUCHI_TEST_CASE(polynomial_ff_compile_test) {
+    using field_type = chao::finite_field<5, 3,3,0,1>;
+    [[maybe_unused]] chao::polynomial<field_type> p;
+}
+
+OUCHI_TEST_CASE(polynomial_ff_str_conversion_test) {
+    using field_type = chao::finite_field<5, 3,3,0,1>;
+
+    chao::polynomial<field_type> p, q;
+
+    p = (p.variable() * 2 + field_type(1));
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (p.variable() * 2 + field_type::primitive_element());
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (p.variable() + field_type::primitive_element());
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (p.variable());
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (field_type(1));
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (field_type::primitive_element());
+    int buf = std::abs((int)std::random_device{}());
+    p ^= buf;
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+}
+
+OUCHI_TEST_CASE(test_square_free) {
+    using field_type = chao::finite_field<5, 3,3,0,1>;
+    chao::polynomial<field_type> f, g(field_type::identity());
+    auto x = f.variable();
+    f = (x^2) + field_type(1);
+    auto ret = chao::square_free(f);
+    for(auto&[p, m] : ret) {
+        OUCHI_REQUIRE_EQUAL(p, (x ^ 2) + field_type(1));
+        OUCHI_REQUIRE_EQUAL(m, 1);
+        g *= chao::bi_pow(p, m);
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
+
+    g = field_type::identity();
+    f = (x^5) + field_type(2);
+    ret = chao::square_free(f);
+    for(auto&[p, m] : ret) {
+        OUCHI_REQUIRE_EQUAL(p, x + field_type(2));
+        OUCHI_REQUIRE_EQUAL(m, 5);
+        g *= chao::bi_pow(p, m);
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
+}

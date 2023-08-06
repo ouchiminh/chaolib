@@ -170,7 +170,7 @@ public:
     constexpr auto operator/=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        return *this *= expr->inv();
+        return *this *= expr.evaluate().inv();
     }
 
 // private:
