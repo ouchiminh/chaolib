@@ -7,6 +7,8 @@
 #include "polynomial.hpp"
 #include "../finite_field.hpp"
 #include "../mp_int/math.hpp"
+#include "../../Eigen/Core"
+#include "../../Eigen/Dense"
 
 namespace chao {
 
@@ -52,12 +54,34 @@ auto square_free(::chao::polynomial<T, U> f)
 
 template<detail::ff_expr T, class U>
 std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
+    using field_type = typename T::field_type;
+    using int_type = std::decay_t<decltype(field_type::order)>;
     std::list<std::pair<::chao::polynomial<T, U>, int>> factors;
     if (f.degree() <= 1) {
         factors.emplace_back(f, 1);
         return factors;
     }
+    factors = square_free(f);
 
+    // sqf : square free factor
+    // output : factorization of sqf
+    auto berlekamp = [&](const ::chao::polynomial<T, U>& sqf)
+    -> std::list<std::pair<::chao::polynomial<T, U>, int>>
+    {
+        std::list<std::pair<::chao::polynomial<T, U>, int>> F;
+        F.emplace_back(sqf, 1);
+        // Construct Petr-Berlekamp Matrix
+        Eigen::MatrixX<field_type> pbm;
+        pbm.resize(sqf.degree(), sqf.degree());
+        for(int i = 0; i < sqf.degree(); ++i) {
+            polynomial<field_type, int_type> rem = f.variable() ^ (i * field_type::order);
+            for(int j = 0; j < sqf.degree(); ++j) {
+                if (j > rem.degree()) pbm(i, j) = field_type::zero();
+                else pbm(i, j) = rem.get_poly()[j];
+            }
+        }
+        auto k = Eigen::kernel(pbm - Eigen::MatirxX<field_type>::Identity(sqf.degree(), sqf.degree()));
+    }
 }
 
 } // namespace chao

@@ -44,6 +44,7 @@ public:
 	polynomial();
 	polynomial(const polynomial<T,U> &);
 	polynomial(const std::vector<T> &);
+	polynomial(std::vector<T> &&);
 	polynomial(const T &);
 	polynomial diff()const;
 	polynomial i_integ(const T &)const;
@@ -52,6 +53,7 @@ public:
 	static polynomial variable();
 	static polynomial monomial(const int,const T &);
 	static polynomial constant(const T &);
+
 	polynomial operator+(const polynomial<T,U> &)const;
 	polynomial operator+(const T &)const;
 	polynomial & operator+=(const polynomial<T,U> &);
@@ -78,6 +80,9 @@ public:
 	bool operator!=(const polynomial<T,U> &)const;
 	bool operator!=(const T &)const;
 	T operator()(const T &)const;
+	const T& operator[](const U &) const;
+	T& operator[](const U &);
+
 	int degree()const;
 	std::vector<T>& get_poly() noexcept;
 	const std::vector<T>& get_poly()const noexcept;
@@ -141,6 +146,17 @@ polynomial<T,U>::polynomial(const std::vector<T> & ary)
 	{
 		cefs_.pop_back();
 	}
+}
+
+template <typename T, typename U>
+inline polynomial<T, U>::polynomial(std::vector<T> && ary)
+{
+	_count++;
+	while (ary.back() == 0 && ary.size() > 1)
+	{
+		ary.pop_back();
+	}
+	cefs_ = std::move(ary);
 }
 
 template<typename T,typename U>
@@ -694,7 +710,7 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
 	}
 
 	// 1次以上の項について，0でない項のみをstrlistに追加する
-	for(int i = 1;i <= degree;i++)
+	for(U i = 1;i <= degree;i++)
 	{
 		if (cefs_[i] == T(0)) continue;
 		coef2str(cefs_[i]);

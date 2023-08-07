@@ -52,4 +52,8 @@ OUCHI_TEST_CASE(test_ff_input) {
     value = chao::from_string<gf5_3>(std::string(str));
 
     OUCHI_REQUIRE_EQUAL(chao::to_string(value), str);
+
+    str = "2r^{3}+3r^{1}+3";
+    OUCHI_CHECK_THROW(chao::from_string<gf5_3>(std::string(str)), std::out_of_range);
+
 }

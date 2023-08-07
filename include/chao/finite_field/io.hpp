@@ -67,6 +67,9 @@ auto from_string(const std::string& str, std::string_view root = "r")
         std::smatch match;
         if (std::regex_match(str, match, deg_regex)) {
             current_deg = std::stoi(match[1]);
+            if (current_deg >= field_type::degree) {
+                throw std::out_of_range("degree is too large");
+            }
             continue;
         }
 
