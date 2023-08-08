@@ -103,7 +103,7 @@ public:
 
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
 
-    constexpr finite_field operator-() noexcept {
+    constexpr finite_field operator-() const noexcept {
         repr_t minus;
         std::transform(representation_.begin(), representation_.end(),
                        minus.begin(), [](const underlying_type& x){return -x;});
