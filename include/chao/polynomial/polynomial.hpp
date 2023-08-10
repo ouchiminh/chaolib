@@ -176,7 +176,7 @@ polynomial<T,U> polynomial<T,U>::diff()const
 {
 	const U size = cefs_.degree() + 1;
 	coefficients<T, U> ary;
-	int i;
+	U i;
 	for(i = 1;i < size;i++)
 	{
 		ary.assign_at(i-1, cefs_[i]*i);
@@ -189,7 +189,7 @@ polynomial<T,U> polynomial<T,U>::i_integ(const T & c)const
 {
 	const U size = cefs_.degree() + 1;
 	coefficients<T, U> ary;
-	int i;
+	U i;
 	for(i = 0;i < size;i++)
 	{
 		ary.assign_at(i+1, cefs_[i]/(i+1));
@@ -297,7 +297,7 @@ polynomial<T,U> & polynomial<T,U>::operator-=(const polynomial<T,U> & y)
 	{
 		cefs_.resize(ysize);
 	}
-	int i;
+	U i;
 	for(i = 0;i < ysize;i++)
 	{
 		cefs_.add_to(i, -y.cefs_[i]);
@@ -338,20 +338,20 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
 			coefficients<T, U> a = (x1p*y1p).get_poly();
 			coefficients<T, U> b = ((x2p-x1p)*(y2p-y1p)).get_poly();
-			coefficients<T, U> c = (x2p*=y2p).get_poly();
-			int i;
-			const int la = a.size();
+			coefficients<T, U> c = (x2p*y2p).get_poly();
+			U i;
+			const U la = a.size();
 			for(i = 0;i < la;i++)
 			{
 				ary.add_to(i, a[i]);
 				ary.add_to(i+half, a[i]);
 			}
-			const int lb = b.size();
+			const U lb = b.size();
 			for(i = 0;i < lb;i++)
 			{
 				ary.add_to(i+half, -b[i]);
 			}
-			const int lc = c.size();
+			const U lc = c.size();
 			for(i = 0;i < lc;i++)
 			{
 				ary.add_to(i+half, c[i]);
@@ -365,13 +365,13 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			polynomial x2p = polynomial(cefs_.range(half, cefs_.degree() + 1));
 			coefficients<T, U> a = (x1p*y).get_poly();
 			coefficients<T, U> b = (x2p*y).get_poly();
-			int i;
-			const int la = a.size();
+			U i;
+			const U la = a.size();
 			for(i = 0;i < la;i++)
 			{
 				ary.add_to(i, a[i]);
 			}
-			const int lb = b.size();
+			const U lb = b.size();
 			for(i = 0;i < lb;i++)
 			{
 				ary.add_to(i+half, b[i]);
@@ -388,13 +388,13 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			a.resize(half*2,0);
 			coefficients<T, U> b = ((*this)*y2p).get_poly();
 			b.resize(ysize,0);
-			int i;
-			const int la = a.size();
+			U i;
+			const U la = a.size();
 			for(i = 0;i < la;i++)
 			{
 				ary.add_to(i, a[i]);
 			}
-			const int lb = b.size();
+			const U lb = b.size();
 			for(i = 0;i < lb;i++)
 			{
 				ary.add_to(i+half, b[i]);
@@ -403,7 +403,7 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 	}
 	else
 	{
-		unsigned int i,j;
+		U i,j;
 		for(i = 0;i < xsize;i++)
 		{
 			for(j = 0;j < ysize;j++)

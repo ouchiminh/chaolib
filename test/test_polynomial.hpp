@@ -79,8 +79,9 @@ OUCHI_TEST_CASE(test_square_free) {
 OUCHI_TEST_CASE(test_polynomial_power) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
     using namespace chao::literals;
-    chao::polynomial<field_type, chao::int128_t> f, g(field_type::identity());
+    constexpr chao::int128_t exp = 1_i128 << 120;
+    chao::polynomial<field_type, chao::int128_t> f;
     auto x = f.variable();
-    x ^= 1_i128 << 120;
-    OUCHI_REQUIRE_EQUAL(x.get_str(), "1x^{" + to_string(1_i128 << 120) + "}");
+    x ^= exp;
+    OUCHI_REQUIRE_EQUAL(x.get_str(), "1x^{" + to_string(exp) + "}");
 }

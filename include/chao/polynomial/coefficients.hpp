@@ -80,7 +80,12 @@ public:
     }
 
     coefficients range(const index_type& first, const index_type& last) const {
-        return coefficients(std::in_place, coefs_.lower_bound(first), coefs_.lower_bound(last));
+        coefficients res;
+        auto end = coefs_.lower_bound(last);
+        for(auto itr = coefs_.lower_bound(first); itr != end; ++itr) {
+            res.assign_at(itr->first - first, itr->second);
+        }
+        return res;
     }
 
     void clear() noexcept {
