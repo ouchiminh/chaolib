@@ -208,7 +208,7 @@ T polynomial<T,U>::d_integ(const T & start,const T & end)const
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::to_monique()const
 {
-	return *this / cefs_[cefs_.degree() + 1-1];
+	return *this / cefs_[cefs_.degree()];
 }
 
 template<typename T,typename U>
@@ -504,13 +504,7 @@ polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & y)
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator=(const polynomial<T,U> & y)
 {
-	cefs_.clear();
-	int i;
-	const U ysize = y.cefs_.degree() + 1;
-	for(i = 0;i < ysize;i++)
-	{
-		cefs_.push_back(y.cefs_[i]);
-	}
+	cefs_ = y.cefs_;
 	return *this;
 }
 
@@ -518,7 +512,7 @@ template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator=(const T & val)
 {
 	cefs_.clear();
-	cefs_.push_back(val);
+	cefs_.assign_at(0, val);
 	return *this;
 }
 

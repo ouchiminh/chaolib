@@ -72,7 +72,8 @@ template<detail::derived_expression E>
 std::string to_string(E&& n) {
     using expr_t = std::remove_cvref_t<E>;
     constexpr unsigned int dec_digit_length = detail::bit_length_v<expr_t> / 3;
-    auto cp = n < 0 ? -n : n;
+    decltype(auto) ne = expr_to_entity(n);
+    auto cp = ne < 0 ? -ne : ne;
     char buffer[dec_digit_length];
     int i = dec_digit_length - 1;
 
@@ -81,7 +82,7 @@ std::string to_string(E&& n) {
         buffer[i--] = '0' + (int)expr_to_mp_int(cp % 10);
         cp /= 10;
     } while(cp);
-    if(n < 0) buffer[i] = '-';
+    if(ne < 0) buffer[i] = '-';
     else ++i;
     return std::string(buffer + i);
 }
