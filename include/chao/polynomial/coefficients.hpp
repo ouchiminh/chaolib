@@ -47,18 +47,18 @@ public:
 
     const value_type& operator[](const index_type& i) const {
         if (coefs_.contains(i)) return coefs_.at(i);
-        return zero_;
+        return zero;
     }
 
     const value_type& assign_at(index_type i, const value_type& v) {
-        if(v == value_type{}) return zero_;
+        if(v == value_type{}) return zero;
         return coefs_[i] = v;
     }
     const value_type& add_to(index_type i, const value_type& v) {
-        if (!coefs_.contains(i) && v == value_type{}) return zero_;
+        if (!coefs_.contains(i) && v == value_type{}) return zero;
         if ((coefs_[i] += v) == value_type{}) {
             coefs_.erase(i);
-            return zero_;
+            return zero;
         }
         return coefs_[i];
     }
@@ -94,7 +94,7 @@ public:
         return !(lhs == rhs);
     }
 private:
-    inline static const value_type zero_ = 0;
+    inline static const value_type zero = value_type{};
     container_type coefs_;
 };
 

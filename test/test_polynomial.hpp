@@ -19,15 +19,17 @@ OUCHI_TEST_CASE(polynomial_ff_str_conversion_test) {
 
     p = (p.variable() * 2 + field_type(1));
     q.set_poly(p.get_str());
-    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
-    OUCHI_REQUIRE_EQUAL(q, p);
-
-    p = (p.variable() * 2 + field_type::primitive_element());
-    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(p.get_str(), "2x^{1}+1");
     OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
     OUCHI_REQUIRE_EQUAL(q, p);
 
     p = (p.variable() + field_type::primitive_element());
+    q.set_poly(p.get_str());
+    OUCHI_REQUIRE_EQUAL(p.get_str(), "1x^{1}+1r^{1}");
+    OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
+    OUCHI_REQUIRE_EQUAL(q, p);
+
+    p = (p.variable() * 2 + field_type::primitive_element());
     q.set_poly(p.get_str());
     OUCHI_REQUIRE_EQUAL(q.get_str(), p.get_str());
     OUCHI_REQUIRE_EQUAL(q, p);

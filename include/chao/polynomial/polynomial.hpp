@@ -670,7 +670,7 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
 	};
 
 	// 0次しかない場合 または 0次の項が0以外の場合
-	if (degree == 0 || cefs_[0] != 0)
+	if (degree == 0 || cefs_[0] != T{})
 	{
 		coef2str(cefs_[0]);
 		strlist.push_back(ss.str());
@@ -685,7 +685,6 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
 		ss << variable << "^{" << i << "}";
 		strlist.push_back(ss.str());
 	}
-	ss.str("");
 	// strlistの要素をすべて結合する
 	return std::accumulate(
 		std::next(strlist.rbegin()),
