@@ -2,9 +2,101 @@
 
 #include <map>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 #include <vector>
 
+#include "../mp_int.hpp"
+
 namespace chao {
+
+template<class T, detail::expression U>
+class coefficients {
+public:
+
+    using value_type = T;
+    using index_type = U;
+    using container_type = std::map<index_type, value_type>;
+
+    coefficients() = default;
+    coefficients(const coefficients&) = default;
+    coefficients(coefficients&&) = default;
+    coefficients& operator=(const coefficients&) = default;
+    coefficients& operator=(coefficients&&) = default;
+    ~coefficients() = default;
+
+    template<class ...Args>
+    explicit coefficients(std::in_place_t, Args&& ...args)
+        : coefs_(std::forward<Args>(args)...)
+    {}
+
+    index_type size() const noexcept {
+        return degree() + 1;
+    }
+    index_type degree() const noexcept {
+        if (coefs_.size() > 0) return coefs_.rbegin()->first;
+        return 0;
+    }
+
+    const value_type& front() const {
+        return coefs_.begin()->second;
+    }
+    const value_type& back() const {
+        return (--(coefs_.end()))->second;
+    }
+
+    const value_type& operator[](const index_type& i) const {
+        if (coefs_.contains(i)) return coefs_.at(i);
+        return zero_;
+    }
+
+    const value_type& assign_at(index_type i, const value_type& v) {
+        if(v == value_type{}) return zero_;
+        return coefs_[i] = v;
+    }
+    const value_type& add_to(index_type i, const value_type& v) {
+        if (!coefs_.contains(i) && v == value_type{}) return zero_;
+        if ((coefs_[i] += v) == value_type{}) {
+            coefs_.erase(i);
+            return zero_;
+        }
+        return coefs_[i];
+    }
+
+    void push_back(const value_type& v) {
+        if (v != value_type{}) {
+            coefs_[size()] = v;
+        }
+    }
+
+    void resize(const index_type& n, const value_type& v = value_type{}) {
+        if (size() > n && v != value_type{}) {
+            for (index_type i = size(); i < n; ++i) {
+                coefs_[i] = v;
+            }
+        } else {
+            coefs_.erase(coefs_.upper_bound(n), coefs_.end());
+        }
+    }
+
+    coefficients range(const index_type& first, const index_type& last) const {
+        return coefficients(std::in_place, coefs_.lower_bound(first), coefs_.lower_bound(last));
+    }
+
+    void clear() noexcept {
+        coefs_.clear();
+    }
+
+    friend bool operator==(const coefficients<T, U>& lhs, const coefficients<T, U>& rhs) {
+        return lhs.coefs_ == rhs.coefs_;
+    }
+    friend bool operator!=(const coefficients<T, U>& lhs, const coefficients<T, U>& rhs) {
+        return !(lhs == rhs);
+    }
+private:
+    inline static const value_type zero_ = 0;
+    container_type coefs_;
+};
+
 
 } // namespace chao

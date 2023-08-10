@@ -74,6 +74,11 @@ constexpr T gcd(const T& a, const T& b) noexcept {
     return d;
 }
 
+template<class T>
+constexpr T lcm(const T& a, const T& b) noexcept {
+    return a / gcd(a, b) * b;
+}
+
 template<class Int>
 constexpr Int mod_abs(const Int& a, const Int m) noexcept {
     return a < 0 ? (Int)(a % m + m) : (Int)(a % m);
