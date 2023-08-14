@@ -19,7 +19,7 @@ std::istream& operator>>(std::istream& is, ::chao::polynomial<T, U>& p)
     std::string str;
     is >> str;
     p.set_poly(str);
-    return os;
+    return is;
 }
 
 }

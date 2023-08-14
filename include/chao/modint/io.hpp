@@ -3,10 +3,11 @@
 #include "modint.hpp"
 #include "chao/mp_int/conversion.hpp"
 
-#include <string>
-#include <string_view>
 #include <istream>
 #include <ostream>
+#include <sstream>
+#include <string>
+#include <string_view>
 
 namespace chao {
 
@@ -16,11 +17,11 @@ std::string to_string(const modint<Mod>& value) {
     return to_string(value.get());
 }
 template<detail::derived_mod_expr Modint>
-Modint from_string(std::string_view str) {
+Modint from_string(const std::string& str) {
     typedef typename Modint::int_type int_type;
     int_type value;
     std::stringstream ss(str);
-    ss >> value
+    ss >> value;
     return Modint(value);
 }
 

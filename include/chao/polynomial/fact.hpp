@@ -80,8 +80,8 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
                 else pbm(i, j) = rem.get_poly()[j];
             }
         }
-        auto k = Eigen::kernel(pbm - Eigen::MatirxX<field_type>::Identity(sqf.degree(), sqf.degree()));
-    }
+        // auto k = Eigen::Kernel(pbm - Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree()));
+    };
 }
 
 } // namespace chao
