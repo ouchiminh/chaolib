@@ -15,7 +15,7 @@ std::string to_string(const modint<Mod>& value) {
     using std::to_string;
     return to_string(value.get());
 }
-template<detail::mod_expr Modint>
+template<detail::derived_mod_expr Modint>
 Modint from_string(std::string_view str) {
     typedef typename Modint::int_type int_type;
     int_type value;

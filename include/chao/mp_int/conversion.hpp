@@ -1,7 +1,8 @@
 #pragma once
+#include <charconv>
+#include <cstring>
 #include <string_view>
 #include <string>
-#include <cstring>
 
 #include "mp_int.hpp"
 #include "expression.hpp"
@@ -67,6 +68,31 @@ constexpr mp_int<sign::mp_signed, BitWidth> stoi(std::string_view str, size_t* c
     result = stoul<BitWidth>(str, idx, base);
     return is_negative ? -result : result;
 }
+
+template<detail::expression Int>
+[[nodiscard]]
+constexpr auto from_string(std::string_view str) {
+    if constexpr (detail::derived_expression<Int>) {
+        using expr_type = std::remove_cvref_t<Int>;
+        constexpr sign sign_value = Int::sign_value;
+        constexpr unsigned int bit_length = detail::bit_length_v<expr_type>;
+
+        if constexpr(sign_value == sign::mp_unsigned) {
+            return stoul<bit_length>(str);
+        } else {
+            return stoi<bit_length>(str);
+        }
+    } else {
+        Int i;
+        if (auto r = std::from_chars(str.data(), str.data() + str.size(), i); r.ec == std::errc()) {
+            return i;
+        } else {
+            throw std::invalid_argument("can't convert into integer from string");
+        }
+    }
+}
+
+
 
 template<detail::derived_expression E>
 std::string to_string(E&& n) {

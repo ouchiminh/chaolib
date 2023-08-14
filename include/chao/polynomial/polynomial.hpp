@@ -33,6 +33,7 @@
 
 #include "coefficients.hpp"
 #include "../mp_int/math.hpp"
+#include "../mp_int/conversion.hpp"
 
 namespace chao {
 
@@ -392,8 +393,6 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 		else
 		{
 			U half = ysize/2;
-			// coefficients<T, U> y1 = coefficients<T, U>(y.cefs_.begin(),y.cefs_.begin()+half);
-			// coefficients<T, U> y2 = coefficients<T, U>(y.cefs_.begin()+half,y.cefs_.end());
 			polynomial y1p = polynomial(y.cefs_.range(0, half));
 			polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
 			coefficients<T, U> a = ((*this)*y1p).get_poly();
@@ -634,7 +633,7 @@ inline void polynomial<T, U>::set_poly(const std::string& poly, std::string_view
 		std::smatch exp_match;
 		if (std::regex_search(str, exp_match, exp_re))
 		{
-			exp = std::stoull(exp_match[1].str());
+			exp = from_string<U>(exp_match[1].str());
 		}
 		else
 		{
