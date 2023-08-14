@@ -37,7 +37,7 @@
 namespace chao {
 
 
-template<typename T,typename U = unsigned int>
+template<typename T,typename U = int>
 class polynomial
 {
 public:
@@ -55,7 +55,7 @@ public:
 	T d_integ(const T &,const T &)const;
 	polynomial & to_monique()const;
 	static polynomial variable();
-	static polynomial monomial(const int,const T &);
+	static polynomial monomial(const U&,const T &);
 	static polynomial constant(const T &);
 
 	polynomial operator+(const polynomial<T,U> &)const;
@@ -87,7 +87,7 @@ public:
 	const T& operator[](const U &) const;
 	T& operator[](const U &);
 
-	int degree()const;
+	U degree()const;
 	coefficients<T, U>& get_poly() noexcept;
 	const coefficients<T, U>& get_poly()const noexcept;
 	void set_poly(const coefficients<T, U> &);
@@ -127,12 +127,12 @@ polynomial<T,U> polynomial<T,U>::variable()
 }
 
 template<typename T,typename U>
-polynomial<T,U> polynomial<T,U>::monomial(const int degree,const T & cef)
+polynomial<T,U> polynomial<T,U>::monomial(const U& degree,const T & cef)
 {
 	_count++;
 	coefficients<T, U> ary;
 	ary.assign_at(degree, cef);
-	return polynomial(ary);
+	return polynomial(std::move(ary));
 }
 
 template <typename T, typename U>
@@ -189,11 +189,11 @@ polynomial<T,U> polynomial<T,U>::diff()const
 	const U size = cefs_.degree() + 1;
 	coefficients<T, U> ary;
 	U i;
-	for(i = 1;i < size;i++)
+	for(i = 1;i < size; i = cefs_.next_index(i))
 	{
 		ary.assign_at(i-1, cefs_[i]*i);
 	}
-	return polynomial(ary);
+	return polynomial(std::move(ary));
 }
 
 template<typename T,typename U>
@@ -284,7 +284,7 @@ polynomial<T,U> polynomial<T,U>::operator-()const
 {
 	const U size = cefs_.degree() + 1;
 	coefficients<T, U> ary;
-	int i;
+	U i;
 	for(i = 0;i < size;i++)
 	{
 		ary.assign_at(i, -cefs_[i]);
@@ -339,7 +339,7 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 	const U xsize = cefs_.degree() + 1;
 	const U ysize = y.cefs_.degree() + 1;
 	coefficients<T, U> ary;
-	if(xsize > THRESHOLD_KARATSUBA && ysize > THRESHOLD_KARATSUBA)
+	if(cefs_.raw_size() > THRESHOLD_KARATSUBA && y.cefs_.raw_size() > THRESHOLD_KARATSUBA)
 	{
 		if(ysize <= xsize * 2 && xsize < ysize * 2)
 		{
@@ -415,10 +415,9 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 	}
 	else
 	{
-		U i,j;
-		for(i = 0;i < xsize;i++)
+		for(U i = 0;i < xsize;i = cefs_.next_index(i))
 		{
-			for(j = 0;j < ysize;j++)
+			for(U j = 0;j < ysize; j = y.cefs_.next_index(j))
 			{
 				ary.add_to(i+j, cefs_[i]*y.cefs_[j]);
 			}
@@ -468,12 +467,12 @@ polynomial<T,U> & polynomial<T,U>::operator/=(const polynomial<T,U> & y)
 		*this = polynomial(T(0));
 		return *this;
 	}
-	const int deg = ysize-1;
-	const int loop = xsize-deg;
+	const U deg = y.degree();
+	const U loop = xsize-deg;
 	coefficients<T, U> ary;
 	polynomial poly_ = polynomial(*this);
-	int i;
-	for(i = loop-1;i >= 0;i--)
+	U i;
+	for(i = loop-1;i >= 0;--i)
 	{
 		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
 		poly_ -= polynomial::monomial(i,1)*y*ary[i];
@@ -499,11 +498,11 @@ polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & y)
 	{
 		return *this;
 	}
-	const int deg = ysize-1;
-	const int loop = xsize-deg;
+	const U deg = ysize-1;
+	const U loop = xsize-deg;
 	coefficients<T, U> ary;
 	polynomial poly_ = polynomial(*this);
-	int i;
+	U i;
 	for(i = loop-1;i >= 0;i--)
 	{
 		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
@@ -557,7 +556,7 @@ T polynomial<T,U>::operator()(const T & x)const
 {
 	T val = 0;
 	T expx = 1;
-	int i;
+	U i;
 	const U size = cefs_.degree() + 1;
 	for(i = 0;i < size;i++)
 	{
@@ -568,7 +567,7 @@ T polynomial<T,U>::operator()(const T & x)const
 }
 
 template<typename T,typename U>
-int polynomial<T,U>::degree()const
+U polynomial<T,U>::degree()const
 {
 	return cefs_.degree();
 }
@@ -611,7 +610,7 @@ inline void polynomial<T, U>::set_poly(const std::string& poly, std::string_view
 	// 指数の正規表現
 	std::regex exp_re(std::format(R"({}\^\{{(\d+)\}}$)", variable));
 	T coef;
-	size_t exp;
+	U exp;
 
 	// strlist の各要素ごとに係数と指数を取得
 	coefficients<T, U> ary;
@@ -661,7 +660,7 @@ template<typename T,typename U>
 std::string polynomial<T, U>::get_str(std::string_view variable) const
 {
 	std::stringstream ss;
-	const unsigned int degree = this->degree();
+	const U degree = this->degree();
 	std::list<std::string> strlist;
 	// 係数を受け取り文字列に変換するラムダ式
 	auto coef2str = [&ss](const T& coef)
@@ -683,7 +682,7 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
 	}
 
 	// 1次以上の項について，0でない項のみをstrlistに追加する
-	for(U i = 1;i <= degree;i++)
+	for(U i = 1; i <= degree; i = cefs_.next_index(i))
 	{
 		if (cefs_[i] == T(0)) continue;
 		coef2str(cefs_[i]);

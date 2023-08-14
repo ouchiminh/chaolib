@@ -26,7 +26,7 @@ auto square_free(::chao::polynomial<T, U> f)
 
     if (f.diff() != field_type::zero()) {
         auto flat = f / gcd(f, f.diff());
-        int m = 0;
+        U m = 0;
         while(flat.degree() > 0) {
             while(f % flat == field_type::zero()) {
                 f /= flat;
@@ -40,11 +40,11 @@ auto square_free(::chao::polynomial<T, U> f)
         }
     }
     if (f.degree() > 0) {
-        constexpr int p = field_type::characteristic;
+        constexpr auto p = field_type::characteristic;
         constexpr auto exp = expr_to_entity(field_type::order / p);
         ::chao::polynomial<T, U> g = field_type::zero();
-        for(int i = 0; i <= f.degree(); i += p) {
-            g += bi_pow(f.get_poly()[i], exp) * (::chao::polynomial<field_type, U>::variable() ^ (i / p));
+        for(U i = 0; i <= f.degree(); i += p) {
+            g += bi_pow(f.get_poly()[i], exp) * (::chao::polynomial<field_type, U>::variable() ^ expr_to_entity(i / p));
         }
         ret.splice(ret.end(), square_free(g));
         for(auto&[_, m] : ret) m *= p;
