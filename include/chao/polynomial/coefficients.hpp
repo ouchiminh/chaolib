@@ -58,7 +58,7 @@ public:
     index_type next_index(const index_type& i = index_type(-1)) const {
         using std::to_string;
         auto itr = coefs_.upper_bound(i);
-        if (itr == coefs_.end()) size();
+        if (itr == coefs_.end()) return size();
         return itr->first;
     }
 
