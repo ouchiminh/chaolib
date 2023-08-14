@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <variant>
@@ -30,6 +31,9 @@ public:
         : coefs_(std::forward<Args>(args)...)
     {}
 
+    size_t raw_size() const noexcept {
+        return coefs_.size();
+    }
     index_type size() const noexcept {
         return degree() + 1;
     }
@@ -43,6 +47,19 @@ public:
     }
     const value_type& back() const {
         return (--(coefs_.end()))->second;
+    }
+
+    const std::pair<index_type, value_type>& next_term(const index_type& i = index_type(-1)) const {
+        using std::to_string;
+        auto itr = coefs_.upper_bound(i);
+        if (itr == coefs_.end()) throw std::out_of_range("no term larger than degree of" + to_string(degree()));
+        return *itr;
+    }
+    index_type next_index(const index_type& i = index_type(-1)) const {
+        using std::to_string;
+        auto itr = coefs_.upper_bound(i);
+        if (itr == coefs_.end()) size();
+        return itr->first;
     }
 
     const value_type& operator[](const index_type& i) const {

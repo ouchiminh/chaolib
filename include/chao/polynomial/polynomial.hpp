@@ -47,6 +47,9 @@ public:
 	explicit polynomial(const coefficients<T, U> &);
 	explicit polynomial(coefficients<T, U> &&);
 	polynomial(const T &);
+	template<class V>
+	polynomial(const polynomial<T, V>&);
+
 	polynomial diff()const;
 	polynomial i_integ(const T &)const;
 	T d_integ(const T &,const T &)const;
@@ -163,6 +166,15 @@ template<typename T,typename U>
 polynomial<T,U>::polynomial(const T & val)
 {
 	cefs_.assign_at(0, val);
+}
+
+template<typename T,typename U>
+template<class V>
+polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
+	static_assert(std::is_convertible_v<V, U>);
+	for (auto&[i, c] : other.get_poly()) {
+		cefs_.assign_at(i, c);
+	}
 }
 
 template<typename T,typename U>
@@ -341,18 +353,18 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			coefficients<T, U> c = (x2p*y2p).get_poly();
 			U i;
 			const U la = a.size();
-			for(i = 0;i < la;i++)
+			for(i = 0; i < la; i = a.next_index(i))
 			{
 				ary.add_to(i, a[i]);
 				ary.add_to(i+half, a[i]);
 			}
 			const U lb = b.size();
-			for(i = 0;i < lb;i++)
+			for(i = 0; i < lb; i = b.next_index(i))
 			{
 				ary.add_to(i+half, -b[i]);
 			}
 			const U lc = c.size();
-			for(i = 0;i < lc;i++)
+			for(i = 0;i < lc; i = c.next_index(i))
 			{
 				ary.add_to(i+half, c[i]);
 				ary.add_to(i+half*2, c[i]);
@@ -367,12 +379,12 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			coefficients<T, U> b = (x2p*y).get_poly();
 			U i;
 			const U la = a.size();
-			for(i = 0;i < la;i++)
+			for(i = 0; i < la; i = a.next_index(i))
 			{
 				ary.add_to(i, a[i]);
 			}
 			const U lb = b.size();
-			for(i = 0;i < lb;i++)
+			for(i = 0;i < lb; i = b.next_index(i))
 			{
 				ary.add_to(i+half, b[i]);
 			}
@@ -390,12 +402,12 @@ polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 			b.resize(ysize,0);
 			U i;
 			const U la = a.size();
-			for(i = 0;i < la;i++)
+			for(i = 0; i < la; i = a.next_index(i))
 			{
 				ary.add_to(i, a[i]);
 			}
 			const U lb = b.size();
-			for(i = 0;i < lb;i++)
+			for(i = 0; i < lb; i = b.next_index(i))
 			{
 				ary.add_to(i+half, b[i]);
 			}
@@ -466,7 +478,7 @@ polynomial<T,U> & polynomial<T,U>::operator/=(const polynomial<T,U> & y)
 		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
 		poly_ -= polynomial::monomial(i,1)*y*ary[i];
 	}
-	cefs_ = coefficients<T, U>(ary);
+	cefs_ = std::move(ary);
 	return *this;
 }
 
@@ -497,7 +509,7 @@ polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & y)
 		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
 		poly_ -= polynomial::monomial(i,1)*y*ary[i];
 	}
-	*this = poly_;
+	*this = std::move(poly_);
 	return *this;
 }
 
