@@ -23,9 +23,8 @@ auto square_free(::chao::polynomial<T, U> f)
         ret.emplace_back(f, 1);
         return ret;
     }
-
-    if (f.diff() != field_type::zero()) {
-        auto flat = f / gcd(f, f.diff());
+    if (auto fd = f.diff(); fd != field_type::zero()) {
+        auto flat = f / gcd(f, fd);
         U m = 0;
         while(flat.degree() > 0) {
             while(f % flat == field_type::zero()) {
