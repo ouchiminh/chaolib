@@ -49,6 +49,25 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
     return ret;
 }
 
+template<class T, detail::expression E>
+constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
+-> std::remove_cvref_t<T>
+{
+    decltype(auto) expv = expr_to_entity(exp);
+    std::remove_cvref_t<T> ret(1);
+    while(expv) {
+        if(expr_to_entity(expv & 1)) {
+            ret *= base;
+            ret %= mod;
+        }
+        base *= base;
+        base %= mod;
+        expv >>= 1;
+    }
+    return ret;
+}
+
+
 /// <summary>
 /// 拡張ユークリッド互除法 
 /// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
