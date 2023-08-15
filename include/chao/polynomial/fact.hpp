@@ -72,14 +72,6 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
         // Construct Petr-Berlekamp Matrix
         Eigen::MatrixX<field_type> pbm;
         pbm.resize(sqf.degree(), sqf.degree());
-        for(int i = 0; i < sqf.degree(); ++i) {
-            polynomial<field_type, int_type> rem = f.variable() ^ (i * field_type::order);
-            for(int j = 0; j < sqf.degree(); ++j) {
-                if (j > rem.degree()) pbm(i, j) = field_type::zero();
-                else pbm(i, j) = rem.get_poly()[j];
-            }
-        }
-        // auto k = Eigen::Kernel(pbm - Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree()));
     };
 }
 
