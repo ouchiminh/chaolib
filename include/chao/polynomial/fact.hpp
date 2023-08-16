@@ -9,6 +9,9 @@
 #include "../mp_int/math.hpp"
 #include "../../Eigen/Core"
 #include "../../Eigen/Dense"
+#include "../../Eigen/LU"
+
+#include "detail/calc.hpp"
 
 namespace chao {
 
@@ -51,11 +54,13 @@ auto square_free(::chao::polynomial<T, U> f)
     return ret;
 }
 
-template<detail::ff_expr T, class U>
+template<detail::ff_expr T, std::integral U>
 std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
     using field_type = typename T::field_type;
-    using int_type = std::decay_t<decltype(field_type::order)>;
+    using polynomial_type = ::chao::polynomial<field_type, U>;
+
     std::list<std::pair<::chao::polynomial<T, U>, int>> factors;
+
     if (f.degree() <= 1) {
         factors.emplace_back(f, 1);
         return factors;
@@ -64,15 +69,28 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
 
     // sqf : square free factor
     // output : factorization of sqf
-    auto berlekamp = [&](const ::chao::polynomial<T, U>& sqf)
-    -> std::list<std::pair<::chao::polynomial<T, U>, int>>
+    auto berlekamp = [](const polynomial_type& sqf)
+    -> std::list<std::pair<polynomial_type, int>>
     {
-        std::list<std::pair<::chao::polynomial<T, U>, int>> F;
+        std::list<std::pair<polynomial_type, int>> F;
         F.emplace_back(sqf, 1);
         // Construct Petr-Berlekamp Matrix
         Eigen::MatrixX<field_type> pbm;
-        pbm.resize(sqf.degree(), sqf.degree());
+        pbm.setZero(sqf.degree(), sqf.degree());
+        const polynomial_type xq_rem = bi_pow(polynomial_type::variable(), field_type::order, sqf);
+        for (U i = 0; i < sqf.degree(); ++i) {
+            polynomial_type xqi_rem = bi_pow(xq_rem, i, sqf);
+            for (U j = 0; j <= xqi_rem.degree(); ++j) {
+                pbm(i, j) = xqi_rem.get_poly()[j];
+            }
+        }
+        pbm -= Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree());
+        // find kernel of Ptr-Berlekamp Matrix
+        auto basis = detail::calc::kernel(pbm);
+
+        return {};
     };
+    return berlekamp(factors.front().first);
 }
 
 } // namespace chao

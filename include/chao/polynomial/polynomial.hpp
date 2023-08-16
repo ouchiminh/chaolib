@@ -38,7 +38,7 @@
 namespace chao {
 
 
-template<typename T,typename U = int>
+template<typename T, typename U = int>
 class polynomial
 {
 public:
@@ -178,11 +178,11 @@ template<class V>
 polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
 	static_assert(std::is_convertible_v<V, U>);
 	cefs_.resize(other.degree() + 1);
-	auto& [i, v] = other.cefs_.next_term();
+	auto [i, v] = other.get_poly().next_term();
 	do {
 		cefs_.assign_at(i, v);
-		std::tie(i, v) = other.cefs_.next_term(i);
-	} while (i != other.degree());
+		std::tie(i, v) = other.get_poly().next_term(i);
+	} while (i < other.degree());
 }
 
 template<typename T,typename U>

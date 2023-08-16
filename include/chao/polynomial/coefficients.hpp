@@ -22,6 +22,7 @@ public:
     using value_type = T;
     using index_type = U;
     using container_type = std::map<index_type, value_type>;
+    static_assert(U::sign_value == chao::sign::mp_signed);
 
     coefficients() = default;
     coefficients(const coefficients&) = default;
