@@ -18,14 +18,15 @@ struct calc {
             if (p == m.rows()) {
                 // i-th column is zero at all rows
                 // add basis vector
-                basis.conservativeResize(basis.rows(), basis.cols() + 1);
+                basis.conservativeResize(m.rows(), basis.cols() + 1);
                 for (int j = 0; j < m.rows(); ++j) {
                     basis(j, basis.cols() - 1) = -m(j, i);
                 }
                 basis(i, basis.cols() - 1) = T(1);
             }
-            if (p != i) m.row(i).swap(m.row(p));
 
+            if (p >= m.rows()) continue;
+            if (p != i) m.row(i).swap(m.row(p));
             // eliminate above i-th row
             T inv = m(i, i).inv();
             for (int j = 0; j < i; ++j) {

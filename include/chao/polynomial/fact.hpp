@@ -78,8 +78,10 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
         Eigen::MatrixX<field_type> pbm;
         pbm.setZero(sqf.degree(), sqf.degree());
         const polynomial_type xq_rem = bi_pow(polynomial_type::variable(), field_type::order, sqf);
+
         for (U i = 0; i < sqf.degree(); ++i) {
             polynomial_type xqi_rem = bi_pow(xq_rem, i, sqf);
+
             for (U j = 0; j <= xqi_rem.degree(); ++j) {
                 pbm(i, j) = xqi_rem.get_poly()[j];
             }
