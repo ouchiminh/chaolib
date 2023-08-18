@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <list>
+#include <random>
 
 #include "polynomial.hpp"
 #include "../finite_field.hpp"
@@ -54,11 +55,62 @@ auto square_free(::chao::polynomial<T, U> f)
     return ret;
 }
 
+
 template<detail::ff_expr T, std::integral U>
-std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
+std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::polynomial<T, U>& sqf) {
     using field_type = typename T::field_type;
     using polynomial_type = ::chao::polynomial<field_type, U>;
 
+    static_assert(field_type::characteristic > 2, "even characteristic is not supported");
+
+    // Construct Petr-Berlekamp Matrix
+    Eigen::MatrixX<field_type> pbm;
+    pbm.setZero(sqf.degree(), sqf.degree());
+    const polynomial_type xq_rem = bi_pow(polynomial_type::variable(), field_type::order, sqf);
+
+    for (U i = 0; i < sqf.degree(); ++i) {
+        polynomial_type xqi_rem = bi_pow(xq_rem, i, sqf);
+
+        for (U j = 0; j <= xqi_rem.degree(); ++j) {
+            pbm(i, j) = xqi_rem.get_poly()[j];
+        }
+    }
+    pbm -= Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree());
+    // find kernel of Petr-Berlekamp Matrix
+    auto basis = detail::calc::kernel(pbm);
+    if (basis.cols() <= 1) return {{sqf, 1}};
+
+    // construct polynomial whose coefficients are the basis column
+    std::vector<polynomial_type> basis_polynomial;
+    basis_polynomial.reserve(basis.cols());
+    for(int k = 0; k < basis.cols(); ++k) {
+        polynomial_type g;
+        for(int l = 0; l < basis.rows(); ++l) {
+            g += basis(l, k) * (::chao::polynomial<field_type, U>::variable() ^ l);
+        }
+        basis_polynomial.push_back(std::move(g));
+    }
+    // make random linear combination of basis_polynomial
+
+    std::list<std::pair<polynomial_type, int>> F;
+    std::mt19937_64 rnd{std::random_device{}()};
+    do {
+        constexpr auto exp = expr_to_entity((field_type::order - 1) / 2);
+        polynomial_type g;
+        for(int i = 0; i < basis.cols(); ++i) {
+            g += basis_polynomial[i] * field_type::random(rnd);
+        }
+        auto h = gcd(sqf, (g ^ exp) - field_type::identity());
+        if (h.degree() == sqf.degree() || h.degree() == 0) continue;
+        F.splice(F.end(), berlekamp(h));
+        F.splice(F.end(), berlekamp(sqf / h));
+    } while(F.size() < (size_t)basis.cols());
+
+    return F;
+}
+
+template<detail::ff_expr T, std::integral U>
+std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
     std::list<std::pair<::chao::polynomial<T, U>, int>> factors;
 
     if (f.degree() <= 1) {
@@ -67,41 +119,14 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
     }
     factors = square_free(f);
 
-    // sqf : square free factor
-    // output : factorization of sqf
-    auto berlekamp = [](const polynomial_type& sqf)
-    -> std::list<std::pair<polynomial_type, int>>
-    {
-        std::list<std::pair<polynomial_type, int>> F;
-        F.emplace_back(sqf, 1);
-        // Construct Petr-Berlekamp Matrix
-        Eigen::MatrixX<field_type> pbm;
-        pbm.setZero(sqf.degree(), sqf.degree());
-        const polynomial_type xq_rem = bi_pow(polynomial_type::variable(), field_type::order, sqf);
-
-        for (U i = 0; i < sqf.degree(); ++i) {
-            polynomial_type xqi_rem = bi_pow(xq_rem, i, sqf);
-
-            for (U j = 0; j <= xqi_rem.degree(); ++j) {
-                pbm(i, j) = xqi_rem.get_poly()[j];
-            }
+    for(auto itr = factors.begin(); itr != factors.end();) {
+        auto sq_factors = berlekamp(itr->first);
+        for(auto& [p, m] : sq_factors) {
+            factors.emplace(itr, std::move(p), m * itr->second);
         }
-        pbm -= Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree());
-        // find kernel of Ptr-Berlekamp Matrix
-        auto basis = detail::calc::kernel(pbm);
-
-        for(int k = 1; k < basis.cols(); ++k) {
-            std::list<std::pair<polynomial_type, int>> F1;
-            while(F.size()) {
-                auto g = F.back();
-                F.pop_back();
-                
-            }
-        }
-
-        return F;
-    };
-    return berlekamp(factors.front().first);
+        itr = factors.erase(itr);
+    }
+    return factors;
 }
 
 } // namespace chao

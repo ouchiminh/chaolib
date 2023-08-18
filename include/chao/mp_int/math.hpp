@@ -89,8 +89,7 @@ constexpr auto ex_gcd(const Int& a, const Int& b)
  */
 template<class T>
 constexpr T gcd(const T& a, const T& b) noexcept {
-    auto [d, y, x] = ex_gcd(a, b);
-    return d;
+    return std::get<0>(ex_gcd(a, b));
 }
 
 template<class T>

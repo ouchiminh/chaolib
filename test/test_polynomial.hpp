@@ -20,6 +20,7 @@ OUCHI_TEST_CASE(kernel_test) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
     Eigen::MatrixX<field_type> A;
     A.resize(3,3);
+    A.setZero();
     A(0,0) = field_type(1);
     A(0,1) = field_type(2);
     A(0,2) = field_type(3);
@@ -107,10 +108,24 @@ OUCHI_TEST_CASE(test_square_free) {
 
 OUCHI_TEST_CASE(test_factorize_polynomial) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
-    chao::polynomial<field_type> f, g(field_type::identity());
+    chao::polynomial<field_type> f;
     auto x = f.variable();
-    f = (x^2) + field_type(1);
+
+    f = x;
+    f *= x + 1;
+    f *= x + 2;
+    f *= (x + 3) ^ 2;
+    f *= x + 4;
+    f *= (x ^ 2) + 2;
+    std::cerr << f << '\n';
     auto ret = chao::factorize(f);
+    OUCHI_REQUIRE_EQUAL(ret.size(), 6u);
+    chao::polynomial<field_type> g = field_type::identity();
+    for(const auto&[f, e] : ret) {
+        std::cerr << f << ' ' << e << '\n';
+        g *= f ^ e;
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
 }
 
 OUCHI_TEST_CASE(test_polynomial_power) {

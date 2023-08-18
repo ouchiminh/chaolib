@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <random>
 #include <type_traits>
 
 #include "common.hpp"
@@ -22,7 +23,7 @@ concept field = requires(T t) {
  * @details PrimitivePolynomialは原始多項式の係数の列
  * たとえば、原始多項式としてa + bx^2 + cx^3を指定するなら
  * finite_field<P, a, b, c>と書く。
- * 原始多項式はmagmaで計算できる。(DefiningPolynomial)
+ * 原始多項式はmagmaで計算できる。(DefiningPolynomial, ConwayPolynomial)
  */
 template<auto Characteristic, auto ...PrimitivePolynomial>
 class finite_field : public detail::ff_property<Characteristic, PrimitivePolynomial...> {
@@ -49,6 +50,15 @@ public:
         //     return finite_field(repr_t{underlying_type(0), underlying_type(1)});
         // else return finite_field{ underlying_type().primitive_root() };
         return finite_field{mul_table[1]};
+    }
+    static constexpr finite_field  generator() noexcept {
+        return primitive_element();
+    }
+    template<class Rnd = std::mt19937_64>
+    static finite_field random(Rnd&& rnd = Rnd{}) noexcept {
+        using order_type = std::unwrap_ref_decay_t<decltype(order)>;
+        using random_type = random_int_generator<Rnd, order_type>;
+        return bi_pow(generator(), random_type{rnd}());
     }
 
     constexpr finite_field() = default;

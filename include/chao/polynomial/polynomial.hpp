@@ -42,102 +42,102 @@ template<typename T, typename U = int>
 class polynomial
 {
 public:
-	static constexpr int THRESHOLD_KARATSUBA = 20;
-	polynomial();
-	polynomial(const polynomial<T,U> &);
-	explicit polynomial(const coefficients<T, U> &);
-	explicit polynomial(coefficients<T, U> &&);
-	polynomial(const T &);
-	template<class V>
-	polynomial(const polynomial<T, V>&);
+    static constexpr int THRESHOLD_KARATSUBA = 20;
+    polynomial();
+    polynomial(const polynomial<T,U> &);
+    explicit polynomial(const coefficients<T, U> &);
+    explicit polynomial(coefficients<T, U> &&);
+    polynomial(const T &);
+    template<class V>
+    polynomial(const polynomial<T, V>&);
 
-	polynomial diff() const;
-	polynomial i_integ(const T &) const;
-	T d_integ(const T &, const T &) const;
-	polynomial &to_monique() const;
-	static polynomial variable();
-	static polynomial monomial(const U &, const T &);
-	static polynomial constant(const T &);
+    polynomial diff() const;
+    polynomial i_integ(const T &) const;
+    T d_integ(const T &, const T &) const;
+    polynomial &to_monique() const;
+    static polynomial variable();
+    static polynomial monomial(const U &, const T &);
+    static polynomial constant(const T &);
 
-	polynomial operator+(const polynomial<T, U> &) const;
-	polynomial operator+(const T &) const;
-	polynomial &operator+=(const polynomial<T, U> &);
-	polynomial &operator+=(const T &);
-	polynomial operator-(const polynomial<T, U> &) const;
-	polynomial operator-(const T &) const;
-	polynomial operator-()const;
-	polynomial & operator-=(const polynomial<T,U> &);
-	polynomial & operator-=(const T &);
-	polynomial operator*(const polynomial<T, U> &) const;
-	polynomial operator*(const T &)const;
-	polynomial & operator*=(const polynomial<T,U> &);
-	polynomial operator^(const U &)const;
-	polynomial & operator^=(U);
-	polynomial operator/(const polynomial<T,U> &)const;
-	polynomial operator/(const T &)const;
-	polynomial & operator/=(const polynomial<T,U> &);
-	polynomial operator%(const polynomial<T, U> &) const;
-	polynomial & operator%=(const polynomial<T,U> &);
-	polynomial & operator=(const polynomial<T,U> &);
-	polynomial &operator=(const T &);
-	bool operator==(const polynomial<T, U> &) const;
-	bool operator==(const T &) const;
-	bool operator!=(const polynomial<T, U> &) const;
-	bool operator!=(const T &) const;
-	T operator()(const T &) const;
-	const T& operator[](const U &) const;
-	T& operator[](const U &);
+    polynomial operator+(const polynomial<T, U> &) const;
+    polynomial operator+(const T &) const;
+    polynomial &operator+=(const polynomial<T, U> &);
+    polynomial &operator+=(const T &);
+    polynomial operator-(const polynomial<T, U> &) const;
+    polynomial operator-(const T &) const;
+    polynomial operator-()const;
+    polynomial & operator-=(const polynomial<T,U> &);
+    polynomial & operator-=(const T &);
+    polynomial operator*(const polynomial<T, U> &) const;
+    polynomial operator*(const T &)const;
+    polynomial & operator*=(const polynomial<T,U> &);
+    polynomial operator^(const U &)const;
+    polynomial & operator^=(U);
+    polynomial operator/(const polynomial<T,U> &)const;
+    polynomial operator/(const T &)const;
+    polynomial & operator/=(const polynomial<T,U> &);
+    polynomial operator%(const polynomial<T, U> &) const;
+    polynomial & operator%=(const polynomial<T,U> &);
+    polynomial & operator=(const polynomial<T,U> &);
+    polynomial &operator=(const T &);
+    bool operator==(const polynomial<T, U> &) const;
+    bool operator==(const T &) const;
+    bool operator!=(const polynomial<T, U> &) const;
+    bool operator!=(const T &) const;
+    T operator()(const T &) const;
+    const T& operator[](const U &) const;
+    T& operator[](const U &);
 
-	U degree()const;
-	coefficients<T, U>& get_poly() noexcept;
-	const coefficients<T, U> &get_poly() const noexcept;
-	void set_poly(const coefficients<T, U> &);
-	void set_poly(coefficients<T, U> &&) noexcept;
-	void set_poly(const std::string& poly, std::string_view variable = "x");
-	std::string get_str(std::string_view variable = "x")const;
-	bool is_factor(const polynomial<T, U> &) const;
+    U degree()const;
+    coefficients<T, U>& get_poly() noexcept;
+    const coefficients<T, U> &get_poly() const noexcept;
+    void set_poly(const coefficients<T, U> &);
+    void set_poly(coefficients<T, U> &&) noexcept;
+    void set_poly(const std::string& poly, std::string_view variable = "x");
+    std::string get_str(std::string_view variable = "x")const;
+    bool is_factor(const polynomial<T, U> &) const;
 
 private:
-	coefficients<T, U> cefs_;
-	inline static long long _count = 0;
+    coefficients<T, U> cefs_;
+    inline static long long _count = 0;
 };
 
 template<typename T,typename U>
 polynomial<T,U> operator+(const T & x,const polynomial<T,U> & y)
 {
-	return y+x;
+    return y+x;
 }
 
 template<typename T,typename U>
 polynomial<T,U> operator-(const T & x,const polynomial<T,U> & y)
 {
-	return -y+x;
+    return -y+x;
 }
 
 template<typename T,typename U>
 polynomial<T,U> operator*(const T & x,const polynomial<T,U> & y)
 {
-	return y*x;
+    return y*x;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::variable()
 {
-	coefficients<T, U> ary;
-	ary.resize(2);
-	ary.assign_at(0, 0);
-	ary.assign_at(1, 1);
-	return polynomial(ary);
+    coefficients<T, U> ary;
+    ary.resize(2);
+    ary.assign_at(0, 0);
+    ary.assign_at(1, 1);
+    return polynomial(ary);
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::monomial(const U& degree,const T & cef)
 {
-	_count++;
-	coefficients<T, U> ary;
-	ary.resize(degree + 1);
-	ary.assign_at(degree, cef);
-	return polynomial(std::move(ary));
+    _count++;
+    coefficients<T, U> ary;
+    ary.resize(degree + 1);
+    ary.assign_at(degree, cef);
+    return polynomial(std::move(ary));
 }
 
 template <typename T, typename U>
@@ -148,577 +148,577 @@ inline polynomial<T, U> polynomial<T, U>::constant(const T & coef)
 
 template<typename T,typename U>
 polynomial<T,U>::polynomial(const coefficients<T, U> & ary)
-	: cefs_(ary)
+    : cefs_(ary)
 {
-	_count++;
+    _count++;
 }
 
 template <typename T, typename U>
 inline polynomial<T, U>::polynomial(coefficients<T, U> && ary)
-	: cefs_(std::move(ary))
+    : cefs_(std::move(ary))
 {
-	_count++;
+    _count++;
 }
 
 template<typename T,typename U>
 polynomial<T,U>::polynomial(const polynomial<T,U> & poly)
 {
-	_count++;
-	cefs_ = coefficients<T, U>(poly.cefs_);
+    _count++;
+    cefs_ = coefficients<T, U>(poly.cefs_);
 }
 
 template<typename T,typename U>
 polynomial<T,U>::polynomial(const T & val)
 {
-	cefs_.assign_at(0, val);
+    cefs_.assign_at(0, val);
 }
 
 template<typename T,typename U>
 template<class V>
 polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
-	static_assert(std::is_convertible_v<V, U>);
-	cefs_.resize(other.degree() + 1);
-	auto [i, v] = other.get_poly().next_term();
-	do {
-		cefs_.assign_at(i, v);
-		std::tie(i, v) = other.get_poly().next_term(i);
-	} while (i < other.degree());
+    static_assert(std::is_convertible_v<V, U>);
+    cefs_.resize(other.degree() + 1);
+    auto [i, v] = other.get_poly().next_term();
+    do {
+        cefs_.assign_at(i, v);
+        std::tie(i, v) = other.get_poly().next_term(i);
+    } while (i < other.degree());
 }
 
 template<typename T,typename U>
 polynomial<T,U>::polynomial()
 {
-	cefs_.assign_at(0, 0);
+    cefs_.assign_at(0, 0);
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::diff()const
 {
-	const U size = cefs_.degree() + 1;
-	coefficients<T, U> ary;
-	ary.resize(size-1);
-	for (U i = 1; i < size; i = cefs_.next_index(i))
-	{
-		ary.assign_at(i-1, cefs_[i]*i);
-	}
-	ary.finalize();
-	return polynomial(std::move(ary));
+    const U size = cefs_.degree() + 1;
+    coefficients<T, U> ary;
+    ary.resize(size-1);
+    for (U i = 1; i < size; i = cefs_.next_index(i))
+    {
+        ary.assign_at(i-1, cefs_[i]*i);
+    }
+    ary.finalize();
+    return polynomial(std::move(ary));
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::i_integ(const T & c)const
 {
-	const U size = cefs_.degree() + 1;
-	coefficients<T, U> ary;
-	U i;
-	ary.resize(size+1);
-	for(i = 0;i < size;i++)
-	{
-		ary.assign_at(i+1, cefs_[i]/(i+1));
-	}
-	ary.assign_at(0, c);
-	ary.finalize();
-	return polynomial(std::move(ary));
+    const U size = cefs_.degree() + 1;
+    coefficients<T, U> ary;
+    U i;
+    ary.resize(size+1);
+    for(i = 0;i < size;i++)
+    {
+        ary.assign_at(i+1, cefs_[i]/(i+1));
+    }
+    ary.assign_at(0, c);
+    ary.finalize();
+    return polynomial(std::move(ary));
 }
 
 template<typename T,typename U>
 T polynomial<T,U>::d_integ(const T & start,const T & end)const
 {
-	polynomial integ = (*this).i_integ(0);
-	return integ(end) - integ(start);
+    polynomial integ = (*this).i_integ(0);
+    return integ(end) - integ(start);
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::to_monique()const
 {
-	return *this / cefs_[cefs_.degree()];
+    return *this / cefs_[cefs_.degree()];
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator+(const polynomial<T,U> & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly += y;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly += y;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator+(const T & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly += polynomial(y);
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly += polynomial(y);
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator+=(const polynomial<T,U> & y)
 {
-	const U xsize = cefs_.degree() + 1;
-	const U ysize = y.cefs_.degree() + 1;
-	if(xsize < ysize)
-	{
-		cefs_.resize(ysize);
-	}
-	U i;
-	for(i = 0;i < ysize;i++)
-	{
-		cefs_.add_to(i, y.cefs_[i]);
-	}
-	cefs_.finalize();
-	return *this;
+    const U xsize = cefs_.degree() + 1;
+    const U ysize = y.cefs_.degree() + 1;
+    if(xsize < ysize)
+    {
+        cefs_.resize(ysize);
+    }
+    U i;
+    for(i = 0;i < ysize;i++)
+    {
+        cefs_.add_to(i, y.cefs_[i]);
+    }
+    cefs_.finalize();
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator+=(const T & y)
 {
-	cefs_.add_to(0, y);
-	return *this;
+    cefs_.add_to(0, y);
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator-(const polynomial<T,U> & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly -= y;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly -= y;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator-(const T & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly -= polynomial(y);
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly -= polynomial(y);
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator-()const
 {
-	const U size = cefs_.degree() + 1;
-	coefficients<T, U> ary;
-	U i;
-	ary.resize(size);
-	for(i = 0;i < size;i++)
-	{
-		ary.assign_at(i, -cefs_[i]);
-	}
-	polynomial poly = polynomial(ary);
-	return poly;
+    const U size = cefs_.degree() + 1;
+    coefficients<T, U> ary;
+    U i;
+    ary.resize(size);
+    for(i = 0;i < size;i++)
+    {
+        ary.assign_at(i, -cefs_[i]);
+    }
+    polynomial poly = polynomial(ary);
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator-=(const T & y)
 {
-	cefs_.add_to(-y);
-	return *this;
+    cefs_.add_to(-y);
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator-=(const polynomial<T,U> & y)
 {
-	const U xsize = cefs_.degree() + 1;
-	const U ysize = y.cefs_.degree() + 1;
-	if(xsize < ysize)
-	{
-		cefs_.resize(ysize);
-	}
-	U i;
-	for(i = 0;i < ysize;i++)
-	{
-		cefs_.add_to(i, -y.cefs_[i]);
-	}
-	cefs_.finalize();
-	return *this;
+    const U xsize = cefs_.degree() + 1;
+    const U ysize = y.cefs_.degree() + 1;
+    if(xsize < ysize)
+    {
+        cefs_.resize(ysize);
+    }
+    U i;
+    for(i = 0;i < ysize;i++)
+    {
+        cefs_.add_to(i, -y.cefs_[i]);
+    }
+    cefs_.finalize();
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator*(const polynomial<T,U> & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly *= y;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly *= y;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator*(const T & val)const
 {
-	polynomial poly = polynomial(*this);
-	poly *= polynomial(val);
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly *= polynomial(val);
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & y)
 {
-	const U xsize = cefs_.degree() + 1;
-	const U ysize = y.cefs_.degree() + 1;
-	coefficients<T, U> ary;
-	ary.resize(xsize + ysize - 1);
-	if(cefs_.raw_size() > THRESHOLD_KARATSUBA && y.cefs_.raw_size() > THRESHOLD_KARATSUBA)
-	{
-		if(ysize <= xsize * 2 && xsize < ysize * 2)
-		{
-			U half = xsize/2;
-			polynomial x1p = polynomial(cefs_.range(0, half));
-			polynomial x2p = polynomial(cefs_.range(half, cefs_.degree() + 1));
-			polynomial y1p = polynomial(y.cefs_.range(0, half));
-			polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
-			coefficients<T, U> a = (x1p*y1p).get_poly();
-			coefficients<T, U> b = ((x2p-x1p)*(y2p-y1p)).get_poly();
-			coefficients<T, U> c = (x2p*y2p).get_poly();
-			U i;
-			const U la = a.size();
-			for(i = 0; i < la; i = a.next_index(i))
-			{
-				ary.add_to(i, a[i]);
-				ary.add_to(i+half, a[i]);
-			}
-			const U lb = b.size();
-			for(i = 0; i < lb; i = b.next_index(i))
-			{
-				ary.add_to(i+half, -b[i]);
-			}
-			const U lc = c.size();
-			for(i = 0;i < lc; i = c.next_index(i))
-			{
-				ary.add_to(i+half, c[i]);
-				ary.add_to(i+half*2, c[i]);
-			}
-		}
-		else if(xsize >= ysize * 2)
-		{
-			U half = xsize/2;
-			polynomial x1p = polynomial(cefs_.range(0, half));
-			polynomial x2p = polynomial(cefs_.range(half, cefs_.degree() + 1));
-			coefficients<T, U> a = (x1p*y).get_poly();
-			coefficients<T, U> b = (x2p*y).get_poly();
-			U i;
-			const U la = a.size();
-			for(i = 0; i < la; i = a.next_index(i))
-			{
-				ary.add_to(i, a[i]);
-			}
-			const U lb = b.size();
-			for(i = 0;i < lb; i = b.next_index(i))
-			{
-				ary.add_to(i+half, b[i]);
-			}
-		}
-		else
-		{
-			U half = ysize/2;
-			polynomial y1p = polynomial(y.cefs_.range(0, half));
-			polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
-			coefficients<T, U> a = ((*this)*y1p).get_poly();
-			a.resize(half*2,0);
-			coefficients<T, U> b = ((*this)*y2p).get_poly();
-			b.resize(ysize,0);
-			U i;
-			const U la = a.size();
-			for(i = 0; i < la; i = a.next_index(i))
-			{
-				ary.add_to(i, a[i]);
-			}
-			const U lb = b.size();
-			for(i = 0; i < lb; i = b.next_index(i))
-			{
-				ary.add_to(i+half, b[i]);
-			}
-		}
-	}
-	else
-	{
-		for(U i = 0;i < xsize;i = cefs_.next_index(i))
-		{
-			for(U j = 0;j < ysize; j = y.cefs_.next_index(j))
-			{
-				ary.add_to(i+j, cefs_[i]*y.cefs_[j]);
-			}
-		}
-	}
-	ary.finalize();
-	cefs_ = std::move(ary);
-	return *this;
+    const U xsize = cefs_.degree() + 1;
+    const U ysize = y.cefs_.degree() + 1;
+    coefficients<T, U> ary;
+    ary.resize(xsize + ysize - 1);
+    if(cefs_.raw_size() > THRESHOLD_KARATSUBA && y.cefs_.raw_size() > THRESHOLD_KARATSUBA)
+    {
+        if(ysize <= xsize * 2 && xsize < ysize * 2)
+        {
+            U half = xsize/2;
+            polynomial x1p = polynomial(cefs_.range(0, half));
+            polynomial x2p = polynomial(cefs_.range(half, cefs_.degree() + 1));
+            polynomial y1p = polynomial(y.cefs_.range(0, half));
+            polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
+            coefficients<T, U> a = (x1p*y1p).get_poly();
+            coefficients<T, U> b = ((x2p-x1p)*(y2p-y1p)).get_poly();
+            coefficients<T, U> c = (x2p*y2p).get_poly();
+            U i;
+            const U la = a.size();
+            for(i = 0; i < la; i = a.next_index(i))
+            {
+                ary.add_to(i, a[i]);
+                ary.add_to(i+half, a[i]);
+            }
+            const U lb = b.size();
+            for(i = 0; i < lb; i = b.next_index(i))
+            {
+                ary.add_to(i+half, -b[i]);
+            }
+            const U lc = c.size();
+            for(i = 0;i < lc; i = c.next_index(i))
+            {
+                ary.add_to(i+half, c[i]);
+                ary.add_to(i+half*2, c[i]);
+            }
+        }
+        else if(xsize >= ysize * 2)
+        {
+            U half = xsize/2;
+            polynomial x1p = polynomial(cefs_.range(0, half));
+            polynomial x2p = polynomial(cefs_.range(half, cefs_.degree() + 1));
+            coefficients<T, U> a = (x1p*y).get_poly();
+            coefficients<T, U> b = (x2p*y).get_poly();
+            U i;
+            const U la = a.size();
+            for(i = 0; i < la; i = a.next_index(i))
+            {
+                ary.add_to(i, a[i]);
+            }
+            const U lb = b.size();
+            for(i = 0;i < lb; i = b.next_index(i))
+            {
+                ary.add_to(i+half, b[i]);
+            }
+        }
+        else
+        {
+            U half = ysize/2;
+            polynomial y1p = polynomial(y.cefs_.range(0, half));
+            polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
+            coefficients<T, U> a = ((*this)*y1p).get_poly();
+            a.resize(half*2,0);
+            coefficients<T, U> b = ((*this)*y2p).get_poly();
+            b.resize(ysize,0);
+            U i;
+            const U la = a.size();
+            for(i = 0; i < la; i = a.next_index(i))
+            {
+                ary.add_to(i, a[i]);
+            }
+            const U lb = b.size();
+            for(i = 0; i < lb; i = b.next_index(i))
+            {
+                ary.add_to(i+half, b[i]);
+            }
+        }
+    }
+    else
+    {
+        for(U i = 0;i < xsize;i = cefs_.next_index(i))
+        {
+            for(U j = 0;j < ysize; j = y.cefs_.next_index(j))
+            {
+                ary.add_to(i+j, cefs_[i]*y.cefs_[j]);
+            }
+        }
+    }
+    ary.finalize();
+    cefs_ = std::move(ary);
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator^(const U & index)const
 {
-	polynomial poly = polynomial(*this);
-	poly ^= index;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly ^= index;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator^=(U index)
 {
-	return *this = bi_pow(*this, index);
+    return *this = bi_pow(*this, index);
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator/(const polynomial<T,U> & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly /= y;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly /= y;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator/(const T & val)const
 {
-	polynomial poly = polynomial(*this);
-	poly /= polynomial(val);
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly /= polynomial(val);
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator/=(const polynomial<T,U> & y)
 {
-	const U xsize = cefs_.degree() + 1;
-	const U ysize = y.cefs_.degree() + 1;
-	if(xsize < ysize)
-	{
-		*this = polynomial(T(0));
-		return *this;
-	}
-	const U deg = y.degree();
-	const U loop = xsize-deg;
-	coefficients<T, U> ary;
-	polynomial poly_ = polynomial(*this);
-	U i;
-	ary.resize(loop);
-	for(i = loop-1;i >= 0;--i)
-	{
-		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
-		poly_ -= polynomial::monomial(i,1)*y*ary[i];
-	}
-	cefs_ = std::move(ary);
-	return *this;
+    const U xsize = cefs_.degree() + 1;
+    const U ysize = y.cefs_.degree() + 1;
+    if(xsize < ysize)
+    {
+        *this = polynomial(T(0));
+        return *this;
+    }
+    const U deg = y.degree();
+    const U loop = xsize-deg;
+    coefficients<T, U> ary;
+    polynomial poly_ = polynomial(*this);
+    U i;
+    ary.resize(loop);
+    for(i = loop-1;i >= 0;--i)
+    {
+        ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
+        poly_ -= polynomial::monomial(i,1)*y*ary[i];
+    }
+    cefs_ = std::move(ary);
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> polynomial<T,U>::operator%(const polynomial<T,U> & y)const
 {
-	polynomial poly = polynomial(*this);
-	poly %= y;
-	return poly;
+    polynomial poly = polynomial(*this);
+    poly %= y;
+    return poly;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & y)
 {
-	const U xsize = cefs_.degree() + 1;
-	const U ysize = y.cefs_.degree() + 1;
-	if(xsize < ysize)
-	{
-		return *this;
-	}
-	const U deg = ysize-1;
-	const U loop = xsize-deg;
-	coefficients<T, U> ary;
-	polynomial poly_ = polynomial(*this);
-	U i;
-	ary.resize(loop);
-	for(i = loop-1;i >= 0;i--)
-	{
-		ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
-		poly_ -= polynomial::monomial(i,1)*y*ary[i];
-	}
-	*this = std::move(poly_);
-	return *this;
+    const U xsize = cefs_.degree() + 1;
+    const U ysize = y.cefs_.degree() + 1;
+    if(xsize < ysize)
+    {
+        return *this;
+    }
+    const U deg = ysize-1;
+    const U loop = xsize-deg;
+    coefficients<T, U> ary;
+    polynomial poly_ = polynomial(*this);
+    U i;
+    ary.resize(loop);
+    for(i = loop-1;i >= 0;i--)
+    {
+        ary.assign_at(i, (poly_.cefs_[i+deg])/(y.cefs_[deg]));
+        poly_ -= polynomial::monomial(i,1)*y*ary[i];
+    }
+    *this = std::move(poly_);
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator=(const polynomial<T,U> & y)
 {
-	cefs_ = y.cefs_;
-	return *this;
+    cefs_ = y.cefs_;
+    return *this;
 }
 
 template<typename T,typename U>
 polynomial<T,U> & polynomial<T,U>::operator=(const T & val)
 {
-	cefs_.clear();
-	cefs_.assign_at(0, val);
-	return *this;
+    cefs_.clear();
+    cefs_.assign_at(0, val);
+    return *this;
 }
 
 template<typename T,typename U>
 bool polynomial<T,U>::operator==(const polynomial<T,U> & y)const
 {
-	return cefs_ == y.cefs_;
+    return cefs_ == y.cefs_;
 }
 
 template<typename T,typename U>
 bool polynomial<T,U>::operator!=(const polynomial<T,U> & y)const
 {
-	return cefs_ != y.cefs_;
+    return cefs_ != y.cefs_;
 }
 
 template<typename T,typename U>
 bool polynomial<T,U>::operator==(const T & y)const
 {
-	return cefs_.degree() == 0 && cefs_[0] == y;
+    return cefs_.degree() == 0 && cefs_[0] == y;
 }
 
 template<typename T,typename U>
 bool polynomial<T,U>::operator!=(const T & y)const
 {
-	return !(*this == y);
+    return !(*this == y);
 }
 
 template<typename T,typename U>
 T polynomial<T,U>::operator()(const T & x)const
 {
-	T val = 0;
-	T expx = 1;
-	U i;
-	const U size = cefs_.degree() + 1;
-	for(i = 0;i < size;i++)
-	{
-		val += cefs_[i]*expx;
-		expx *= x;
-	}
-	return val;
+    T val = 0;
+    T expx = 1;
+    U i;
+    const U size = cefs_.degree() + 1;
+    for(i = 0;i < size;i++)
+    {
+        val += cefs_[i]*expx;
+        expx *= x;
+    }
+    return val;
 }
 
 template<typename T,typename U>
 U polynomial<T,U>::degree()const
 {
-	return cefs_.degree();
+    return cefs_.degree();
 }
 
 template <typename T, typename U>
 inline coefficients<T, U> &polynomial<T, U>::get_poly() noexcept 
 {
-	return cefs_;
+    return cefs_;
 }
 
 template <typename T, typename U>
 inline const coefficients<T, U> &polynomial<T, U>::get_poly() const noexcept
 {
-	return cefs_;
+    return cefs_;
 }
 
 template<typename T,typename U>
 void polynomial<T,U>::set_poly(const coefficients<T, U> & ary)
 {
-	cefs_ = ary;
+    cefs_ = ary;
 }
 
 template <typename T, typename U>
 inline void polynomial<T, U>::set_poly(coefficients<T, U> && ary) noexcept
 {
-	cefs_ = std::move(ary);
+    cefs_ = std::move(ary);
 }
 
 template <typename T, typename U>
 inline void polynomial<T, U>::set_poly(const std::string& poly, std::string_view variable)
 {
-	// 文字列を項ごとに分割
-	// 項の正規表現
-	std::regex nomial_re(std::format(R"((\(.+?\)|[\d\w])({})?(\^\{{\d+\}})?)", variable));
-	
-	std::list<std::string> strlist;
-	for(std::sregex_iterator it(poly.begin(), poly.end(), nomial_re), end; it != end; ++it)
-	{
-		strlist.push_back(it->str());
-	}
-	if (strlist.empty()) throw std::invalid_argument("invalid polynomial: empty");
+    // 文字列を項ごとに分割
+    // 項の正規表現
+    std::regex nomial_re(std::format(R"((\(.+?\)|[\d\w])({})?(\^\{{\d+\}})?)", variable));
+    
+    std::list<std::string> strlist;
+    for(std::sregex_iterator it(poly.begin(), poly.end(), nomial_re), end; it != end; ++it)
+    {
+        strlist.push_back(it->str());
+    }
+    if (strlist.empty()) throw std::invalid_argument("invalid polynomial: empty");
 
-	// 項を係数と指数に分割
-	// 係数の正規表現
-	std::regex coef_re(R"(^(\(.+?\)|[\d\w]))");
-	// 指数の正規表現
-	std::regex exp_re(std::format(R"({}\^\{{(\d+)\}}$)", variable));
-	T coef;
-	U exp;
+    // 項を係数と指数に分割
+    // 係数の正規表現
+    std::regex coef_re(R"(^(\(.+?\)|[\d\w]))");
+    // 指数の正規表現
+    std::regex exp_re(std::format(R"({}\^\{{(\d+)\}}$)", variable));
+    T coef;
+    U exp;
 
-	// strlist の各要素ごとに係数と指数を取得
-	coefficients<T, U> ary;
-	std::stringstream ss;
-	for (const auto& str : strlist)
-	{
-		// 係数を取得
-		std::smatch coef_match;
-		if (!std::regex_search(str, coef_match, coef_re)) throw std::invalid_argument("invalid polynomial: invalid coefficients");
-		// 係数の文字列に括弧がついていたら括弧を取り除く
-		std::string coef_str = coef_match[1].str();
-		if (coef_str.front() == '(')
-		{
-			coef_str.erase(0, 1);
-			coef_str.pop_back();
-		}
-		ss.str(coef_str);
-		ss.seekg(0);
-		ss >> coef;
-		// 指数を取得
-		std::smatch exp_match;
-		if (std::regex_search(str, exp_match, exp_re))
-		{
-			exp = from_string<U>(exp_match[1].str());
-		}
-		else
-		{
-			exp = 0;
-		}
-		// 係数と指数を代入
-		if (exp >= ary.size())
-		{
-			ary.resize(exp + 1);
-		}
-		ary.assign_at(exp, coef);
-	}
-	set_poly(ary);
+    // strlist の各要素ごとに係数と指数を取得
+    coefficients<T, U> ary;
+    std::stringstream ss;
+    for (const auto& str : strlist)
+    {
+        // 係数を取得
+        std::smatch coef_match;
+        if (!std::regex_search(str, coef_match, coef_re)) throw std::invalid_argument("invalid polynomial: invalid coefficients");
+        // 係数の文字列に括弧がついていたら括弧を取り除く
+        std::string coef_str = coef_match[1].str();
+        if (coef_str.front() == '(')
+        {
+            coef_str.erase(0, 1);
+            coef_str.pop_back();
+        }
+        ss.str(coef_str);
+        ss.seekg(0);
+        ss >> coef;
+        // 指数を取得
+        std::smatch exp_match;
+        if (std::regex_search(str, exp_match, exp_re))
+        {
+            exp = from_string<U>(exp_match[1].str());
+        }
+        else
+        {
+            exp = 0;
+        }
+        // 係数と指数を代入
+        if (exp >= ary.size())
+        {
+            ary.resize(exp + 1);
+        }
+        ary.assign_at(exp, coef);
+    }
+    set_poly(ary);
 }
 
 template<typename T,typename U>
 bool polynomial<T,U>::is_factor(const polynomial<T,U> & y)const
 {
-	return *this == ((*this)/y)*y && (*this)%y == 0;
+    return *this == ((*this)/y)*y && (*this)%y == 0;
 }
 
 template<typename T,typename U>
 std::string polynomial<T, U>::get_str(std::string_view variable) const
 {
-	std::stringstream ss;
-	const U degree = this->degree();
-	std::list<std::string> strlist;
-	// 係数を受け取り文字列に変換するラムダ式
-	auto coef2str = [&ss](const T& coef)
-	{
-		ss.str("");
-		// cefs[0]を文字列に変換し，1文字より多い場合は前後に括弧をつける
-		ss << coef;
-		if (ss.str().size() > 1)
-		{
-			ss.str("(" + ss.str() + ")");
-		}
-	};
+    std::stringstream ss;
+    const U degree = this->degree();
+    std::list<std::string> strlist;
+    // 係数を受け取り文字列に変換するラムダ式
+    auto coef2str = [](const T &coef)
+    -> std::string
+    {
+        std::stringstream ss;
+        // coefsを文字列に変換し，1文字より多い場合は前後に括弧をつける
+        ss << coef;
+        if (ss.str().size() > 1)
+        {
+            ss.str("(" + ss.str() + ")");
+        }
+        return ss.str();
+    };
 
-	// 0次しかない場合 または 0次の項が0以外の場合
-	if (degree == 0 || cefs_[0] != T{})
-	{
-		coef2str(cefs_[0]);
-		strlist.push_back(ss.str());
-	}
+    // 0次しかない場合 または 0次の項が0以外の場合
+    if (degree == 0 || cefs_[0] != T{})
+    {
+        strlist.push_back(coef2str(cefs_[0]));
+    }
 
-	// 1次以上の項について，0でない項のみをstrlistに追加する
-	for(U i = 1; i <= degree; i = cefs_.next_index(i))
-	{
-		if (cefs_[i] == T(0)) continue;
-		coef2str(cefs_[i]);
-		// 変数をつける
-		ss << variable << "^{" << i << "}";
-		strlist.push_back(ss.str());
-	}
-	// strlistの要素をすべて結合する
-	return std::accumulate(
-		std::next(strlist.rbegin()),
-		strlist.rend(),
-		strlist.back(),
-		[](const std::string & a, const std::string & b) { return a + "+" + b; }
-	);
+    // 1次以上の項について，0でない項のみをstrlistに追加する
+    for(U i = 1; i <= degree; i = cefs_.next_index(i))
+    {
+        using std::to_string;
+        if (cefs_[i] == T(0)) continue;
+        auto coef = coef2str(cefs_[i]);
+        strlist.push_back(std::format("{}{}^{{{}}}", coef, variable, to_string(i)));
+    }
+    // strlistの要素をすべて結合する
+    return std::accumulate(
+        std::next(strlist.rbegin()),
+        strlist.rend(),
+        strlist.back(),
+        [](const std::string & a, const std::string & b) { return a + "+" + b; }
+    );
 
 }
 
