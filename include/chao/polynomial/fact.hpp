@@ -90,7 +90,16 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::poly
         // find kernel of Ptr-Berlekamp Matrix
         auto basis = detail::calc::kernel(pbm);
 
-        return {};
+        for(int k = 1; k < basis.cols(); ++k) {
+            std::list<std::pair<polynomial_type, int>> F1;
+            while(F.size()) {
+                auto g = F.back();
+                F.pop_back();
+                
+            }
+        }
+
+        return F;
     };
     return berlekamp(factors.front().first);
 }

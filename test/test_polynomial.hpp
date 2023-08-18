@@ -6,11 +6,40 @@
 #include "chao/finite_field.hpp"
 #include "chao/mp_int.hpp"
 #include "chao/polynomial.hpp"
+#include "chao/polynomial/detail/calc.hpp"
+
+#include "Eigen/Core"
+#include "Eigen/Dense"
 
 OUCHI_TEST_CASE(polynomial_ff_compile_test) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
     [[maybe_unused]] chao::polynomial<field_type> p;
 }
+
+OUCHI_TEST_CASE(kernel_test) {
+    using field_type = chao::finite_field<5, 3,3,0,1>;
+    Eigen::MatrixX<field_type> A;
+    A.resize(3,3);
+    A(0,0) = field_type(1);
+    A(0,1) = field_type(2);
+    A(0,2) = field_type(3);
+    A(0,0) = field_type(2);
+    A(0,1) = field_type(4);
+    A(0,2) = field_type(1);
+
+    auto k = chao::detail::calc::kernel(A);
+    OUCHI_REQUIRE_EQUAL(k.rows(), 3);
+    OUCHI_REQUIRE_EQUAL(k.cols(), 2);
+
+    OUCHI_REQUIRE_EQUAL(k(0,0), field_type(3));
+    OUCHI_REQUIRE_EQUAL(k(1,0), field_type(1));
+    OUCHI_REQUIRE_EQUAL(k(2,0), field_type(0));
+
+    OUCHI_REQUIRE_EQUAL(k(0,1), field_type(2));
+    OUCHI_REQUIRE_EQUAL(k(1,1), field_type(0));
+    OUCHI_REQUIRE_EQUAL(k(2,1), field_type(1));
+}
+
 
 OUCHI_TEST_CASE(polynomial_ff_str_conversion_test) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
