@@ -54,8 +54,8 @@ public:
     static constexpr finite_field  generator() noexcept {
         return primitive_element();
     }
-    template<class Rnd = std::mt19937_64>
-    static finite_field random(Rnd&& rnd = Rnd{}) noexcept {
+    template<class Rnd>
+    static finite_field random(Rnd&& rnd) noexcept {
         using order_type = std::unwrap_ref_decay_t<decltype(order)>;
         using random_type = random_int_generator<Rnd, order_type>;
         return bi_pow(generator(), random_type{rnd}());

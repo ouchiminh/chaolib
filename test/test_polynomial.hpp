@@ -117,7 +117,6 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
     f *= (x + 3) ^ 2;
     f *= x + 4;
     f *= (x ^ 2) + 2;
-    std::cerr << f << '\n';
     auto ret = chao::factorize(f);
     OUCHI_REQUIRE_EQUAL(ret.size(), 6u);
     chao::polynomial<field_type> g = field_type::identity();
