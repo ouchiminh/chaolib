@@ -111,11 +111,7 @@ using make_index_range = decltype(make_index_range_impl<F>(std::make_index_seque
 template<size_t ...I, class ...Args>
 auto extract_tuple(std::index_sequence<I...>, std::tuple<Args...>& args) noexcept {
     return
-        std::forward_as_tuple<
-            std::tuple_element_t<
-                I, std::tuple<Args...>
-            >...
-        >(
+        std::forward_as_tuple(
             std::forward<
                 std::tuple_element_t<
                     I, std::tuple<Args...>
@@ -157,7 +153,7 @@ constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
 template<class ...Args>
 constexpr auto ex_gcd(Args&& ...args) noexcept
 {
-    return detail::ex_gcd_impl(std::forward_as_tuple<Args...>(std::forward<Args>(args)...));
+    return detail::ex_gcd_impl(std::forward_as_tuple(std::forward<Args>(args)...));
 }
 
 template<class Int>
