@@ -16,6 +16,7 @@
 namespace chao {
 
 template<auto Char, auto ...FFArgs>
+[[nodiscard]]
 std::string to_string(const finite_field<Char, FFArgs...>& elm, std::string_view root = "r") {
     using field = typename finite_field<Char, FFArgs...>::field_type;
     constexpr size_t deg = field::degree;
@@ -39,6 +40,7 @@ std::string to_string(const finite_field<Char, FFArgs...>& elm, std::string_view
 }
 
 template<detail::ff_expr F>
+[[nodiscard]]
 auto from_string(const std::string& str, std::string_view root = "r")
 -> typename F::field_type
 {
@@ -83,6 +85,7 @@ auto from_string(const std::string& str, std::string_view root = "r")
     return field_type(repr);
 }
 template<auto Char, auto ...FFArgs>
+[[nodiscard]]
 finite_field<Char, FFArgs...> from_string(std::string_view str, std::string_view root = "r") {
     return from_string<finite_field<Char, FFArgs...>>(std::string(str), root);
 }

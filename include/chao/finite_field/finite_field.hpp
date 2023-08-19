@@ -39,22 +39,27 @@ public:
     using property_t::order;
     using field_type = finite_field;
 
+    [[nodiscard]]
     static constexpr finite_field identity() noexcept {
         return finite_field(repr_t{underlying_type(1)});
     }
+    [[nodiscard]]
     static constexpr finite_field zero() noexcept {
         return finite_field(repr_t{underlying_type(0)});
     }
+    [[nodiscard]]
     static constexpr finite_field primitive_element() noexcept {
         // if constexpr (degree > 1)
         //     return finite_field(repr_t{underlying_type(0), underlying_type(1)});
         // else return finite_field{ underlying_type().primitive_root() };
         return finite_field{mul_table[1]};
     }
+    [[nodiscard]]
     static constexpr finite_field  generator() noexcept {
         return primitive_element();
     }
     template<class Rnd>
+    [[nodiscard]]
     static finite_field random(Rnd&& rnd) noexcept {
         using order_type = std::unwrap_ref_decay_t<decltype(order)>;
         using random_type = random_int_generator<Rnd, order_type>;

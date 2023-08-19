@@ -114,11 +114,13 @@ public:
         *this *= expr.evaluate().inv();
         return *this;
     }
+    [[nodiscard]]
     constexpr modint inv() const noexcept {
         modint r = *this;
         r = std::get<1>(ex_gcd(get(), mod.get_modulus()));
         return r;
     }
+    [[nodiscard]]
     constexpr modint primitive_root() const noexcept {
         random_int_generator<std::mt19937_64, int_type> rnd;
         // mod p 剰余群の元を乱択し、p - 1の約数乗で単位元にならないことを確認する。

@@ -17,6 +17,7 @@
 namespace chao {
 
 template<detail::ff_expr T, class U>
+[[nodiscard]]
 auto square_free(::chao::polynomial<T, U> f)
 -> std::list<std::pair<::chao::polynomial<typename T::field_type, U>, int>>
 {
@@ -57,6 +58,7 @@ auto square_free(::chao::polynomial<T, U> f)
 
 
 template<detail::ff_expr T, std::integral U>
+[[nodiscard]]
 std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::polynomial<T, U>& sqf) {
     using field_type = typename T::field_type;
     using polynomial_type = ::chao::polynomial<field_type, U>;
@@ -110,6 +112,7 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
 }
 
 template<detail::ff_expr T, std::integral U>
+[[nodiscard]]
 std::list<std::pair<::chao::polynomial<T, U>, int>> factorize(const ::chao::polynomial<T, U>& f) {
     std::list<std::pair<::chao::polynomial<T, U>, int>> factors;
 

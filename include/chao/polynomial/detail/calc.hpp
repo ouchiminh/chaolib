@@ -8,6 +8,7 @@ namespace chao::detail {
 struct calc {
 
     template<ff_expr T>
+    [[nodiscard]]
     static Eigen::MatrixX<T> kernel(Eigen::MatrixX<T> m) {
         Eigen::MatrixX<T> basis;
         // gauss elimination
