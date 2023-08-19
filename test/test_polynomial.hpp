@@ -107,7 +107,7 @@ OUCHI_TEST_CASE(test_square_free) {
 }
 
 OUCHI_TEST_CASE(test_factorize_polynomial) {
-    using field_type = chao::finite_field<5, 3,3,0,1>;
+    using field_type = chao::finite_field<5, 2,1>;
     chao::polynomial<field_type> f;
     auto x = f.variable();
 
