@@ -69,21 +69,6 @@ constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
 }
 
 
-/// <summary>
-/// 拡張ユークリッド互除法 
-/// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
-/// </summary>
-/// <returns>d = ax + byとなるような{d, x, y}</returns>
-template<class Int>
-constexpr auto ex_gcd(const Int& a, const Int& b)
--> std::tuple<Int, Int, Int>
-{
-    if (b == 0) return std::make_tuple((Int)a, (Int)1, (Int)0);
-    auto [d, y, x] = ex_gcd<Int>(b, a % b);
-    y -= a / b * x;
-    return std::make_tuple(d, x, y);
-}
-
 /**
  * @brief 最大公約数を求める
  * @return 最大公約数
@@ -99,6 +84,21 @@ constexpr T lcm(const T& a, const T& b) noexcept {
 }
 
 namespace detail {
+
+/// <summary>
+/// 拡張ユークリッド互除法 
+/// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
+/// </summary>
+/// <returns>d = ax + byとなるような{d, x, y}</returns>
+template<class Int>
+constexpr auto ex_gcd(const Int& a, const Int& b)
+-> std::tuple<Int, Int, Int>
+{
+    if (b == 0) return std::make_tuple((Int)a, (Int)1, (Int)0);
+    auto [d, y, x] = ex_gcd<Int>(b, a % b);
+    y -= a / b * x;
+    return std::make_tuple(d, x, y);
+}
 
 template<size_t N, size_t ...I>
 constexpr auto make_index_range_impl(std::index_sequence<I...>) noexcept
@@ -126,24 +126,24 @@ auto extract_tuple(std::index_sequence<I...>, std::tuple<Args...>& args) noexcep
 
 template<class ...Args>
 constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
+-> std::tuple<std::tuple_element_t<0, std::tuple<std::decay_t<Args>...>>, std::decay_t<Args>...>
 {
     if constexpr (sizeof...(Args) == 1) {
         using type = std::tuple_element_t<0, std::tuple<Args...>>;
         return std::make_tuple(std::get<0>(args), type(1));
     } else if constexpr (sizeof...(Args) == 2) {
-        return ex_gcd(std::get<0>(args), std::get<1>(args));
+        return ::chao::detail::ex_gcd(std::get<0>(args), std::get<1>(args));
     } else {
-        auto rf = ex_gcd_impl(
-            extract_tuple(make_index_range<0, sizeof...(Args) / 2>{}, args)
-        );
-        auto rl = ex_gcd_impl(make_index_range<sizeof...(Args) / 2, sizeof...(Args)>{}, args);
-        auto [d, x, y] = ex_gcd(std::get<0>(rf), std::get<0>(rl));
-        auto f = []<size_t ...I, class T, class ...Args>(std::index_sequence<I...>, T&& x, std::tuple<Args...>& args){
+        auto rf = ex_gcd_impl(extract_tuple(make_index_range<0, sizeof...(Args) / 2>{}, args));
+        auto rl = ex_gcd_impl(extract_tuple(make_index_range<sizeof...(Args) / 2, sizeof...(Args)>{}, args));
+        auto [d, x, y] = ::chao::detail::ex_gcd(std::get<0>(rf), std::get<0>(rl));
+        auto f = []<class T, size_t ...I, class ...Args2>(std::index_sequence<I...>, T&& x, std::tuple<Args2...>& args){
             return std::make_tuple(std::get<I>(args) * x...);
-        }
+        };
         return std::tuple_cat(
+            std::make_tuple(std::move(d)),
             f(make_index_range<1, std::tuple_size_v<decltype(rf)>>{}, x, rf),
-            f(make_index_range<1, std::tuple_size_t<decltype(rl)>>{}, y, rl)
+            f(make_index_range<1, std::tuple_size_v<decltype(rl)>>{}, y, rl)
         );
     }
 }
@@ -157,7 +157,7 @@ constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
 template<class ...Args>
 constexpr auto ex_gcd(Args&& ...args) noexcept
 {
-    
+    return detail::ex_gcd_impl(std::forward_as_tuple<Args...>(std::forward<Args>(args)...));
 }
 
 template<class Int>

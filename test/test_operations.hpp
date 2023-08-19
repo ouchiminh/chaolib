@@ -8,6 +8,7 @@
 
 #include "chao/mp_int/detail/common.hpp"
 #include "chao/mp_int/detail/opimpl.hpp"
+#include "chao/mp_int/math.hpp"
 
 [[nodiscard]]
 unsigned __int128 to_int128(const chao::detail::int_representation<128>& a) {
@@ -700,4 +701,10 @@ OUCHI_TEST_CASE(unsigned_mp_int_div_test) {
         OUCHI_REQUIRE_EQUAL(q.poly[0], (std::uint64_t)Q);
         OUCHI_REQUIRE_EQUAL(rm.poly[0], (std::uint64_t)R);
     }
+}
+
+OUCHI_TEST_CASE(test_ex_gcd) {
+    auto [x, a,b,c,d,e] = chao::ex_gcd(12, 14, 7, 6, 24);
+    OUCHI_REQUIRE_EQUAL(x, 1);
+    OUCHI_REQUIRE_EQUAL(a * 12 + b * 14 + 7 * c + 6 * d + 24 * e, x);
 }
