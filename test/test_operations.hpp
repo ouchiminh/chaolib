@@ -704,7 +704,21 @@ OUCHI_TEST_CASE(unsigned_mp_int_div_test) {
 }
 
 OUCHI_TEST_CASE(test_ex_gcd) {
-    auto [x, a,b,c,d,e] = chao::ex_gcd(12, 14, 7, 6, 24);
-    OUCHI_REQUIRE_EQUAL(x, 1);
-    OUCHI_REQUIRE_EQUAL(a * 12 + b * 14 + 7 * c + 6 * d + 24 * e, x);
+    {
+        auto [x, a, b, c, d, e] = chao::ex_gcd(12, 14, 7, 6, 24);
+        OUCHI_REQUIRE_EQUAL(x, 1);
+        OUCHI_REQUIRE_EQUAL(a * 12 + b * 14 + 7 * c + 6 * d + 24 * e, x);
+    }
+    {
+        auto [o, p, q, r, s] = std::make_tuple(12, 24, 36, 72, 27);
+        auto [x, a, b, c, d, e] = chao::ex_gcd(o, p, q, r, s);
+        OUCHI_REQUIRE_EQUAL(x, 3);
+        OUCHI_REQUIRE_EQUAL(a * o + b * p + q * c + r * d + s * e, x);
+    }
+    {
+        auto [o, p, q, r, s] = std::make_tuple(9, 8, 35, 49, 21);
+        auto [x, a, b, c, d, e] = chao::ex_gcd(o, p, q, r, s);
+        OUCHI_REQUIRE_EQUAL(x, 1);
+        OUCHI_REQUIRE_EQUAL(a * o + b * p + q * c + r * d + s * e, x);
+    }
 }

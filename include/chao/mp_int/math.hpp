@@ -129,7 +129,7 @@ constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
 -> std::tuple<std::tuple_element_t<0, std::tuple<std::decay_t<Args>...>>, std::decay_t<Args>...>
 {
     if constexpr (sizeof...(Args) == 1) {
-        using type = std::tuple_element_t<0, std::tuple<Args...>>;
+        using type = std::decay_t<std::tuple_element_t<0, std::tuple<Args...>>>;
         return std::make_tuple(std::get<0>(args), type(1));
     } else if constexpr (sizeof...(Args) == 2) {
         return ::chao::detail::ex_gcd(std::get<0>(args), std::get<1>(args));
