@@ -1,5 +1,6 @@
 #pragma once
 #include <tuple>
+#include <utility>
 #include "mp_int.hpp"
 
 namespace chao{
@@ -95,6 +96,68 @@ constexpr T gcd(const T& a, const T& b) noexcept {
 template<class T>
 constexpr T lcm(const T& a, const T& b) noexcept {
     return a / gcd(a, b) * b;
+}
+
+namespace detail {
+
+template<size_t N, size_t ...I>
+constexpr auto make_index_range_impl(std::index_sequence<I...>) noexcept
+-> std::index_sequence<N + I...>
+{ return {}; }
+
+template<size_t F, size_t L>
+using make_index_range = decltype(make_index_range_impl<F>(std::make_index_sequence<L - F>{}));
+
+template<size_t ...I, class ...Args>
+auto extract_tuple(std::index_sequence<I...>, std::tuple<Args...>& args) noexcept {
+    return
+        std::forward_as_tuple<
+            std::tuple_element_t<
+                I, std::tuple<Args...>
+            >...
+        >(
+            std::forward<
+                std::tuple_element_t<
+                    I, std::tuple<Args...>
+                >
+            >(std::get<I>(args))...
+        );
+}
+
+template<class ...Args>
+constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
+{
+    if constexpr (sizeof...(Args) == 1) {
+        using type = std::tuple_element_t<0, std::tuple<Args...>>;
+        return std::make_tuple(std::get<0>(args), type(1));
+    } else if constexpr (sizeof...(Args) == 2) {
+        return ex_gcd(std::get<0>(args), std::get<1>(args));
+    } else {
+        auto rf = ex_gcd_impl(
+            extract_tuple(make_index_range<0, sizeof...(Args) / 2>{}, args)
+        );
+        auto rl = ex_gcd_impl(make_index_range<sizeof...(Args) / 2, sizeof...(Args)>{}, args);
+        auto [d, x, y] = ex_gcd(std::get<0>(rf), std::get<0>(rl));
+        auto f = []<size_t ...I, class T, class ...Args>(std::index_sequence<I...>, T&& x, std::tuple<Args...>& args){
+            return std::make_tuple(std::get<I>(args) * x...);
+        }
+        return std::tuple_cat(
+            f(make_index_range<1, std::tuple_size_v<decltype(rf)>>{}, x, rf),
+            f(make_index_range<1, std::tuple_size_t<decltype(rl)>>{}, y, rl)
+        );
+    }
+}
+
+} // namespace detail
+
+/**
+ * @brief 拡張ユークリッド互除法
+ * @return {d, x1, x2, ..., xn} where d = gcd(a, ...) and a1 * x1 + ... + an * xn = d
+ */
+template<class ...Args>
+constexpr auto ex_gcd(Args&& ...args) noexcept
+{
+    
 }
 
 template<class Int>

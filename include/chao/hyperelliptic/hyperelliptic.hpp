@@ -8,8 +8,28 @@ namespace chao {
 
 template<ff_expr T>
 class hyperelliptic {
+public:
     using field_type = typename T::field_type;
 
+    hyperelliptic() = default;
+    hyperelliptic(const hyperelliptic&) = default;
+    hyperelliptic(hyperelliptic&&) = default;
+
+    hyperelliptic& operator=(const hyperelliptic&) & = default;
+    hyperelliptic& operator=(hyperelliptic&&) & = default;
+
+    hyperelliptic(const polynomial<field_type>& f)
+        : f_{f}
+    {}
+    hyperelliptic(polynomial<field_type>&& f)
+        : f_{std::move(f)}
+    {}
+
+    struct point;
+    struct divisor;
+private:
+
+    polynomial<field_type> f_;
 
 };
 
