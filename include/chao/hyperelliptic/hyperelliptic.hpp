@@ -18,15 +18,23 @@ public:
     hyperelliptic& operator=(const hyperelliptic&) & = default;
     hyperelliptic& operator=(hyperelliptic&&) & = default;
 
-    hyperelliptic(const polynomial<field_type>& f)
+    explicit hyperelliptic(const polynomial<field_type>& f)
         : f_{f}
     {}
-    hyperelliptic(polynomial<field_type>&& f)
+    explicit hyperelliptic(polynomial<field_type>&& f)
         : f_{std::move(f)}
     {}
 
-    struct point;
-    struct divisor;
+    struct property{
+        polynomial<field_type> defining_equation;
+    }
+
+    struct point{
+        field_type x, y, z;
+    };
+    struct divisor {
+        polynomial<field_type> u, v;
+    };
 private:
 
     polynomial<field_type> f_;
