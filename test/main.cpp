@@ -11,5 +11,6 @@
 #include "test_ff_math.hpp"
 #include "test_conversions.hpp"
 #include "test_polynomial.hpp"
+#include "test_hyperelliptic.hpp"
 
 OUCHI_TEST_MAIN;

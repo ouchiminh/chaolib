@@ -76,7 +76,7 @@ public:
         : representation_{i}
     {}
 
-    constexpr finite_field(const repr_t& expr)
+    constexpr explicit finite_field(const repr_t& expr)
         : representation_{expr}
     {}
 
