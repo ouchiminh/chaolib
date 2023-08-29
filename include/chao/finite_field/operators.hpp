@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "expression.hpp"
+#include "../group.hpp"
 
 namespace chao{
 
@@ -83,4 +84,21 @@ constexpr auto operator +(typename std::remove_cvref_t<E>::field_type::int_type 
     return e + typename std::remove_cvref_t<E>::field_type(i);
 }
 
+template<detail::ff_expr F>
+constexpr auto operator+(F&& f, group::zero_type) noexcept {
+    return std::forward<F>(f);
+}
+template<detail::ff_expr F>
+constexpr auto operator+(group::zero_type, F&& f) noexcept {
+    return std::forward<F>(f);
+}
+
+template<detail::ff_expr F>
+constexpr auto operator*(F&& f, group::id_type) noexcept {
+    return std::forward<F>(f);
+}
+template<detail::ff_expr F>
+constexpr auto operator*(group::id_type, F&& f) noexcept {
+    return std::forward<F>(f);
+}
 } // namespace chao

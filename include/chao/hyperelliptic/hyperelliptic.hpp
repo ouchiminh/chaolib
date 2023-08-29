@@ -58,6 +58,7 @@ public:
         divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
         void reduce();
+        divisor identity() const;
 
         divisor operator-() const;
         friend divisor operator+(const divisor& d1, const divisor& d2) {
@@ -107,6 +108,9 @@ public:
     }
     divisor get_divisor(const polynomial<field_type>& u, const polynomial<field_type>& v) const {
         return {prop_, u, v};
+    }
+    divisor identity() const {
+        return {prop_, polynomial<field_type>{1}, polynomial<field_type>{0}};
     }
 private:
     std::shared_ptr<property> prop_;

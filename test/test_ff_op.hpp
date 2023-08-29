@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <random>
 #include "ouchitest/ouchitest.hpp"
 
 #include "chao/modint.hpp"
@@ -106,4 +107,13 @@ OUCHI_TEST_CASE(test_ff_primitive) {
         a *= p;
         OUCHI_REQUIRE_TRUE(a != gf3_4::identity());
     }
+}
+
+OUCHI_TEST_CASE(test_ff_identity) {
+    using namespace chao::literals;
+    using gf3_4 = chao::finite_field<3, 2,1,0,0,1>;
+
+    gf3_4 a = gf3_4::random(std::random_device{});
+    OUCHI_REQUIRE_EQUAL(a + chao::group::zero, a);
+    OUCHI_REQUIRE_EQUAL(a * chao::group::id, a);
 }

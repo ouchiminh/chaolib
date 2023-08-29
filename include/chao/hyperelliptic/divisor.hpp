@@ -37,6 +37,12 @@ inline void hyperelliptic<T>::divisor::reduce()
 }
 
 template <detail::ff_expr T>
+inline hyperelliptic<T>::divisor hyperelliptic<T>::divisor::identity() const
+{
+    return {prop_, polynomial<field_type>{1}, polynomial<field_type>{0}};
+}
+
+template <detail::ff_expr T>
 inline hyperelliptic<T>::divisor hyperelliptic<T>::divisor::operator-() const
 {
     return {prop_, u, -v}; 

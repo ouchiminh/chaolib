@@ -7,6 +7,7 @@
 #include "common.hpp"
 #include "../mp_int.hpp"
 #include "../modint.hpp"
+#include "../group.hpp"
 
 namespace chao {
 
@@ -62,8 +63,8 @@ public:
     [[nodiscard]]
     static finite_field random(Rnd&& rnd) noexcept {
         using order_type = std::unwrap_ref_decay_t<decltype(order)>;
-        using random_type = random_int_generator<Rnd, order_type>;
-        return bi_pow(generator(), random_type{rnd}());
+        using random_type = random_int_generator<std::remove_cvref_t<Rnd>, order_type>;
+        return bi_pow(generator(), random_type{}(rnd));
     }
 
     constexpr finite_field() = default;
@@ -84,6 +85,12 @@ public:
     constexpr finite_field(const E& expr) {
         *this = expr;
     }
+    constexpr explicit finite_field(group::zero_type)
+        : finite_field(zero())
+    {}
+    constexpr explicit finite_field(group::id_type)
+        : finite_field(identity())
+    {}
 
     constexpr const finite_field& evaluate() const & noexcept {
         return *this;
