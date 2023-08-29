@@ -2,14 +2,18 @@
 
 namespace chao {
 
-struct group {
+namespace group {
 
-    struct zero_type{};
-    struct id_type{};
+struct zero_type{};
+struct id_type{};
 
-    static constexpr zero_type zero{};
-    static constexpr id_type id{};
-    static constexpr id_type identity{};
-};
+inline constexpr zero_type zero{};
+inline constexpr id_type id{};
+inline constexpr id_type identity{};
+
+struct additive_tag {} additive;
+struct multiplicative_tag {} multiplicative;
+
+} // namespace group
 
 }
