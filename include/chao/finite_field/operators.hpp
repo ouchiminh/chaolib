@@ -69,4 +69,18 @@ constexpr auto operator *(F f, E&& e) noexcept
 
 #endif
 
+template<detail::ff_expr E>
+constexpr auto operator +(E&& e, typename std::remove_cvref_t<E>::field_type::int_type i) noexcept
+-> typename std::remove_cvref_t<E>::field_type
+{
+    return e + typename std::remove_cvref_t<E>::field_type(i);
+
 }
+template<detail::ff_expr E>
+constexpr auto operator +(typename std::remove_cvref_t<E>::field_type::int_type i, E&& e) noexcept
+-> typename std::remove_cvref_t<E>::field_type
+{
+    return e + typename std::remove_cvref_t<E>::field_type(i);
+}
+
+} // namespace chao

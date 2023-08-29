@@ -44,14 +44,36 @@ public:
         polynomial<field_type> defining_equation;
     public:
         property(const property&) = default;
-        const polynomial<field_type>& get_defining_equation() const noexcept {
+        const polynomial<field_type>& f() const noexcept {
             return defining_equation;
+        }
+        int genus() const {
+            return (defining_equation.degree() - 1) / 2;
         }
     };
     struct divisor {
         using field_type = typename T::field_type;
         explicit divisor(const std::shared_ptr<property>& p);
         divisor(const std::shared_ptr<property>& p, const polynomial<field_type>& u, const polynomial<field_type>& v);
+        divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
+
+        void reduce();
+
+        divisor operator-() const;
+        friend divisor operator+(const divisor& d1, const divisor& d2) {
+            assert(d1.prop_ == d2.prop_);
+            auto [d, s1, s2, s3] = ex_gcd(d1.u, d2.u, d1.v + d2.v);
+            polynomial<field_type> u = d1.u * d2.u / (d^2);
+            auto [l, t1, t2] = ex_gcd(d, u);
+            polynomial<field_type> v = (t1*(s1*d1.u*d2.v + s2*d2.u*d1.v + s3 * (d1.v * d2.v + d1.prop_->f())))/l % u; 
+
+            divisor r{d1.prop_, std::move(u), std::move(v)};
+            r.reduce();
+            return r;
+        }
+        friend divisor operator-(const divisor& d1, const divisor& d2) {
+            return d1 + (-d2);
+        }
 
         std::shared_ptr<property> prop_;
         polynomial<field_type> u, v;
@@ -65,36 +87,29 @@ public:
         point& operator=(const point&) = default;
         point& operator=(point&&) = default;
 
-        operator divisor() const;
+        explicit operator divisor() const;
+        divisor get_divisor() const;
+        point operator-() const;
+        friend divisor operator+(const point& p1, const point& p2) {
+            return (divisor)p1 + (divisor)p2;
+        }
+
+        friend divisor operator-(const point& p1, const point& p2) {
+            return (divisor)p1 + (divisor)-p2;
+        }
 
         std::shared_ptr<property> prop_;
         field_type x, y, z;
-
-        friend hyperelliptic<T>::divisor operator+(const point& lhs, const point& rhs)
-        {
-            using field_type = typename T::field_type;
-            assert(lhs.prop_ && lhs.prop_ == rhs.prop_);
-
-            const chao::polynomial<field_type> x = polynomial<field_type>::variable();
-            chao::polynomial<field_type> u = field_type::identity();
-            chao::polynomial<field_type> v = field_type::identity();
-            const chao::polynomial<field_type>& f = lhs.prop_->defining_equation;
-
-            u = (x - lhs.x) * (x - rhs.x);
-            auto factors = factorize(f % u);
-
-            std::cerr << "u = " << u << "\n";
-
-            return {lhs.prop_, u, v};
-        }
-
     };
 
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
         return {prop_, x, y, z};
     }
+    divisor get_divisor(const polynomial<field_type>& u, const polynomial<field_type>& v) const {
+        return {prop_, u, v};
+    }
 private:
     std::shared_ptr<property> prop_;
 };
 
-}
+} // namespace chao

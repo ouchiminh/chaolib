@@ -54,7 +54,7 @@ public:
     polynomial diff() const;
     polynomial i_integ(const T &) const;
     T d_integ(const T &, const T &) const;
-    polynomial &to_monique() const;
+    polynomial to_monique() const;
     static polynomial variable();
     static polynomial monomial(const U &, const T &);
     static polynomial constant(const T &);
@@ -229,7 +229,7 @@ T polynomial<T,U>::d_integ(const T & start,const T & end)const
 }
 
 template<typename T,typename U>
-polynomial<T,U> & polynomial<T,U>::to_monique()const
+polynomial<T,U> polynomial<T,U>::to_monique() const
 {
     return *this / cefs_[cefs_.degree()];
 }
