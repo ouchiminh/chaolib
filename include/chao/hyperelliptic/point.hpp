@@ -20,7 +20,7 @@ hyperelliptic<T>::point::point(const std::shared_ptr<typename hyperelliptic<T>::
     , y{y}
     , z{z}
 {
-    if (y * y != prop_->defining_equation(x)) throw std::runtime_error("point is not on the curve");
+    if (y * y != prop_->f()(x)) throw std::runtime_error("point is not on the curve");
 }
 
 template <detail::ff_expr T>

@@ -17,6 +17,7 @@ public:
     {}
     random_adaptor() = default;
 
+    [[nodiscard]]
     auto operator()() noexcept
     -> mp_int<sign::mp_unsigned, BitWidth>
     {
@@ -28,6 +29,7 @@ public:
         }
         return res;
     }
+    [[nodiscard]]
     auto operator()(Rnd& r) noexcept
     -> mp_int<sign::mp_unsigned, BitWidth> {
         constexpr auto org_rnd_bit_size = sizeof(std::invoke_result_t<Rnd>) * 8;

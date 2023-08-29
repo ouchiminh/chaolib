@@ -44,9 +44,11 @@ public:
         polynomial<field_type> defining_equation;
     public:
         property(const property&) = default;
+        [[nodiscard]]
         const polynomial<field_type>& f() const noexcept {
             return defining_equation;
         }
+        [[nodiscard]]
         int genus() const {
             return (defining_equation.degree() - 1) / 2;
         }
@@ -58,9 +60,12 @@ public:
         divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
         void reduce();
+        [[nodiscard]]
         divisor identity() const;
 
+        [[nodiscard]]
         divisor operator-() const;
+        [[nodiscard]]
         friend divisor operator+(const divisor& d1, const divisor& d2) {
             assert(d1.prop_ == d2.prop_);
             auto [d, s1, s2, s3] = ex_gcd(d1.u, d2.u, d1.v + d2.v);
@@ -72,6 +77,7 @@ public:
             r.reduce();
             return r;
         }
+        [[nodiscard]]
         friend divisor operator-(const divisor& d1, const divisor& d2) {
             return d1 + (-d2);
         }
@@ -88,13 +94,18 @@ public:
         point& operator=(const point&) = default;
         point& operator=(point&&) = default;
 
+        [[nodiscard]]
         explicit operator divisor() const;
+        [[nodiscard]]
         divisor get_divisor() const;
+        [[nodiscard]]
         point operator-() const;
+        [[nodiscard]]
         friend divisor operator+(const point& p1, const point& p2) {
             return (divisor)p1 + (divisor)p2;
         }
 
+        [[nodiscard]]
         friend divisor operator-(const point& p1, const point& p2) {
             return (divisor)p1 + (divisor)-p2;
         }
@@ -103,14 +114,17 @@ public:
         field_type x, y, z;
     };
 
+    [[nodiscard]]
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
-        return {prop_, x, y, z};
+        return point(prop_, x, y, z);
     }
+    [[nodiscard]]
     divisor get_divisor(const polynomial<field_type>& u, const polynomial<field_type>& v) const {
-        return {prop_, u, v};
+        return divisor(prop_, u, v);
     }
+    [[nodiscard]]
     divisor identity() const {
-        return {prop_, polynomial<field_type>{1}, polynomial<field_type>{0}};
+        return divisor(prop_, polynomial<field_type>{1}, polynomial<field_type>{0});
     }
 private:
     std::shared_ptr<property> prop_;

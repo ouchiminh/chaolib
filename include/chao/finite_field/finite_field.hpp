@@ -92,6 +92,7 @@ public:
         : finite_field(identity())
     {}
 
+    [[nodiscard]]
     constexpr const finite_field& evaluate() const & noexcept {
         return *this;
     }
@@ -99,10 +100,12 @@ public:
         dest = *this;
     }
 
+    [[nodiscard]]
     constexpr const repr_t& get_representation() const & noexcept {
         return representation_;
     }
 
+    [[nodiscard]]
     constexpr bool is_on_prime_field() const noexcept {
         constexpr underlying_type zero(int_type(0));
         bool result = true;
@@ -112,6 +115,7 @@ public:
         return result;
     }
 
+    [[nodiscard]]
     constexpr finite_field inv() const noexcept {
         // finite_field ret = bi_pow(*this, characteristic - 2);
         // finite_field xp = frobenius(*this);
@@ -125,6 +129,7 @@ public:
 
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
 
+    [[nodiscard]]
     constexpr finite_field operator-() const noexcept {
         repr_t minus;
         std::transform(representation_.begin(), representation_.end(),

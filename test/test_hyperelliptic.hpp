@@ -10,8 +10,9 @@ OUCHI_TEST_CASE(test_point_construction) {
     chao::polynomial<field_type> f = (x^3) + field_type(2) * (x^2) + field_type(2) * x;
     chao::hyperelliptic<field_type> h(f);
 
-    OUCHI_CHECK_NOTHROW(h.get_point(3,4,1));
-    OUCHI_CHECK_NOTHROW(h.get_point(2,0,1));
+    OUCHI_CHECK_NOTHROW((void)h.get_point(3,4,1));
+    OUCHI_CHECK_NOTHROW((void)h.get_point(2,0,1));
+    OUCHI_CHECK_THROW((void)h.get_point(1,2,1), std::runtime_error);
 }
 
 OUCHI_TEST_CASE(test_divisor_construction) {
