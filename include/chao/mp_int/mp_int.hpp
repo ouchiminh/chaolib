@@ -1,6 +1,10 @@
 #pragma once
+#include <algorithm>
+#include <bit>
 #include <compare>
 #include <concepts>
+#include <cstddef>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -234,5 +238,33 @@ typedef mp_int<sign::mp_signed, 256> int256_t;
 typedef mp_int<sign::mp_unsigned, 256> uint256_t;
 typedef mp_int<sign::mp_signed, 384> int384_t;
 typedef mp_int<sign::mp_unsigned, 384> uint384_t;
+
+} // namespace chao
+
+namespace std {
+
+template<chao::sign Sign, unsigned int BitWidth>
+struct hash<chao::mp_int<Sign, BitWidth>> {
+    constexpr hash() = default;
+    constexpr hash(const hash&) = default;
+    constexpr hash(hash&&) = default;
+    constexpr hash& operator=(const hash&) = default;
+    constexpr hash& operator=(hash&&) = default;
+    constexpr ~hash() = default;
+
+    constexpr std::size_t operator()(const chao::mp_int<Sign, BitWidth>& x) const noexcept {
+        static_assert(sizeof(typename chao::mp_int<Sign, BitWidth>::coeff_type) == sizeof(std::size_t));
+
+        constexpr int len = chao::mp_int<Sign, BitWidth>::length;
+        constexpr int hash_size = sizeof(std::size_t) * (CHAR_BIT / sizeof(char));
+        constexpr int shift_width = std::max<int>(1, 64 / (chao::mp_int<Sign, BitWidth>::size / len));
+
+        std::size_t h = 0;
+        for(int i = 0; i < len; ++i) {
+            h ^= std::rotl((std::size_t)chao::expr_to_entity(x >> (hash_size * i)), (shift_width * i) & (hash_size - 1));
+        }
+        return h;
+    }
+};
 
 }

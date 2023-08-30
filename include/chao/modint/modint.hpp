@@ -1,5 +1,6 @@
 #pragma once
 #include <cassert>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -27,8 +28,8 @@ public:
     template<class M>
     friend class modint;
     using mod_type = std::remove_cvref_t<Mod>;
-    static constexpr unsigned int bit_length = mod_type::bit_length;
     using int_type = typename mod_type::int_type;
+    static constexpr unsigned int bit_length = mod_type::bit_length;
     mod_type mod;
 
     constexpr modint() = default;
@@ -197,5 +198,26 @@ constexpr bool operator!=(const E& l, const F& r) noexcept
 {
     return !(l == r);
 }
+
+}
+
+namespace std {
+
+template<class Mod>
+struct hash<chao::modint<Mod>> {
+    using is_transparent = typename chao::modint<Mod>::int_type;
+
+    constexpr hash() = default;
+    constexpr hash(const hash&) = default;
+    constexpr hash(hash&&) = default;
+    constexpr hash& operator=(const hash&) = default;
+    constexpr hash& operator=(hash&&) = default;
+    constexpr ~hash() = default;
+
+    constexpr std::size_t operator()(const chao::modint<Mod>& x) const noexcept {
+        std::hash<typename chao::modint<Mod>::int_type> h;
+        return h(x.get());
+    }
+};
 
 }

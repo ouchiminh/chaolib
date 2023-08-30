@@ -1,6 +1,8 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <bit>
+#include <functional>
 #include <random>
 #include <type_traits>
 
@@ -242,4 +244,35 @@ constexpr bool operator!=(const F& l, const E& r) noexcept
 {
     return !(l == r);
 }
+}
+
+namespace std {
+
+template<auto Characteristic, auto ...PrimitivePolynomial>
+struct hash<chao::finite_field<Characteristic, PrimitivePolynomial...>> {
+private:
+    using argument_type = chao::finite_field<Characteristic, PrimitivePolynomial...>;
+public:
+    constexpr hash() = default;
+    constexpr hash(const hash&) = default;
+    constexpr hash(hash&&) = default;
+    constexpr hash& operator=(const hash&) = default;
+    constexpr hash& operator=(hash&&) = default;
+    ~hash() = default;
+
+    std::size_t operator()(const argument_type& x) const noexcept {
+        constexpr int shift_width_per_degree = 3;
+        constexpr int shift_max = sizeof(std::size_t) * (CHAR_BIT / sizeof(char));
+        constexpr int shift_mask = shift_max - 1;
+        std::size_t h = 0, b, sw = 0;
+
+        for(const auto& c : x.get_representation()) {
+            b = std::hash<typename argument_type::underlying_type>{}(c);
+            h ^= std::rotl(b, sw & shift_mask);
+            sw += shift_width_per_degree;
+        }
+        return h;
+    }
+};
+
 }

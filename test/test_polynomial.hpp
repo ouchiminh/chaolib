@@ -11,6 +11,8 @@
 #include "Eigen/Core"
 #include "Eigen/Dense"
 
+#include "ouchitest/ouchitest.hpp"
+
 OUCHI_TEST_CASE(polynomial_ff_compile_test) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
     [[maybe_unused]] chao::polynomial<field_type> p;

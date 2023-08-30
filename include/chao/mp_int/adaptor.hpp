@@ -51,6 +51,14 @@ class random_int_generator<Rnd, T, std::enable_if_t<std::is_base_of_v<detail::ex
 
 template<class Rnd, class T>
 class random_int_generator<Rnd, T, std::enable_if_t<std::is_integral_v<T>>> : public Rnd
-{};
+{
+public:
+    using Rnd::operator();
+
+    [[nodiscard]]
+    T operator()(Rnd& r) noexcept {
+        return (T)r();
+    }
+};
 
 }

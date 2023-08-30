@@ -19,10 +19,12 @@
  */
 
 #pragma once
+#include <bit>
 #include <string>
 #include <string_view>
 #include <vector>
 #include <format>
+#include <functional>
 #include <list>
 #include <stack>
 #include <iostream>
@@ -722,5 +724,31 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
 
 }
 
-
 } // namespace chao
+
+namespace std {
+
+template<typename T, typename U>
+struct hash<chao::polynomial<T, U>> {
+    constexpr hash() = default;
+    constexpr hash(const hash&) = default;
+    constexpr hash(hash&&) = default;
+    constexpr hash& operator=(const hash&) = default;
+    constexpr hash& operator=(hash&&) = default;
+    ~hash() = default;
+
+    std::size_t operator()(const chao::polynomial<T, U>& x) const noexcept {
+        constexpr int shift_width_per_coeff = 3;
+        constexpr int shift_max = sizeof(std::size_t) * (CHAR_BIT / sizeof(char));
+        constexpr int shift_mask = shift_max - 1;
+        std::size_t h = 0, b;
+
+        for(U i = 0; i < x.get_poly().size(); i = x.get_poly().next_index(i)) {
+            b = std::hash<T>{}(x.get_poly()[i]);
+            h ^= (std::rotl(b, shift_width_per_coeff * (i & shift_mask)));
+        }
+        return h;
+    }
+};
+
+}
