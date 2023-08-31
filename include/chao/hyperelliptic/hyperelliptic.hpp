@@ -32,7 +32,9 @@ public:
     }
 
     class property {
+    public:
         using field_type = typename T::field_type;
+    private:
         friend class hyperelliptic<T>;
         property() = delete;
         explicit property(const polynomial<field_type>& f)
@@ -56,6 +58,8 @@ public:
     struct divisor {
         using field_type = typename T::field_type;
         explicit divisor(const std::shared_ptr<property>& p);
+        explicit divisor(group::id_type);
+        explicit divisor(group::zero_type);
         divisor(const std::shared_ptr<property>& p, const polynomial<field_type>& u, const polynomial<field_type>& v);
         divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
@@ -126,8 +130,20 @@ public:
     divisor identity() const {
         return divisor(prop_, polynomial<field_type>{1}, polynomial<field_type>{0});
     }
+    [[nodiscard]]
+    const property& get_property() const noexcept {
+        return *prop_;
+    }
 private:
     std::shared_ptr<property> prop_;
 };
+
+template <detail::expression I, detail::ff_expr T>
+inline I order(const hyperelliptic<T>& h) {
+    using field_type = typename T::field_type;
+    constexpr auto field_type
+    // L進位数計算法
+    // Handbook of Elliptic and Hyperelliptic Curve Cryptography 17.1.2
+}
 
 } // namespace chao

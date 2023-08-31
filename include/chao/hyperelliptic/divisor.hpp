@@ -29,11 +29,11 @@ inline void hyperelliptic<T>::divisor::reduce()
     int g = prop_->genus();
     while(u.degree() > g) {
         polynomial<field_type> ur = (f - (v ^ 2)) / u;
-        ur = ur.to_monique();
         polynomial<field_type> vr = -v % ur;
         u = std::move(ur);
         v = std::move(vr);
     }
+    u = u.to_monique();
 }
 
 template <detail::ff_expr T>

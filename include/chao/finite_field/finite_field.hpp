@@ -93,6 +93,9 @@ public:
     constexpr explicit finite_field(group::id_type)
         : finite_field(identity())
     {}
+    constexpr explicit finite_field(group::one_type)
+        : finite_field(identity())
+    {}
 
     [[nodiscard]]
     constexpr const finite_field& evaluate() const & noexcept {
