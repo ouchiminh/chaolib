@@ -32,6 +32,7 @@ OUCHI_TEST_CASE(test_divisor_construction) {
 
 OUCHI_TEST_CASE(test_divisor_addition) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
+    using divisor = typename chao::hyperelliptic<field_type>::divisor;
 
     const chao::polynomial<field_type> x = chao::polynomial<field_type>::variable();
     chao::polynomial<field_type> f = (x^3) + field_type(2) * (x^2) + field_type(2) * x;
@@ -57,9 +58,11 @@ OUCHI_TEST_CASE(test_divisor_addition) {
     OUCHI_REQUIRE_EQUAL(d.v, 3);
     OUCHI_REQUIRE_EQUAL(f % d.u, (d.v ^ 2) % d.u);
     OUCHI_REQUIRE_TRUE(d.v.degree() < d.u.degree());
+
+    OUCHI_REQUIRE_EQUAL(d + divisor::identity(h.get_property()), d);
 }
 
-OUCHI_TEST_CASE(test_divisor_addition2) {
+OUCHI_TEST_CASE(test_divisor_reduction) {
     using field_type = chao::finite_field<3, 2,2,1>;
 
     const field_type a = field_type::primitive_element();

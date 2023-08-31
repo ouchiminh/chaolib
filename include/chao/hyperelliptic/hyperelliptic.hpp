@@ -11,25 +11,6 @@ namespace chao {
 template<detail::ff_expr T>
 class hyperelliptic {
 public:
-    using field_type = typename T::field_type;
-
-    hyperelliptic() = default;
-    hyperelliptic(const hyperelliptic&) = default;
-    hyperelliptic(hyperelliptic&&) = default;
-
-    hyperelliptic& operator=(const hyperelliptic&) & = default;
-    hyperelliptic& operator=(hyperelliptic&&) & = default;
-
-    explicit hyperelliptic(const polynomial<field_type>& f)
-        : prop_{new property{f}}
-    {
-        if (f.degree() < 3) throw std::runtime_error("degree of defining equation must be at least 3");
-    }
-    explicit hyperelliptic(polynomial<field_type>&& f)
-        : prop_{new property{std::move(f)}}
-    {
-        if (f.degree() < 3) throw std::runtime_error("degree of defining equation must be at least 3");
-    }
 
     class property {
     public:
@@ -55,17 +36,18 @@ public:
             return (defining_equation.degree() - 1) / 2;
         }
     };
+
     struct divisor {
         using field_type = typename T::field_type;
         explicit divisor(const std::shared_ptr<property>& p);
-        explicit divisor(group::id_type);
-        explicit divisor(group::zero_type);
+        explicit divisor(const std::shared_ptr<property>& p, group::id_type);
+        explicit divisor(const std::shared_ptr<property>& p, group::zero_type);
         divisor(const std::shared_ptr<property>& p, const polynomial<field_type>& u, const polynomial<field_type>& v);
         divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
         void reduce();
         [[nodiscard]]
-        divisor identity() const;
+        static divisor identity(const std::shared_ptr<property>& p);
 
         [[nodiscard]]
         divisor operator-() const;
@@ -86,9 +68,21 @@ public:
             return d1 + (-d2);
         }
 
+        [[nodiscard]]
+        friend bool operator==(const divisor& d1, const divisor& d2) {
+            assert(d1.prop_ == d2.prop_);
+            return d1.u == d2.u && d1.v == d2.v;
+        }
+
+        [[nodiscard]]
+        friend bool operator!=(const divisor& d1, const divisor& d2) {
+            return !(d1 == d2);
+        }
+
         std::shared_ptr<property> prop_;
         polynomial<field_type> u, v;
     };
+
     struct point {
         using field_type = typename T::field_type;
         explicit point(const std::shared_ptr<property>& p);
@@ -118,6 +112,29 @@ public:
         field_type x, y, z;
     };
 
+    using field_type = typename T::field_type;
+
+    hyperelliptic() = default;
+    hyperelliptic(const hyperelliptic&) = default;
+    hyperelliptic(hyperelliptic&&) = default;
+
+    hyperelliptic& operator=(const hyperelliptic&) & = default;
+    hyperelliptic& operator=(hyperelliptic&&) & = default;
+
+    explicit hyperelliptic(const polynomial<field_type>& f)
+        : prop_{new property{f}}
+    {
+        if (f.degree() < 3) throw std::runtime_error("degree of defining equation must be at least 3");
+    }
+    explicit hyperelliptic(polynomial<field_type>&& f)
+        : prop_{new property{std::move(f)}}
+    {
+        if (f.degree() < 3) throw std::runtime_error("degree of defining equation must be at least 3");
+    }
+    explicit hyperelliptic(const std::shared_ptr<property>& p)
+        : prop_{p}
+    {}
+
     [[nodiscard]]
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
         return point(prop_, x, y, z);
@@ -128,22 +145,33 @@ public:
     }
     [[nodiscard]]
     divisor identity() const {
-        return divisor(prop_, polynomial<field_type>{1}, polynomial<field_type>{0});
+        return divisor(prop_, group::id);
     }
     [[nodiscard]]
-    const property& get_property() const noexcept {
-        return *prop_;
+    const std::shared_ptr<property>& get_property() const noexcept {
+        return prop_;
     }
 private:
     std::shared_ptr<property> prop_;
 };
 
+/**
+ * @brief Compute the order of divisor class group of the hyperelliptic curve
+ * @tparam I type of return value
+ * @tparam T base field
+ * @param h valid hyperelliptic curve
+ * @return order of divisor class group
+ * @note This function is not implemented yet.
+ * @details Algorithm is based on the paper: P.Gaudry. Counting points on hyperelliptic curves over finite fields
+ * This uses square root algorithm.
+ * Its time complexity is O(sqrt(w)(log q)^2) where q is order of base field, w = 2*floor(4(q+1)*sqrt(q))
+ */
 template <detail::expression I, detail::ff_expr T>
 inline I order(const hyperelliptic<T>& h) {
     using field_type = typename T::field_type;
     constexpr auto field_type
-    // L進位数計算法
-    // Handbook of Elliptic and Hyperelliptic Curve Cryptography 17.1.2
+    // P.Gaudry. Counting points on hyperelliptic curves over finite fields
+    // Square root algorithm 
 }
 
 } // namespace chao

@@ -4,8 +4,20 @@
 
 namespace chao {
 template <detail::ff_expr T>
-inline hyperelliptic<T>::divisor::divisor(const std::shared_ptr<typename hyperelliptic<T>::property> &p)
+inline hyperelliptic<T>::divisor::divisor(const std::shared_ptr<property> &p)
+    : divisor(p, group::id)
+{}
+
+template <detail::ff_expr T>
+inline hyperelliptic<T>::divisor::divisor(const std::shared_ptr<property> &p, group::id_type)
     : prop_{p}
+    , u{polynomial<field_type>{1}}
+    , v{polynomial<field_type>{0}}
+{}
+
+template <detail::ff_expr T>
+inline hyperelliptic<T>::divisor::divisor(const std::shared_ptr<property> &p, group::zero_type)
+    : divisor(p, group::id)
 {}
 
 template<detail::ff_expr T>
@@ -37,9 +49,9 @@ inline void hyperelliptic<T>::divisor::reduce()
 }
 
 template <detail::ff_expr T>
-inline hyperelliptic<T>::divisor hyperelliptic<T>::divisor::identity() const
+inline hyperelliptic<T>::divisor hyperelliptic<T>::divisor::identity(const std::shared_ptr<property>& p)
 {
-    return {prop_, polynomial<field_type>{1}, polynomial<field_type>{0}};
+    return divisor(p, group::id);
 }
 
 template <detail::ff_expr T>
