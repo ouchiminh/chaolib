@@ -16,6 +16,8 @@ constexpr auto abs(E&& e) noexcept
 }
 
 template<detail::derived_expression E, detail::expression F>
+[[deprecated]]
+[[nodiscard]]
 constexpr auto power(const E& base, F exp) noexcept
 -> mp_int<
     detail::sign_v<std::remove_cvref_t<E>>,

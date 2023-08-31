@@ -14,6 +14,7 @@ auto mod_mul(const T& a, const T& b, const T& m)
     return (a * b) % m;
 }
 template<detail::expression T>
+[[deprecated]]
 auto mod_pow(T base, const T& e, const T& m)
 -> std::decay_t<decltype(expr_to_entity(std::declval<T>()))>
 {
@@ -43,7 +44,7 @@ bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexc
     for(int i = 0; i < k; ++i){
         int_type a = random() % (n-2) + 1;
         int_type t = d;
-        int_type y = mod_pow(a, t, n);
+        int_type y = bi_pow(a, t, n);
         while((t != (n - 1)) && (y != 1) && (y != n - 1)){
             y = mod_mul(y, y, n);
             t <<= 1;

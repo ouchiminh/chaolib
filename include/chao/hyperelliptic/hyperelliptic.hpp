@@ -156,7 +156,7 @@ private:
 };
 
 /**
- * @brief Compute the order of divisor class group of the hyperelliptic curve
+ * @brief Compute the order of divisor class group (Jacobian) of the hyperelliptic curve
  * @tparam I type of return value
  * @tparam T base field
  * @param h valid hyperelliptic curve
