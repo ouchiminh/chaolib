@@ -17,7 +17,7 @@ OUCHI_TEST_CASE(test_finite_field_dlp) {
     exp = std::random_device{}() % 181;
     g = 1;
     x = exp*g;
-    auto lambda = chao::rho_dlp<chao::group::additive>(g, x, 181);
+    auto lambda = chao::rho_dlp<chao::group::additive>(g, x, gf::order);
     OUCHI_REQUIRE_EQUAL(lambda * g, x);
     OUCHI_REQUIRE_EQUAL(lambda, exp);
 }
