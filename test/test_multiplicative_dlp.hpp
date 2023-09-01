@@ -21,7 +21,7 @@ OUCHI_TEST_CASE(test_finite_field_m_dlp) {
 }
 
 OUCHI_TEST_CASE(test_ext_finite_field_m_dlp) {
-    using gf = chao::finite_field<181, 179,6,0,1>;
+    using gf = chao::finite_field<181, 2,177,1>;
     using order_type = typename gf::order_type;
     constexpr order_type order = gf::order - 1;
     gf g, x;

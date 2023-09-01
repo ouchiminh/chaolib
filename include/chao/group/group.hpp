@@ -77,9 +77,9 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     } while (y != y2 || alpha == alpha2);
 
     auto [d, l, discard] = ex_gcd(expr_to_entity(alpha-alpha2), order);
-    // std::cerr << d << ' ' << order << '\n';
+    std::cerr << d << '\t' << order << '\n';
     if (d != 1) goto RETRY;
-    // std::cerr << expr_to_entity(beta2 - beta) << "\t/" << expr_to_entity(alpha - alpha2) << "\tl: " << l << "\t\t\t\n";
+    std::cerr << expr_to_entity(beta2 - beta) << "\t/" << expr_to_entity(alpha - alpha2) << "\tl: " << l << "\t\t\t\n";
     return mod_abs<I>((beta2 - beta) * l, order);
 }
 

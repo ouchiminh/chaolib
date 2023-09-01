@@ -43,8 +43,9 @@ struct random_walk<group::multiplicative, G, I> : public random_walk_base<G, I>{
 
     G operator()(const G& g, const G& x, I& a, I& b) const override {
         assert(alpha.size() == beta.size());
-        a = std::random_device{}() % order;
-        b = std::random_device{}() % order;
+        std::random_device r;
+        a = r() % order;
+        b = r() % order;
         return chao::bi_pow(x, a) * chao::bi_pow(g, b);
     }
 
