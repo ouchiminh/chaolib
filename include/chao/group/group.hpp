@@ -1,4 +1,5 @@
 #pragma once
+#include <type_traits>
 
 namespace chao {
 
@@ -46,6 +47,82 @@ struct random_walk_base {
 };
 
 template<auto GroupTag, class G, detail::expression I>
+struct default_random_walk : public random_walk_base<G, I> {
+    using int_type = I;
+    using group_type = G;
+    template<auto T>
+    struct always_false : std::false_type {}; 
+
+    std::vector<I> alpha, beta;
+    I order;
+    std::hash<G> h;
+
+    template<class Rnd, class ...Args>
+    explicit default_random_walk(const I& order, int steps, std::in_place_type_t<Rnd>, Args&& ...rand_initializer)
+        : order{order}
+        , h{}
+    {
+        Rnd rnd(std::forward<Args>(rand_initializer)...);
+        for (int i = 0; i < steps; ++i) {
+            alpha.emplace_back(rnd() % order);
+            beta.emplace_back(rnd() % order);
+        }
+    }
+    explicit default_random_walk(const I& order, int steps = 30)
+        : default_random_walk(order, steps, std::in_place_type<chao::random_int_generator<std::mt19937_64, I>>, std::random_device{}())
+    {}
+
+    G operator()(const G& g, const G& x, I& a, I& b) const override {
+        assert(alpha.size() == beta.size());
+        std::random_device r;
+        a = r() % order;
+        b = r() % order;
+        return chao::bi_pow(x, a) * chao::bi_pow(g, b);
+    }
+
+    G operator()(const G& y, const G& g, const G& x, I& a, I& b) const override {
+        assert(alpha.size() == beta.size());
+        auto hash = h(y);
+        // std::cerr << "rvalue: " << y << std::hex << "\trhash: " << hash;
+        hash ^= hash >> 3;
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotl(hash, 8);
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotl(hash, 8);
+        hash ^= std::rotr(hash, 3);
+        hash ^= std::rotr(hash, 4);
+        hash ^= std::rotr(hash, 3);
+        hash ^= std::rotr(hash, 4);
+        hash ^= std::rotr(hash, 15);
+        /* hash : int max = index : step
+         * index * int max = hash * step
+         * index = hash * step / int max
+         */
+        int index = (int)((double)alpha.size() / (double)std::numeric_limits<decltype(hash)>::max() * hash);
+        a += alpha[index];
+        b += beta[index];
+        a %= order;
+        b %= order;
+        // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
+        if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
+            return x * a + g * b;
+        } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
+            return bi_pow(x, a) * bi_pow(g, b);
+        } else {
+            static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
+        }
+
+    }
+
+    void reset() override {
+        std::random_device r;
+        for (auto& i : alpha) i = r() % order;
+        for (auto& i : beta) i = r() % order;
+    }
+
+};
+
+template<auto GroupTag, class G, detail::expression I>
 struct random_walk;
 
 /**
@@ -61,8 +138,7 @@ struct random_walk;
 template<class G, detail::expression I, class RandomWalk>
 auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
 -> std::enable_if_t<
-    std::is_invocable_r_v<G, std::decay_t<RandomWalk>, const G&, const G&, const G&, I&, I&> &&
-    std::is_invocable_r_v<G, std::decay_t<RandomWalk>, const G&, const G&, I&, I&>,
+    std::is_base_of_v<random_walk_base<G, I>, std::decay_t<RandomWalk>>,
     I>
 {
     I alpha, beta, alpha2, beta2, cnt = 0;
@@ -89,6 +165,11 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         goto RETRY;
     }
     return mod_abs<I>((beta2 - beta) * l, order);
+}
+
+template<auto GroupTag, class G, detail::expression I>
+auto rho_dlp(const G& g, const G& x, const I& order) {
+    return rho_dlp(g, x, order, default_random_walk<GroupTag, G, I>{order});
 }
 
 }
