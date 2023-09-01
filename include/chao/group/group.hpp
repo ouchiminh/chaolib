@@ -58,7 +58,7 @@ struct random_walk;
  * @param rw A function object.
  */
 template<class G, detail::expression I, class RandomWalk>
-constexpr auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
+auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
 -> std::enable_if_t<
     std::is_invocable_r_v<G, std::decay_t<RandomWalk>, const G&, const G&, const G&, I&, I&> &&
     std::is_invocable_r_v<G, std::decay_t<RandomWalk>, const G&, const G&, I&, I&>,
@@ -68,7 +68,7 @@ constexpr auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     G y = rw(g, x, alpha, beta);
     G y2 = rw(g, x, alpha2, beta2);
     y2 = rw(y2, g, x, alpha2, beta2);
-
+    RETRY:
     do {
         y = rw(y, g, x, alpha, beta);
         y2 = rw(y2, g, x, alpha2, beta2);
@@ -76,7 +76,9 @@ constexpr auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         // std::cerr << "y: " << y << "\ty2: " << y2 << "\talpha: " << alpha << "\tbeta: " << beta << "\talpha2: " << alpha2 << "\tbeta2: " <<beta2 << "\n";
     } while (y != y2 || alpha == alpha2);
 
-    auto l = std::get<1>(ex_gcd(expr_to_entity(alpha-alpha2), order));
+    auto [d, l, discard] = ex_gcd(expr_to_entity(alpha-alpha2), order);
+    // std::cerr << d << ' ' << order << '\n';
+    if (d != 1) goto RETRY;
     // std::cerr << expr_to_entity(beta2 - beta) << "\t/" << expr_to_entity(alpha - alpha2) << "\tl: " << l << "\t\t\t\n";
     return mod_abs<I>((beta2 - beta) * l, order);
 }
