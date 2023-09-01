@@ -42,12 +42,11 @@ constexpr auto rho_dlp(group::additive_tag, const G& g, const G& x, Mod&& n, Ran
     modint<std::remove_cvref_t<Mod>> alpha(n), beta(n), alpha2(n), beta2(n);
     G y = rw(g, x, alpha, beta);
     G y2 = rw(g, x, alpha2, beta2);
+    y2 = rw(y2, g, x, alpha2, beta2);
     do {
         y = rw(y, g, x, alpha, beta);
         y2 = rw(y2, g, x, alpha2, beta2);
         y2 = rw(y2, g, x, alpha2, beta2);
-        std::cerr << y << ' ' << alpha.get() << " " << beta.get() << "\n";
-        std::cerr << y2 << ' ' << alpha2.get() << " " << beta2.get() << "\n\n";
     } while (y != y2 || alpha == alpha2 || beta == beta2);
     return (beta2 - beta) / (alpha - alpha2);
 }

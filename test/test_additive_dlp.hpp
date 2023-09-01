@@ -12,16 +12,16 @@
 namespace dlp {
 
 template<chao::detail::ff_expr G>
-struct random_walk_in_gf : chao::random_walk_base<G, chao::mod<G::field_type::order>> {
+struct additive_gf_random_walk : chao::random_walk_base<G, chao::mod<G::field_type::characteristic>> {
     using field_type = typename G::field_type;
-    using modint = chao::modint<chao::mod<field_type::order>>;
+    using modint = chao::modint<chao::mod<G::characteristic>>;
 
     /**
      * @brief Construct a new random walk object
      * @tparam Rnd Random number generator type that has operator() and returns a modint element. 
      */
     template<class Rnd, class ...Args>
-    explicit random_walk_in_gf(int steps, std::in_place_type_t<Rnd>, Args&& ...rand_initializer)
+    explicit additive_gf_random_walk(int steps, std::in_place_type_t<Rnd>, Args&& ...rand_initializer)
         : alpha(steps)
         , beta(steps)
         , h{}
@@ -30,30 +30,40 @@ struct random_walk_in_gf : chao::random_walk_base<G, chao::mod<G::field_type::or
         for (int i = 0; i < steps; ++i) {
             alpha[i] = rnd();
             beta[i] = rnd();
-            std::cerr << i << ':' << alpha[i] << ' ' << beta[i] << "\n";
         }
     }
-    random_walk_in_gf()
-        : random_walk_in_gf(20, std::in_place_type<chao::random_int_generator<std::mt19937_64, typename modint::int_type>>, std::random_device{}())
+    additive_gf_random_walk(int steps = 20)
+        : additive_gf_random_walk(steps, std::in_place_type<chao::random_int_generator<std::mt19937_64, typename modint::int_type>>, std::random_device{}())
     {}
 
 
     G operator()(const G& g, const G& x, modint& a, modint& b) const override {
         assert(alpha.size() == beta.size());
-        a = alpha[0];
-        b = beta[0];
+        a = (modint)std::random_device{}();
+        b = (modint)std::random_device{}();
         return x * a.get() + g * b.get();
     }
 
     G operator()(const G& y, const G& g, const G& x, modint& a, modint& b) const override {
         assert(alpha.size() == beta.size());
-        modint hash((typename modint::int_type)h(y));
+        auto hash = h(y);
+        hash ^= hash >> 3;
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotl(hash, 8);
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotl(hash, 8);
+        hash ^= std::rotr(hash, 3);
+        hash ^= std::rotr(hash, 4);
+        hash ^= std::rotr(hash, 3);
+        hash ^= std::rotr(hash, 4);
+        hash ^= hash >> 3;
         // hash : int max = index : step
         // index * int max = hash * step
         // index = hash * step / int max
-        std::cerr << hash << "\n";
-        a += alpha[(int)hash.get()];
-        b += beta[(int)hash.get()];
+        int index = (int)((double)alpha.size() / (double)std::numeric_limits<decltype(hash)>::max() * hash);
+        // int index = hash % alpha.size();
+        a += alpha[index];
+        b += beta[index];
         return x * a.get() + g * b.get();
     }
 
@@ -64,12 +74,13 @@ struct random_walk_in_gf : chao::random_walk_base<G, chao::mod<G::field_type::or
 } // namespace dlp
 
 OUCHI_TEST_CASE(test_finite_field_dlp) {
-    using gf5_3 = chao::finite_field<5, 3,3,0,1>;
-    gf5_3 g, x;
-    chao::modint<chao::mod<gf5_3::order>> exp;
-    exp = 17;
-    g = gf5_3::primitive_element();
+    using mod = chao::mod<181>;
+    using gf = chao::finite_field<181, 2,1>;
+    gf g, x;
+    chao::modint<mod> exp;
+    exp = std::random_device{}();
+    g = 1;
     x = exp.get()*g;
-    auto lambda = chao::rho_dlp(chao::group::additive, g, x, chao::mod<gf5_3::order>{}, dlp::random_walk_in_gf<gf5_3>{});
+    auto lambda = chao::rho_dlp(chao::group::additive, g, x, mod{}, dlp::additive_gf_random_walk<gf>{100});
     OUCHI_REQUIRE_EQUAL(lambda, exp);
 }

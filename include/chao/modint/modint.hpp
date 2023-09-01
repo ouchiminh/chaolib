@@ -35,7 +35,7 @@ public:
     constexpr modint() = default;
     constexpr explicit modint(const int_type& value, const Mod & m = Mod{}) noexcept
         : mod{m}
-        , mrep_(m.montgomery_representation(value))
+        , mrep_(m.montgomery_representation(mod_abs(value, m.get_modulus())))
     {}
     constexpr explicit modint(const Mod& m) noexcept
         : mod{m}
@@ -44,7 +44,7 @@ public:
     template<class ...Args>
     constexpr explicit modint(const int_type& value, std::in_place_t, Args&& ...args) noexcept
         : mod{std::forward<Args>(args)...}
-        , mrep_(mod.montgomery_representation(value))
+        , mrep_(mod.montgomery_representation(mod_abs(value, mod.get_modulus())))
     {}
     template<detail::derived_mod_expr E>
     constexpr modint(E&& expr) {
@@ -78,7 +78,7 @@ public:
         return *this;
     }
     constexpr modint& operator=(const int_type& value) & noexcept {
-        mrep_ = mod.montgomery_representation(value);
+        mrep_ = mod.montgomery_representation(mod_abs(value, mod.get_modulus()));
         return *this;
     }
 
@@ -122,7 +122,7 @@ public:
         return r;
     }
     [[nodiscard]]
-    constexpr modint primitive_root() const noexcept {
+    modint primitive_root() const noexcept {
         random_int_generator<std::mt19937_64, int_type> rnd;
         // mod p 剰余群の元を乱択し、p - 1の約数乗で単位元にならないことを確認する。
         // 原始根を求める簡単な方法は知られていない。(https://pc1.math.gakushuin.ac.jp/~shin/html-files/Algebra_Introduction/2012/10.pdf)

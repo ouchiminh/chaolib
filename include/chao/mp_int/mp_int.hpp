@@ -257,11 +257,11 @@ struct hash<chao::mp_int<Sign, BitWidth>> {
 
         constexpr int len = chao::mp_int<Sign, BitWidth>::length;
         constexpr int hash_size = sizeof(std::size_t) * (CHAR_BIT / sizeof(char));
-        constexpr int shift_width = std::max<int>(1, 64 / (chao::mp_int<Sign, BitWidth>::size / len));
+        constexpr int shift_width_per_degree = 3;
 
         std::size_t h = 0;
         for(int i = 0; i < len; ++i) {
-            h ^= std::rotl((std::size_t)chao::expr_to_entity(x >> (hash_size * i)), (shift_width * i) & (hash_size - 1));
+            h ^= std::rotl((std::size_t)chao::expr_to_entity(x >> (i * hash_size)), shift_width_per_degree & (hash_size - 1));
         }
         return h;
     }
