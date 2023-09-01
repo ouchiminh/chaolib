@@ -42,6 +42,7 @@ struct random_walk_base {
      * @return G Result of random walk.
      */
     virtual G operator()(const G& y, const G& g, const G& x, I& alpha, I& beta) const = 0;
+    virtual void reset() = 0;
 };
 
 template<auto GroupTag, class G, detail::expression I>
@@ -64,21 +65,30 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     std::is_invocable_r_v<G, std::decay_t<RandomWalk>, const G&, const G&, I&, I&>,
     I>
 {
-    I alpha, beta, alpha2, beta2;
+    I alpha, beta, alpha2, beta2, cnt = 0;
     G y = rw(g, x, alpha, beta);
     G y2 = rw(g, x, alpha2, beta2);
-    y2 = rw(y2, g, x, alpha2, beta2);
     RETRY:
     do {
         y = rw(y, g, x, alpha, beta);
         y2 = rw(y2, g, x, alpha2, beta2);
         y2 = rw(y2, g, x, alpha2, beta2);
         // std::cerr << "y: " << y << "\ty2: " << y2 << "\talpha: " << alpha << "\tbeta: " << beta << "\talpha2: " << alpha2 << "\tbeta2: " <<beta2 << "\n";
+        if (++cnt > order) {
+            rw.reset();
+            cnt = 0;
+        }
     } while (y != y2 || alpha == alpha2);
 
     auto [d, l, discard] = ex_gcd(expr_to_entity(alpha-alpha2), order);
     std::cerr << d << '\t' << order << '\n';
-    if (d != 1) goto RETRY;
+    if (d != 1) {
+        rw.reset();
+        cnt = 0;
+        y = rw(g, x, alpha, beta);
+        y2 = rw(g, x, alpha2, beta2);
+        goto RETRY;
+    }
     std::cerr << expr_to_entity(beta2 - beta) << "\t/" << expr_to_entity(alpha - alpha2) << "\tl: " << l << "\t\t\t\n";
     return mod_abs<I>((beta2 - beta) * l, order);
 }

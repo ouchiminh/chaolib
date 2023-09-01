@@ -75,6 +75,11 @@ struct random_walk<group::additive, G, I> : public random_walk_base<G, I>{
         // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
         return a * x + b * g;
     }
+    void reset() override {
+        std::random_device r;
+        for (auto& i : alpha) i = r() % order;
+        for (auto& i : beta) i = r() % order;
+    }
 };
 
 } // namespace chao

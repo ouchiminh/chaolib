@@ -76,6 +76,11 @@ struct random_walk<group::multiplicative, G, I> : public random_walk_base<G, I>{
         return bi_pow(x, a) * bi_pow(g, b);
     }
 
+    void reset() override {
+        std::random_device r;
+        for (auto& i : alpha) i = r() % order;
+        for (auto& i : beta) i = r() % order;
+    }
 };
 
 } // namespace chao
