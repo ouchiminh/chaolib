@@ -84,16 +84,10 @@ struct default_random_walk : public random_walk_base<G, I> {
         assert(alpha.size() == beta.size());
         auto hash = h(y);
         // std::cerr << "rvalue: " << y << std::hex << "\trhash: " << hash;
-        hash ^= hash >> 3;
+        hash ^= std::rotl(hash, 17);
         hash ^= std::rotl(hash, 5);
-        hash ^= std::rotl(hash, 8);
-        hash ^= std::rotl(hash, 5);
-        hash ^= std::rotl(hash, 8);
-        hash ^= std::rotr(hash, 3);
-        hash ^= std::rotr(hash, 4);
-        hash ^= std::rotr(hash, 3);
-        hash ^= std::rotr(hash, 4);
-        hash ^= std::rotr(hash, 15);
+        hash ^= std::rotr(hash, 9);
+        hash ^= std::rotr(hash, 13);
         /* hash : int max = index : step
          * index * int max = hash * step
          * index = hash * step / int max
