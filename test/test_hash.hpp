@@ -60,7 +60,7 @@ OUCHI_TEST_CASE(test_modint_hash) {
         OUCHI_REQUIRE_EQUAL(h(b), h(b));
 
         a = gen(r);
-        b = gen(r);
+        b = gen(r) + 1;
         OUCHI_CHECK_TRUE(h(a) != h(b));
     }
     {
@@ -77,7 +77,7 @@ OUCHI_TEST_CASE(test_modint_hash) {
         OUCHI_REQUIRE_EQUAL(h(b), h(b));
 
         a = gen(r);
-        b = gen(r);
+        b = gen(r) + 1;
         OUCHI_CHECK_TRUE(h(a) != h(b));
     }
     {
@@ -113,7 +113,7 @@ OUCHI_TEST_CASE(test_modint_hash) {
         OUCHI_REQUIRE_EQUAL(h(b), h(b));
 
         a = gen(r);
-        b = gen(r);
+        b = gen(r) + 1;
         OUCHI_CHECK_TRUE(h(a) != h(b));
     }
 }

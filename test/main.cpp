@@ -14,5 +14,6 @@
 #include "test_hyperelliptic.hpp"
 #include "test_hash.hpp"
 #include "test_additive_dlp.hpp"
+#include "test_multiplicative_dlp.hpp"
 
 OUCHI_TEST_MAIN;

@@ -21,6 +21,8 @@ struct basic_modulus : public modulus_base {
     static constexpr unsigned int r_bit_len = bit_length / 2 - 1;
     static constexpr int_type R = int_type(1) << (r_bit_len);
     static constexpr int_type R_minus = R - 1;
+
+
     static constexpr int_type montgomery_reduction(const int_type& T, const int_type& mod, [[maybe_unused]] const int_type& r_inv, const int_type& m_dash) noexcept {
         int_type t = (T + (((R_minus & T) * (R_minus & m_dash)) & R_minus) * mod) >> (r_bit_len);
         return t >= mod ? t - mod : t;
@@ -45,6 +47,7 @@ struct mod : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
     static constexpr int_type R_2 = (R % M) * (R % M) % M;
     static constexpr int_type M_dash = mod_abs<int_type>(R - std::get<1>(ex_gcd(M, R)), R);
     static_assert(value < R);
+    static_assert(std::get<0>(ex_gcd(R, value)) == 1, "gcd(R, mod) != 1");
 
     static constexpr int_type montgomery_representation(const int_type& t) noexcept {
         return detail::basic_modulus<int_type>::montgomery_representation(t, value, R_inv, R_2, M_dash);
@@ -92,7 +95,10 @@ struct dynamic_modulus : public detail::basic_modulus<E>{
     }
     void set_modulus(const int_type& m) noexcept {
         assert(m < R);
-        std::tie(std::ignore, R_inv_, M_dash_) = ex_gcd(R, m);
+        int_type d;
+        std::tie(d, R_inv_, M_dash_) = ex_gcd(R, m);
+
+        assert(d == 1);
 
         M_dash_ = mod_abs((int_type)(R - M_dash_), R);
         R_inv_ = mod_abs(R_inv_, m);
