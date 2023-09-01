@@ -13,5 +13,6 @@
 #include "test_polynomial.hpp"
 #include "test_hyperelliptic.hpp"
 #include "test_hash.hpp"
+#include "test_additive_dlp.hpp"
 
 OUCHI_TEST_MAIN;

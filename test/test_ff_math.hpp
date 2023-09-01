@@ -10,7 +10,7 @@
 OUCHI_TEST_CASE(test_ff_is_square) {
     {
         using gf5_3 = chao::finite_field<5, 3,3,0,1>;
-        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125);
+        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125u);
         OUCHI_REQUIRE_TRUE(!chao::is_square(gf5_3(2)));
         OUCHI_REQUIRE_TRUE(!chao::is_square(gf5_3(3)));
         OUCHI_REQUIRE_TRUE(chao::is_square(gf5_3(1)));
@@ -18,7 +18,7 @@ OUCHI_TEST_CASE(test_ff_is_square) {
     }
     {
         using gf11 = chao::finite_field<11, 9, 1>;
-        OUCHI_REQUIRE_EQUAL(gf11::order, 11);
+        OUCHI_REQUIRE_EQUAL(gf11::order, 11u);
         OUCHI_REQUIRE_TRUE(chao::is_square(gf11(4)));
         OUCHI_REQUIRE_TRUE(chao::is_square(gf11(9)));
     }

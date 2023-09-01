@@ -10,12 +10,12 @@
 OUCHI_TEST_CASE(test_ff_order) {
     {
         using gf5_3 = chao::finite_field<5, 1,1,0,1>;
-        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125);
+        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125u);
     }
     {
         using namespace chao::literals;
         using gf5_3 = chao::finite_field<5_i128, 1_i128,1_i128,0_i128,1_i128>;
-        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125);
+        OUCHI_REQUIRE_EQUAL(gf5_3::order, 125u);
     }
 }
 
@@ -103,7 +103,7 @@ OUCHI_TEST_CASE(test_ff_primitive) {
 
     auto p = gf3_4::primitive_element();
     gf3_4 a(1);
-    for(int i = 1; i < chao::expr_to_entity(gf3_4::order - 1); ++i) {
+    for(unsigned i = 1; i < chao::expr_to_entity(gf3_4::order - 1); ++i) {
         a *= p;
         OUCHI_REQUIRE_TRUE(a != gf3_4::identity());
     }

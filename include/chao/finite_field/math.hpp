@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include "finite_field.hpp"
 #include "operators.hpp"
 
@@ -42,6 +43,7 @@ constexpr auto sqrt(const E& square) noexcept
 -> typename std::remove_cvref_t<E>::field_type
 {
     using field = typename E::field_type;
+    using std::countr_zero;
     decltype(auto) x = square.evaluate();
     assert(is_square(x));
     constexpr unsigned int s = countr_zero(field::order - 1);

@@ -99,7 +99,7 @@ public:
     // scalar multiplication
     template<detail::expression E>
     constexpr modint& operator*=(E&& expr) & noexcept {
-        mrep_ *= expr;
+        mrep_ *= (int_type)expr_to_entity(expr);
         return *this;
     }
     template<detail::derived_mod_expr E>

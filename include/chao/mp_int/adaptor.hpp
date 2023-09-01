@@ -47,14 +47,27 @@ class random_int_generator;
 
 template<class Rnd, class T>
 class random_int_generator<Rnd, T, std::enable_if_t<std::is_base_of_v<detail::expression_base, T>>> : public random_adaptor<Rnd, detail::bit_length_v<T>>
-{};
+{
+public:
+    template<class ...Args>
+    explicit random_int_generator(Args&& ...args)
+        : random_adaptor<Rnd, detail::bit_length_v<T>>(std::forward<Args>(args)...)
+    {}
+    random_int_generator() = default;
+};
 
 template<class Rnd, class T>
 class random_int_generator<Rnd, T, std::enable_if_t<std::is_integral_v<T>>> : public Rnd
 {
 public:
+
     using Rnd::operator();
 
+    template<class ...Args>
+    explicit random_int_generator(Args&& ...args)
+        : Rnd(std::forward<Args>(args)...)
+    {}
+    random_int_generator() = default;
     [[nodiscard]]
     T operator()(Rnd& r) noexcept {
         return (T)r();
