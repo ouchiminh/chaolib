@@ -36,15 +36,13 @@ struct random_walk_base {
      * @brief 
      * Proceed the first step of random walk.
      * @param y Previous result of random walk.
-     * @param g Base
-     * @param x Target
      * @param alpha Variable to store how return value is generated.
      * @param beta Variable to store how return value is generated.
      * @return `G` Result of random walk. `g^beta * x^alpha` in multiplicative group, `g*beta + x*alpha` in additive group.
      * @note This function is deterministic on the same `y`.
      */
-    virtual G operator()(const G& y, const G& g, const G& x, I& alpha, I& beta) const = 0;
-    virtual void reset() = 0;
+    virtual G operator()(const G& y, I& alpha, I& beta) const = 0;
+    virtual void reset(const G& g, const G& x) = 0;
 };
 
 template<auto GroupTag, class G, detail::expression I>
@@ -55,56 +53,69 @@ struct default_random_walk : public random_walk_base<G, I> {
     struct always_false : std::false_type {}; 
 
     std::vector<I> alpha, beta;
+    std::vector<G> r;
     I order;
     std::hash<G> h;
 
     template<class Rnd, class ...Args>
-    explicit default_random_walk(const I& order, int steps, std::in_place_type_t<Rnd>, Args&& ...rand_initializer)
+    explicit default_random_walk(const G& g, const G& x, const I& order, int steps, std::in_place_type_t<Rnd>, Args&& ...rand_initializer)
         : order{order}
         , h{}
     {
         Rnd rnd(std::forward<Args>(rand_initializer)...);
         for (int i = 0; i < steps; ++i) {
-            alpha.emplace_back(rnd() % order);
-            beta.emplace_back(rnd() % order);
+            alpha.push_back(mod_abs<I>(rnd(), order));
+            beta.push_back(mod_abs<I>(rnd(), order));
+            r.push_back(group_op(g, x, alpha.back(), beta.back()));
         }
     }
-    explicit default_random_walk(const I& order, int steps = 30)
-        : default_random_walk(order, steps, std::in_place_type<chao::random_int_generator<std::mt19937_64, I>>, std::random_device{}())
+    explicit default_random_walk(const G& g, const G& x, const I& order, int steps = 20)
+        : default_random_walk(g, x, order, steps, std::in_place_type<chao::random_int_generator<std::mt19937_64, I>>, std::random_device{}())
     {}
 
     G operator()(const G& g, const G& x, I& a, I& b) const override {
         assert(alpha.size() == beta.size());
-        std::random_device r;
-        a = r() % order;
-        b = r() % order;
-        if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
-            return x * a + g * b;
-        } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
-            return bi_pow(x, a) * bi_pow(g, b);
-        } else {
-            static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
-        }
+        chao::random_int_generator<std::mt19937_64, I> rnd(std::random_device{}());
+        a = rnd() % order;
+        b = 0;
+        return group_op(g, x, a, b);
     }
 
-    G operator()(const G& y, const G& g, const G& x, I& a, I& b) const override {
+    G operator()(const G& y, I& a, I& b) const override {
         assert(alpha.size() == beta.size());
-        auto hash = h(y);
-        // std::cerr << "rvalue: " << y << std::hex << "\trhash: " << hash;
-        hash ^= std::rotl(hash, 17);
-        hash ^= std::rotl(hash, 5);
-        hash ^= std::rotr(hash, 9);
-        hash ^= std::rotr(hash, 13);
-        /* hash : int max = index : step
-         * index * int max = hash * step
-         * index = hash * step / int max
-         */
-        int index = (int)((double)alpha.size() / (double)std::numeric_limits<decltype(hash)>::max() * hash);
+        int index = hash2index(y);
         a += alpha[index];
         b += beta[index];
         a %= order;
         b %= order;
         // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
+        return group_op(y, r[index]);
+    }
+    G operator()(const G& y, const G& g, const G& x, I& a, I& b) const {
+        assert(alpha.size() == beta.size());
+        int index = hash2index(y);
+        a += alpha[index];
+        b += beta[index];
+        a %= order;
+        b %= order;
+        // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
+        return group_op(g, x, a, b);
+    }
+
+    void reset(const G& g, const G& x) override {
+        chao::random_int_generator<std::mt19937_64, I> rnd(std::random_device{}());
+        size_t steps = alpha.size();
+        alpha.clear();
+        beta.clear();
+        r.clear();
+        for (size_t i = 0u; i < steps; ++i) {
+            alpha.push_back(mod_abs<I>(rnd(), order));
+            beta.push_back(mod_abs<I>(rnd(), order));
+            r.push_back(group_op(g, x, alpha.back(), beta.back()));
+        }
+    }
+
+    static G group_op(const G& g, const G& x, const I& a, const I& b) {
         if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
             return x * a + g * b;
         } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
@@ -112,13 +123,23 @@ struct default_random_walk : public random_walk_base<G, I> {
         } else {
             static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
         }
-
     }
-
-    void reset() override {
-        std::random_device r;
-        for (auto& i : alpha) i = r() % order;
-        for (auto& i : beta) i = r() % order;
+    static G group_op(const G& a, const G& b) {
+        if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
+            return a + b;
+        } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
+            return a * b;;
+        } else {
+            static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
+        }
+    }
+    std::size_t hash2index(const G& y) const noexcept {
+        auto hash = h(y);
+        hash ^= std::rotl(hash, 17);
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotr(hash, 9);
+        hash ^= std::rotr(hash, 13);
+        return hash % alpha.size();
     }
 
 };
@@ -146,26 +167,29 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     I>
 {
     I alpha, beta, alpha2, beta2, cnt = 0;
-    G y = rw(g, x, alpha, beta);
-    G y2 = rw(g, x, alpha2, beta2);
+    G y, y2;
     RETRY:
+    y2 = y = rw(g, x, alpha, beta);
+    alpha2 = alpha;
+    beta2 = beta;
     do {
-        y = rw(y, g, x, alpha, beta);
-        y2 = rw(y2, g, x, alpha2, beta2);
-        y2 = rw(y2, g, x, alpha2, beta2);
+        y = rw(y  , alpha, beta);
+        y2 = rw(y2, alpha2, beta2);
+        y2 = rw(y2, alpha2, beta2);
         // std::cerr << "y: " << y << "\ty2: " << y2 << "\talpha: " << alpha << "\tbeta: " << beta << "\talpha2: " << alpha2 << "\tbeta2: " <<beta2 << "\n";
         if (++cnt >= order) {
-            rw.reset();
+            rw.reset(g, x);
             cnt = 0;
+            std::cerr << order << "reset\n";
         }
     } while (y != y2 || alpha == alpha2);
-
-    auto [d, l, discard] = ex_gcd(expr_to_entity(alpha-alpha2), order);
+    std::cerr << (y == rw.group_op(g, x, alpha, beta)) << " ";
+    std::cerr << (y2 == rw.group_op(g, x, alpha2, beta2)) << "\n";
+    auto [d, l, _] = ex_gcd(expr_to_entity(alpha-alpha2), order);
     if (d != 1) {
-        rw.reset();
+        std::cerr << order << " failed for " << d << "\n";
+        rw.reset(g, x);
         cnt = 0;
-        y = rw(g, x, alpha, beta);
-        y2 = rw(g, x, alpha2, beta2);
         goto RETRY;
     }
     return mod_abs<I>((beta2 - beta) * l, order);
@@ -186,7 +210,7 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
  */
 template<auto GroupTag, class G, detail::expression I>
 auto rho_dlp(const G& g, const G& x, const I& order) {
-    return rho_dlp(g, x, order, default_random_walk<GroupTag, G, I>{order});
+    return rho_dlp(g, x, order, default_random_walk<GroupTag, G, I>{g, x, order});
 }
 
 }

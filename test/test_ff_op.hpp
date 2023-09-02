@@ -1,11 +1,13 @@
 #pragma once
 #include <iostream>
 #include <random>
+#include <unordered_set>
 #include "ouchitest/ouchitest.hpp"
 
 #include "chao/modint.hpp"
 
 #include "chao/finite_field.hpp"
+#include "chao/group.hpp"
 
 OUCHI_TEST_CASE(test_ff_order) {
     {
@@ -48,25 +50,38 @@ OUCHI_TEST_CASE(test_ff_addition_op) {
 }
 
 OUCHI_TEST_CASE(test_ff_mul_op) {
-    using gf5_3 = chao::finite_field<5, 1,1,0,1>;
-    using modint = gf5_3::underlying_type;
+    {
+        using gf5_3 = chao::finite_field<5, 1,1,0,1>;
+        using modint = gf5_3::underlying_type;
 
-    for(int i = 1; i < 125; ++i) {
-        int j = i;
-        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
-        const gf5_3 a(repr);
-        gf5_3 b(1);
-        b *= a;
-        OUCHI_REQUIRE_EQUAL(b, a);
-        for(int k = 0; k < 123; ++k) {
+        for(int i = 1; i < 125; ++i) {
+            int j = i;
+            gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+            const gf5_3 a(repr);
+            gf5_3 b(1);
             b *= a;
+            OUCHI_REQUIRE_EQUAL(b, a);
+            for(int k = 0; k < 123; ++k) {
+                b *= a;
+            }
+            OUCHI_CHECK_EQUAL(b, gf5_3(1));
+            b *= a;
+            OUCHI_REQUIRE_EQUAL(b, a);
+            OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 125u), a);
+            OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 124u), gf5_3::identity());
+            OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 5), frobenius(a));
         }
-        OUCHI_CHECK_EQUAL(b, gf5_3(1));
-        b *= a;
-        OUCHI_REQUIRE_EQUAL(b, a);
-        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 125u), a);
-        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 124u), gf5_3::identity());
-        OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 5), frobenius(a));
+    }
+    {
+        using gf = chao::finite_field<181, 179,6,0,1>;
+        std::unordered_set<gf> s;
+        gf x{chao::group::one}, g = gf::generator();
+        for(gf::order_type i = 0; i < gf::order - 1; ++i) {
+            OUCHI_REQUIRE_TRUE(!s.contains(x));
+            s.insert(x);
+            x *= g;
+        }
+        OUCHI_REQUIRE_EQUAL(x, gf::identity());
     }
 }
 
