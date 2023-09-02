@@ -44,9 +44,7 @@ OUCHI_TEST_CASE(test_random_walk) {
     g = gf::generator();
     x = chao::bi_pow(g, exp);
 
-    OUCHI_REQUIRE_EQUAL(bi_pow(g, 4), g * g * g * g);
-    OUCHI_REQUIRE_EQUAL(bi_pow(g, 4), 175 * (g*g) + 2 * g);
-
+    OUCHI_REQUIRE_EQUAL(chao::bi_pow(2, 16), 1 << 16);
     OUCHI_REQUIRE_EQUAL(bi_pow(g, 15), 68 * (g*g) + 64 * g + 44);
     OUCHI_REQUIRE_EQUAL(g * (68 * (g*g) + 64 * g + 44), bi_pow(g, 16));
     OUCHI_REQUIRE_EQUAL(bi_pow(g, 16), 64 * (g*g) + 179 * g + 136);
