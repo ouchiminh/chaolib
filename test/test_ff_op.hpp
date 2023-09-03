@@ -13,6 +13,7 @@ OUCHI_TEST_CASE(test_ff_order) {
     {
         using gf5_3 = chao::finite_field<5, 1,1,0,1>;
         OUCHI_REQUIRE_EQUAL(gf5_3::order, 125u);
+        OUCHI_REQUIRE_EQUAL(gf5_3::degree, 3u);
     }
     {
         using namespace chao::literals;
@@ -56,7 +57,7 @@ OUCHI_TEST_CASE(test_ff_mul_op) {
 
         for(int i = 1; i < 125; ++i) {
             int j = i;
-            gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+            gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5)};
             const gf5_3 a(repr);
             gf5_3 b(1);
             b *= a;
@@ -76,6 +77,7 @@ OUCHI_TEST_CASE(test_ff_mul_op) {
         using gf = chao::finite_field<181, 179,6,0,1>;
         std::unordered_set<gf> s;
         gf x{chao::group::one}, g = gf::generator();
+
         for(gf::order_type i = 0; i < gf::order - 1; ++i) {
             OUCHI_REQUIRE_TRUE(!s.contains(x));
             s.insert(x);
@@ -85,13 +87,43 @@ OUCHI_TEST_CASE(test_ff_mul_op) {
     }
 }
 
+OUCHI_TEST_CASE(test_ff_power) {
+    using gf = chao::finite_field<181, 179,6,0,1>;
+    gf g = gf::generator();
+    OUCHI_REQUIRE_EQUAL(bi_pow(g, 15), 68 * (g*g) + 64 * g + 44);
+    OUCHI_REQUIRE_EQUAL(bi_pow(g, 8), 150*(g*g) + 35 * (g) + 133);
+    auto r8 = 150*(g*g) + 35 * (g) + 133;
+    OUCHI_REQUIRE_EQUAL(r8 * r8,  64 * (g*g) + 179 * g + 136);
+    auto r16 = r8 * r8;
+    OUCHI_REQUIRE_EQUAL(r16,  64 * (g*g) + 179 * g + 136);
+
+    {
+        gf base = g;
+        int expv = 16;
+        gf ret(1);
+        while(expv) {
+            if(expv & 1) {
+                OUCHI_REQUIRE_EQUAL(base, 64 * (g*g) + 179 * g + 136);
+                ret *= base;
+            }
+            if(expv == 0b10) OUCHI_REQUIRE_EQUAL(base, r8);
+            base *= base;
+            if(expv == 0b10) OUCHI_REQUIRE_EQUAL(base, r16);
+            expv >>= 1;
+        }
+    }
+
+    OUCHI_REQUIRE_EQUAL(bi_pow(g, 16), g * (68 * (g*g) + 64 * g + 44));
+    OUCHI_REQUIRE_EQUAL(bi_pow(g, 16), 64 * (g*g) + 179 * g + 136);
+}
+
 OUCHI_TEST_CASE(test_ff_inv) {
     using gf5_3 = chao::finite_field<5, 1,1,0,1>;
     using modint = gf5_3::underlying_type;
 
     for(int i = 1; i < 125; ++i) {
         int j = i;
-        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5)};
         const gf5_3 a(repr);
         gf5_3 b = a.inv();
         OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());
@@ -105,7 +137,7 @@ OUCHI_TEST_CASE(test_ff_mp_int) {
 
     for(int i = 1; i < 125; ++i) {
         int j = i;
-        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5), modint(0)};
+        gf5_3::repr_t repr{modint(j % 5), modint(j / 5 % 5), modint(j / 25 % 5)};
         const gf5_3 a(repr);
         gf5_3 b = a.inv();
         OUCHI_REQUIRE_EQUAL((a*b).evaluate(), gf5_3::identity());

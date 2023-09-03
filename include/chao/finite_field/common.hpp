@@ -68,7 +68,7 @@ public:
     typedef std::array<underlying_type, degree + 1> repr_t;
     static_assert(((PrimitivePolynomial < Characteristic) && ...));
     static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
-    static constexpr std::array<polynomial<underlying_type, degree + 1>, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
+    static constexpr std::array<repr_t, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
 
     static constexpr auto calc_order() noexcept
     -> mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree>
