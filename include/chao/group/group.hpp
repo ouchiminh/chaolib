@@ -180,14 +180,10 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         if (++cnt >= order) {
             rw.reset(g, x);
             cnt = 0;
-            std::cerr << order << "reset\n";
         }
     } while (y != y2 || alpha == alpha2);
-    std::cerr << (y == rw.group_op(g, x, alpha, beta)) << " ";
-    std::cerr << (y2 == rw.group_op(g, x, alpha2, beta2)) << "\n";
     auto [d, l, _] = ex_gcd(expr_to_entity(alpha-alpha2), order);
     if (d != 1) {
-        std::cerr << order << " failed for " << d << "\n";
         rw.reset(g, x);
         cnt = 0;
         goto RETRY;
