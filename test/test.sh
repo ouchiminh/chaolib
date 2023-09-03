@@ -1,1 +1,1 @@
-clang++ main.cpp -stdlib=libc++ -Wall -Wextra -I ./ouchitest/include/ -I ../include/ -fconstexpr-steps=2109999999 -std=c++20 -O3 -static -o testall && echo ---- && ./testall
+clang++ main.cpp -stdlib=libc++ -Wall -Wextra -I ./ouchitest/include/ -I ../include/ -fconstexpr-steps=2109999999 -std=c++20 -Ofast -static -o testall && echo ---- && ./testall

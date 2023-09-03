@@ -169,7 +169,6 @@ private:
 template <detail::expression I, detail::ff_expr T>
 inline I order(const hyperelliptic<T>& h) {
     using field_type = typename T::field_type;
-    constexpr auto field_type
     // P.Gaudry. Counting points on hyperelliptic curves over finite fields
     // Square root algorithm 
 }
