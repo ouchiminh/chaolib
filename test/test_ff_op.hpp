@@ -96,6 +96,8 @@ OUCHI_TEST_CASE(test_ff_power) {
     OUCHI_REQUIRE_EQUAL(r8 * r8,  64 * (g*g) + 179 * g + 136);
     auto r16 = r8 * r8;
     OUCHI_REQUIRE_EQUAL(r16,  64 * (g*g) + 179 * g + 136);
+    r16 = r8;
+    OUCHI_REQUIRE_EQUAL(r16 *= r16,  64 * (g*g) + 179 * g + 136);
 
     {
         gf base = g;
@@ -106,9 +108,15 @@ OUCHI_TEST_CASE(test_ff_power) {
                 OUCHI_REQUIRE_EQUAL(base, 64 * (g*g) + 179 * g + 136);
                 ret *= base;
             }
-            if(expv == 0b10) OUCHI_REQUIRE_EQUAL(base, r8);
+            if(expv == 0b10) {
+                OUCHI_REQUIRE_EQUAL(base, r8);
+                OUCHI_REQUIRE_EQUAL(base.get_representation(), r8.get_representation());
+            }
             base *= base;
-            if(expv == 0b10) OUCHI_REQUIRE_EQUAL(base, r16);
+            if(expv == 0b10) {
+                OUCHI_REQUIRE_EQUAL(base.get_representation().back().mrep_, r16.get_representation().back().mrep_);
+                OUCHI_REQUIRE_EQUAL(base, r16);
+            }
             expv >>= 1;
         }
     }

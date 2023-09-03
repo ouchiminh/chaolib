@@ -149,8 +149,7 @@ public:
     }
 // private:
     constexpr void shorten() noexcept {
-        if(mrep_ > mod.get_modulus()) mrep_ -= mod.get_modulus();
-        else if (mrep_ < 0) mrep_ += mod.get_modulus();
+        mrep_ = mod.montgomery_representation(mod.montgomery_reduction(mrep_));
     }
     int_type mrep_;
 };

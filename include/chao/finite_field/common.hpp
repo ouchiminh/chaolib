@@ -18,18 +18,17 @@ using polynomial = std::array<T, dim>;
  * @brief 有限体の被乗数multiplicandに原始元を掛ける
  */
 template<derived_mod_expr T, auto ...PrimitivePolynomial>
-constexpr auto xmul(const polynomial<T, sizeof...(PrimitivePolynomial)>& multiplicand) noexcept
--> polynomial<T, sizeof...(PrimitivePolynomial)>
+constexpr auto xmul(const polynomial<T, sizeof...(PrimitivePolynomial) - 1>& multiplicand) noexcept
+-> polynomial<T, sizeof...(PrimitivePolynomial) - 1>
 {
     constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
     constexpr polynomial<T, sizeof...(PrimitivePolynomial)> pp{T(PrimitivePolynomial)...};
 
-    polynomial<T, sizeof...(PrimitivePolynomial)> result{};
-    for(std::size_t i = 0; i < degree; ++i) {
+    polynomial<T, sizeof...(PrimitivePolynomial) - 1> result{};
+    for(std::size_t i = 0; i < degree - 1; ++i) {
         result[i+1] += multiplicand[i];
     }
-    auto topcoeff = result.back().evaluate();
-    result.back() = (typename T::int_type)0;
+    auto topcoeff = multiplicand.back();
     if(topcoeff.get() != 0) {
         for(std::size_t i = 0; i < degree; ++i) {
             result[i] -= topcoeff * pp[i];
@@ -40,11 +39,11 @@ constexpr auto xmul(const polynomial<T, sizeof...(PrimitivePolynomial)>& multipl
 
 template<derived_mod_expr T, auto ...PrimitivePolynomial>
 constexpr auto calc_mul_table()
--> std::array<polynomial<T, sizeof...(PrimitivePolynomial)>, sizeof...(PrimitivePolynomial) * 2 - 2>
+-> std::array<polynomial<T, sizeof...(PrimitivePolynomial) - 1>, sizeof...(PrimitivePolynomial) * 2 - 2>
 {
     using int_type = typename T::int_type;
     constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
-    using polynomial_t = polynomial<T, degree + 1>;
+    using polynomial_t = polynomial<T, degree>;
     std::array<polynomial_t, degree * 2> result{};
     for(size_t i = 0; i < degree; ++i) {
         result[i][i] = (int_type)1;
@@ -65,7 +64,7 @@ public:
     static constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
 
     typedef modint<mod<characteristic>> underlying_type;
-    typedef std::array<underlying_type, degree + 1> repr_t;
+    typedef std::array<underlying_type, degree> repr_t;
     static_assert(((PrimitivePolynomial < Characteristic) && ...));
     static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
     static constexpr std::array<repr_t, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
