@@ -176,7 +176,6 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         y = rw(y  , alpha, beta);
         y2 = rw(y2, alpha2, beta2);
         y2 = rw(y2, alpha2, beta2);
-        // std::cerr << "y: " << y << "\ty2: " << y2 << "\talpha: " << alpha << "\tbeta: " << beta << "\talpha2: " << alpha2 << "\tbeta2: " <<beta2 << "\n";
         if (++cnt >= order) {
             rw.reset(g, x);
             cnt = 0;
