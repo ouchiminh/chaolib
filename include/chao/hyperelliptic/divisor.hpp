@@ -97,13 +97,7 @@ inline hyperelliptic<T>::divisor hyperelliptic<T>::divisor::operator-() const
 namespace detail {
 
 template<class D>
-concept divisor_type = requires(D d) {
-    d.reduce();
-    d.prop_;
-    d.u;
-    d.v;
-    typename D::field_type;
-};
+concept divisor_type = std::is_same_v<typename hyperelliptic<typename D::field_type>::divisor, D>;
 
 } // namespace detail
 
@@ -121,7 +115,7 @@ struct hash<D> {
     ~hash() = default;
 
     std::size_t operator()(const D& x) const noexcept {
-        using field_type = D::field_type;
+        using field_type = typename D::field_type;
         constexpr int shift_width = 32;
         constexpr int shift_max = sizeof(std::size_t) * (CHAR_BIT / sizeof(char));
         constexpr int shift_mask = shift_max - 1;

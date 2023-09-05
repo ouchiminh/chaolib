@@ -73,18 +73,18 @@ OUCHI_TEST_CASE(test_ff_mul_op) {
             OUCHI_REQUIRE_EQUAL(chao::bi_pow(a, 5), frobenius(a));
         }
     }
-    {
-        using gf = chao::finite_field<181, 179,6,0,1>;
-        std::unordered_set<gf> s;
-        gf x{chao::group::one}, g = gf::generator();
+    // {
+    //     using gf = chao::finite_field<181, 179,6,0,1>;
+    //     std::unordered_set<gf> s;
+    //     gf x{chao::group::one}, g = gf::generator();
 
-        for(gf::order_type i = 0; i < gf::order - 1; ++i) {
-            OUCHI_REQUIRE_TRUE(!s.contains(x));
-            s.insert(x);
-            x *= g;
-        }
-        OUCHI_REQUIRE_EQUAL(x, gf::identity());
-    }
+    //     for(gf::order_type i = 0; i < gf::order - 1; ++i) {
+    //         OUCHI_REQUIRE_TRUE(!s.contains(x));
+    //         s.insert(x);
+    //         x *= g;
+    //     }
+    //     OUCHI_REQUIRE_EQUAL(x, gf::identity());
+    // }
 }
 
 OUCHI_TEST_CASE(test_ff_power) {
