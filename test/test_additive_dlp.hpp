@@ -7,6 +7,7 @@
 #include "chao/modint.hpp"
 #include "chao/mp_int.hpp"
 #include "chao/finite_field.hpp"
+#include "chao/hyperelliptic.hpp"
 #include "chao/group.hpp"
 
 
@@ -20,4 +21,24 @@ OUCHI_TEST_CASE(test_finite_field_dlp) {
     auto lambda = chao::rho_dlp<chao::group::additive>(g, x, gf::order);
     OUCHI_REQUIRE_EQUAL(lambda * g, x);
     OUCHI_REQUIRE_EQUAL(lambda, exp);
+}
+
+OUCHI_TEST_CASE(test_hyperelliptic_dlp) {
+    using gf = chao::finite_field<181, 179,6,0,1>;
+    using ring = chao::polynomial<gf>;
+    const ring x = ring::variable();
+    constexpr gf r = gf::generator();
+    ring f = (x-1)*(x-2)*(x-3);
+    chao::hyperelliptic<gf> h(f);
+
+    auto d = h.get_divisor(
+        x + (83*r*r + 18*r + 161),
+        131*r*r + 113*r + 72
+    );
+    auto d2 = 130*d;
+
+    auto lambda = chao::rho_dlp<chao::group::additive>(d, d2, 148145);
+
+    OUCHI_REQUIRE_EQUAL(lambda * d, d2);
+    OUCHI_REQUIRE_EQUAL(lambda, 130);
 }

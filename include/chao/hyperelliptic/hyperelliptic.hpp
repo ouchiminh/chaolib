@@ -39,6 +39,7 @@ public:
 
     struct divisor {
         using field_type = typename T::field_type;
+        divisor() = default;
         explicit divisor(const std::shared_ptr<property>& p);
         explicit divisor(const std::shared_ptr<property>& p, group::id_type);
         explicit divisor(const std::shared_ptr<property>& p, group::zero_type);
@@ -49,23 +50,32 @@ public:
         [[nodiscard]]
         static divisor identity(const std::shared_ptr<property>& p);
 
+        divisor& operator+=(const divisor& d);
+        divisor& operator-=(const divisor& d);
+        template<detail::expression I>
+        divisor& operator*=(I m);
+
         [[nodiscard]]
         divisor operator-() const;
         [[nodiscard]]
         friend divisor operator+(const divisor& d1, const divisor& d2) {
-            assert(d1.prop_ == d2.prop_);
-            auto [d, s1, s2, s3] = ex_gcd(d1.u, d2.u, d1.v + d2.v);
-            polynomial<field_type> u = d1.u * d2.u / (d^2);
-            auto [l, t1, t2] = ex_gcd(d, u);
-            polynomial<field_type> v = (t1*(s1*d1.u*d2.v + s2*d2.u*d1.v + s3 * (d1.v * d2.v + d1.prop_->f())))/l % u; 
-
-            divisor r{d1.prop_, std::move(u), std::move(v)};
-            r.reduce();
-            return r;
+            divisor nd = d1;
+            return nd += d2;
         }
         [[nodiscard]]
         friend divisor operator-(const divisor& d1, const divisor& d2) {
             return d1 + (-d2);
+        }
+
+        template<detail::expression I>
+        [[nodiscard]]
+        friend divisor operator*(const I& m, divisor d) {
+            return d *= m;
+        }
+        template<detail::expression I>
+        [[nodiscard]]
+        friend divisor operator*(const divisor& d, const I& m) {
+            return m * d;
         }
 
         [[nodiscard]]
