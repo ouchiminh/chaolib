@@ -42,9 +42,8 @@ hyperelliptic<T>::divisor& hyperelliptic<T>::divisor::operator+=(const divisor& 
     auto [l, t1, t2] = ex_gcd(di, nu);
     polynomial<field_type> nv = (t1*(s1*this->u*d.v + s2*d.u*this->v + s3 * (this->v * d.v + this->prop_->f())))/l % nu; 
 
-    divisor r{this->prop_, std::move(nu), std::move(nv)};
-    this->u = nu;
-    this->v = nv;
+    this->u = std::move(nu);
+    this->v = std::move(nv);
     reduce();
     return *this;
 }
@@ -74,7 +73,7 @@ inline void hyperelliptic<T>::divisor::reduce()
     const auto& f = prop_->f();
     int g = prop_->genus();
     while(u.degree() > g) {
-        polynomial<field_type> ur = (f - (v ^ 2)) / u;
+        polynomial<field_type> ur = (f - (v * v)) / u;
         polynomial<field_type> vr = -v % ur;
         u = std::move(ur);
         v = std::move(vr);

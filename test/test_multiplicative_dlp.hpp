@@ -16,8 +16,8 @@ OUCHI_TEST_CASE(test_finite_field_m_dlp) {
     g = gf::generator();
     x = chao::bi_pow(g, exp);
     auto lambda = chao::rho_dlp<chao::group::multiplicative>(g, x, 180);
-    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
     OUCHI_REQUIRE_EQUAL(lambda, (int)exp);
+    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
 }
 
 OUCHI_TEST_CASE(test_2ext_finite_field_m_dlp) {
@@ -30,8 +30,8 @@ OUCHI_TEST_CASE(test_2ext_finite_field_m_dlp) {
     g = gf::generator();
     x = chao::bi_pow(g, exp);
     auto lambda = chao::rho_dlp<chao::group::multiplicative>(g, x, order);
-    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
     OUCHI_REQUIRE_EQUAL(lambda, exp);
+    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
 }
 
 OUCHI_TEST_CASE(test_random_walk) {
@@ -67,8 +67,8 @@ OUCHI_TEST_CASE(test_3ext_finite_field_m_dlp) {
     g = gf::generator();
     x = chao::bi_pow(g, exp);
     auto lambda = chao::rho_dlp<chao::group::multiplicative>(g, x, order);
-    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
     OUCHI_REQUIRE_EQUAL(lambda, exp);
+    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
 }
 
 OUCHI_TEST_CASE(test_ext_finite_field_m_dlp) {
@@ -82,6 +82,6 @@ OUCHI_TEST_CASE(test_ext_finite_field_m_dlp) {
     g = gf::generator();
     x = chao::bi_pow(g, exp);
     auto lambda = chao::rho_dlp<chao::group::multiplicative>(g, x, order);
-    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
     OUCHI_REQUIRE_EQUAL(lambda, exp);
+    OUCHI_CHECK_EQUAL(bi_pow(g, lambda), x);
 }

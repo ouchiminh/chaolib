@@ -43,6 +43,7 @@ struct random_walk_base {
      */
     virtual G operator()(const G& y, I& alpha, I& beta) const = 0;
     virtual void reset(const G& g, const G& x) = 0;
+
 };
 
 template<auto GroupTag, class G, detail::expression I>
@@ -76,8 +77,8 @@ struct default_random_walk : public random_walk_base<G, I> {
     G operator()(const G& g, const G& x, I& a, I& b) const override {
         assert(alpha.size() == beta.size());
         chao::random_int_generator<std::mt19937_64, I> rnd(std::random_device{}());
-        a = rnd() % order;
-        b = 0;
+        a = mod_abs<I>(rnd(), order);
+        b = mod_abs<I>(rnd(), order);
         return group_op(g, x, a, b);
     }
 
@@ -115,6 +116,15 @@ struct default_random_walk : public random_walk_base<G, I> {
         }
     }
 
+    std::size_t hash2index(const G& y) const noexcept {
+        auto hash = h(y);
+        hash ^= std::rotl(hash, 17);
+        hash ^= std::rotl(hash, 5);
+        hash ^= std::rotr(hash, 9);
+        hash ^= std::rotr(hash, 13);
+        return hash % alpha.size();
+    }
+
     static G group_op(const G& g, const G& x, const I& a, const I& b) {
         if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
             return x * a + g * b;
@@ -133,15 +143,6 @@ struct default_random_walk : public random_walk_base<G, I> {
             static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
         }
     }
-    std::size_t hash2index(const G& y) const noexcept {
-        auto hash = h(y);
-        hash ^= std::rotl(hash, 17);
-        hash ^= std::rotl(hash, 5);
-        hash ^= std::rotr(hash, 9);
-        hash ^= std::rotr(hash, 13);
-        return hash % alpha.size();
-    }
-
 };
 
 template<auto GroupTag, class G, detail::expression I>
@@ -166,6 +167,7 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     std::is_base_of_v<random_walk_base<G, I>, std::decay_t<RandomWalk>>,
     I>
 {
+    using std::abs;
     I alpha, beta, alpha2, beta2, cnt = 0;
     G y, y2;
     RETRY:
@@ -176,16 +178,20 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         y = rw(y  , alpha, beta);
         y2 = rw(y2, alpha2, beta2);
         y2 = rw(y2, alpha2, beta2);
-        if (++cnt >= order) {
-            rw.reset(g, x);
-            cnt = 0;
-        }
-    } while (y != y2 || alpha == alpha2);
+        ++cnt;
+        // if (++cnt >= order) {
+        //     rw.reset(g, x);
+        //     cnt = 0;
+        //     goto RETRY;
+        // }
+    } while (y != y2);
     auto [d, l, _] = ex_gcd(expr_to_entity(alpha-alpha2), order);
-    if (d != 1) {
+    std::cout << cnt << '/' << order << '\n';
+    if (abs(d) != 1) {
         rw.reset(g, x);
-        cnt = 0;
         goto RETRY;
+    } else if (d == -1) {
+        l = -l;
     }
     return mod_abs<I>((beta2 - beta) * l, order);
 }
