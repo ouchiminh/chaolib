@@ -175,3 +175,41 @@ OUCHI_TEST_CASE(test_modint_primitive_root) {
         OUCHI_REQUIRE_TRUE(std::find(std::begin(pr), std::end(pr), r.get()) != std::end(pr));
     }
 }
+
+OUCHI_TEST_CASE(test_modint_compound_op) {
+    using modint = chao::modint<chao::mod<65537LL>>;
+    modint a;
+    std::mt19937 reng{ std::random_device{}() };
+    std::uniform_int_distribution<int> dist(0, 65536);
+    std::uniform_int_distribution<int> sw(0, 3);
+    std::int64_t b;
+
+    a = b = dist(reng);
+
+    for(int i = 0; i < 10000; ++i) {
+        modint c{dist(reng)};
+        std::int64_t d = dist(reng);
+
+        auto s = sw(reng);
+        switch(s) {
+        case 0:
+            a += c;
+            b += c.get();
+            break;
+        case 1:
+            a -= c;
+            b -= c.get();
+            break;
+        case 2:
+            a *= c;
+            b *= c.get();
+            break;
+        case 3:
+            a *= d;
+            b *= d;
+            break;
+        }
+        b %= 65537;
+    }
+    OUCHI_REQUIRE_EQUAL(a.get(), b);
+}

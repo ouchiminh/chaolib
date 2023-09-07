@@ -34,6 +34,7 @@ public:
     using property_t = typename detail::ff_property<Characteristic, PrimitivePolynomial...>;
     using typename property_t::int_type;
     using typename property_t::underlying_type;
+    using typename property_t::order_type;
     using typename property_t::repr_t;
     using property_t::characteristic;
     using property_t::degree;
@@ -122,14 +123,14 @@ public:
 
     [[nodiscard]]
     constexpr finite_field inv() const noexcept {
-        // finite_field ret = bi_pow(*this, characteristic - 2);
-        // finite_field xp = frobenius(*this);
-        // for(std::size_t i = 1; i < degree; ++i) {
-        //     ret *= bi_pow(xp, characteristic - 1);
-        //     xp = frobenius(xp);
-        // }
-        // return ret;
-        return bi_pow(*this, order - 2);
+        /* Itoh-Tsujii inversion algorithm
+         * https://en.wikipedia.org/wiki/Itoh%E2%80%93Tsujii_inversion_algorithm
+         */
+        constexpr order_type r = (order - 1)/(Characteristic - 1);
+        const finite_field a_r1 = bi_pow(*this, r - 1);
+        const finite_field a_r = a_r1 * *this;
+        assert(a_r.is_on_prime_field());
+        return a_r1 * finite_field(a_r.get_representation()[0].inv());
     }
 
     constexpr finite_field& operator=(const finite_field&) & noexcept = default;
@@ -185,16 +186,20 @@ public:
     constexpr auto operator*=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        finite_field src = expr.evaluate();
-        finite_field org{this->get_representation()};
+        repr_t src{expr.evaluate().get_representation()};
+        repr_t org{this->get_representation()};
+        std::array<underlying_type, degree * 2 - 1> buf{};
         *this = finite_field::zero();
         // 同次数はまとめて一度に掛け算したほうが安い? いつか直す。
         // 同次数まとめる場合は記憶領域必要なもののスカラー倍演算は減る。
         for(std::size_t i = 0; i < degree; ++i) {
             for(std::size_t j = 0; j < degree; ++j) {
-                auto coeff = (org.get_representation()[i] * src.get_representation()[j]).evaluate();
-                *this += coeff.get() * finite_field(mul_table[i + j]);
+                buf[i + j] += org[i] * src[j];
+                // *this += coeff.get() * finite_field(mul_table[i + j]);
             }
+        }
+        for(auto i = 0u; auto& x : buf) {
+            *this += x.get() * finite_field(mul_table[i++]);
         }
         return *this;
     }

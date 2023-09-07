@@ -12,8 +12,150 @@
 
 namespace chao {
 
+namespace detail{
+template<int L>
+struct fixed_length {
+    static constexpr int length = L;
+    typedef int index_type;
+};
+
+template<class T>
+struct index_type_of;
+
+template<int L>
+struct index_type_of<fixed_length<L>> {
+    using type = int;
+};
+template<std::signed_integral T>
+struct index_type_of<T> {
+    using type = T;
+};
+
+template<class T>
+using index_type_of_t = typename index_type_of<T>::type;
+
+} // namespace detail
+
 template<class, class>
 class coefficients;
+
+template<class T,  int L>
+class coefficients<T, detail::fixed_length<L>>{
+    using value_type = T;
+    using index_type = detail::index_type_of_t<detail::fixed_length<L>>;
+    using container_type = std::array<value_type, L>;
+    using U = detail::fixed_length<L>;
+
+    constexpr coefficients()
+        : coefs_{}
+        , degree_(0)
+    {}
+    constexpr coefficients(const coefficients&) = default;
+    constexpr coefficients(coefficients&&) = default;
+    constexpr coefficients& operator=(const coefficients&) = default;
+    constexpr coefficients& operator=(coefficients&&) = default;
+    constexpr ~coefficients() = default;
+
+    template<class ...Args>
+    explicit constexpr coefficients(std::in_place_t, Args&& ...args)
+        : coefs_{std::forward<Args>(args)...}
+        , degree_(sizeof...(args) - 1)
+    {}
+
+    constexpr size_t raw_size() const noexcept {
+        return coefs_.size();
+    }
+    constexpr index_type size() const noexcept {
+        return degree_ + 1;
+    }
+    constexpr index_type degree() const noexcept {
+        return degree_;
+    }
+
+    constexpr const value_type& front() const {
+        return coefs_.front();
+    }
+    constexpr const value_type& back() const {
+        return coefs_.back();
+    }
+
+    constexpr std::pair<index_type, value_type> next_term(index_type i = index_type(-1)) const {
+        using std::to_string;
+        ++i;
+        while(i < size() && coefs_[i] == zero) ++i;
+        if (i >= size()) throw std::out_of_range("no term larger than degree of" + to_string(degree()));
+        return {i, coefs_.at(i)};
+    }
+    constexpr index_type next_index(index_type i = index_type(-1)) const {
+        ++i;
+        while(i < size() && coefs_.at(i) == zero) ++i;
+        return i;
+    }
+
+    constexpr const value_type& operator[](const index_type& i) const noexcept {
+        if (i < size()) return coefs_[i];
+        return zero;
+    }
+
+    constexpr const value_type& assign_at(index_type i, const value_type& v) {
+        coefs_.at(i) = v;
+        if(i >= degree_) {
+            find_degree(i);
+        }
+        return coefs_[i];
+    }
+    constexpr const value_type& add_to(index_type i, const value_type& v) {
+        coefs_.at(i) += v;
+        if(i >= degree_) find_degree(i);
+        return coefs_[i];
+    }
+
+    constexpr void resize(index_type n, const value_type& v = value_type{}) {
+        assert(n > 0);
+        if (n > degree_) {
+            for(index_type i = degree_; i < n; ++i) coefs_.at(i) = v;
+        }
+        degree_ = n - 1;
+    }
+
+    constexpr coefficients range(index_type first, index_type last) const {
+        auto len = last - first;
+        if(last > raw_size() || first < 0) throw std::out_of_range("designated range out of range");
+        coefficients result;
+        std::copy_n(std::next(coefs_.begin(), first), len, result.coefs_);
+        result.find_degree(len);
+        return result;
+    }
+
+    constexpr void clear() noexcept {
+        degree_ = 0;
+        std::fill(coefs_.begin(), coefs_.end(), zero);
+    }
+
+    constexpr void finalize() {
+        find_degree(degree_);
+    }
+
+    friend constexpr bool operator==(const coefficients<T, U>& lhs, const coefficients<T, U>& rhs) {
+        return lhs.coefs_ == rhs.coefs_;
+    }
+    friend constexpr bool operator!=(const coefficients<T, U>& lhs, const coefficients<T, U>& rhs) {
+        return !(lhs == rhs);
+    }
+private:
+    constexpr void find_degree(index_type start_index) noexcept {
+        for(index_type i = start_index; i > 0; --i) {
+            if(coefs_[i] != zero) {
+                degree_ = i;
+                break;
+            }
+        }
+    }
+    inline static const value_type zero = value_type{};
+    container_type coefs_;
+    index_type degree_;
+};
+
 
 template<class T, detail::derived_expression U>
 class coefficients<T, U> {
