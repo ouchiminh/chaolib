@@ -78,7 +78,7 @@ public:
         return *this;
     }
     constexpr modint& operator=(const int_type& value) & noexcept {
-        mrep_ = mod.montgomery_representation(mod_abs(value, mod.get_modulus()));
+        mrep_ = mod.montgomery_representation(value);
         return *this;
     }
 
@@ -99,7 +99,8 @@ public:
     // scalar multiplication
     template<detail::expression E>
     constexpr modint& operator*=(E&& expr) & noexcept {
-        mrep_ *= (int_type)expr_to_entity(expr);
+        mrep_ *= mod.montgomery_representation((int_type)expr_to_entity(expr));
+        mrep_ = mod.montgomery_reduction(mrep_);
         return *this;
     }
     template<detail::derived_mod_expr E>
@@ -117,7 +118,7 @@ public:
     }
     [[nodiscard]]
     constexpr modint inv() const noexcept {
-        modint r = *this;
+        modint r{mod};
         r = std::get<1>(ex_gcd(get(), mod.get_modulus()));
         return r;
     }
@@ -149,7 +150,9 @@ public:
     }
 // private:
     constexpr void shorten() noexcept {
-        mrep_ = mod.montgomery_representation(mod.montgomery_reduction(mrep_));
+        if (mrep_ >= mod.get_modulus()) mrep_ -= mod.get_modulus();
+        else if (mrep_ < 0) mrep_ += mod.get_modulus();
+        // mrep_ = mod.montgomery_representation(mod.montgomery_reduction(mrep_));
     }
     int_type mrep_;
 };

@@ -186,7 +186,6 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         // }
     } while (y != y2);
     auto [d, l, _] = ex_gcd(expr_to_entity(alpha-alpha2), order);
-    std::cout << cnt << '/' << order << '\n';
     if (abs(d) != 1) {
         rw.reset(g, x);
         goto RETRY;
