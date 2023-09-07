@@ -211,5 +211,5 @@ OUCHI_TEST_CASE(test_modint_compound_op) {
         }
         b %= 65537;
     }
-    OUCHI_REQUIRE_EQUAL(a.get(), b);
+    OUCHI_REQUIRE_EQUAL(a.get(), chao::mod_abs<std::int64_t>(b, 65537));
 }
