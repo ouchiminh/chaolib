@@ -8,7 +8,7 @@
 
 namespace chao {
 
-template<detail::ff_expr T>
+template<detail::ff_expr T, class L = int>
 class hyperelliptic {
 public:
 
@@ -16,19 +16,21 @@ public:
     public:
         using field_type = typename T::field_type;
     private:
-        friend class hyperelliptic<T>;
+        friend class hyperelliptic<T, L>;
         property() = delete;
-        explicit property(const polynomial<field_type>& f)
+        template<class M>
+        explicit property(const polynomial<field_type, M>& f)
             : defining_equation{f}
         {}
-        explicit property(polynomial<field_type>&& f)
+        template<class M>
+        explicit property(polynomial<field_type, M>&& f)
             : defining_equation{std::move(f)}
         {}
-        polynomial<field_type> defining_equation;
+        polynomial<field_type, L> defining_equation;
     public:
         property(const property&) = default;
         [[nodiscard]]
-        const polynomial<field_type>& f() const noexcept {
+        const polynomial<field_type, L>& f() const noexcept {
             return defining_equation;
         }
         [[nodiscard]]
@@ -39,12 +41,15 @@ public:
 
     struct divisor {
         using field_type = typename T::field_type;
+        using length_designater = L;
         divisor() = default;
         explicit divisor(const property* p);
         explicit divisor(const property* p, group::id_type);
         explicit divisor(const property* p, group::zero_type);
-        divisor(const property* p, const polynomial<field_type>& u, const polynomial<field_type>& v);
-        divisor(const property* p, polynomial<field_type>&& u, polynomial<field_type>&& v);
+        template<class M>
+        divisor(const property* p, const polynomial<field_type, M>& u, const polynomial<field_type, M>& v);
+        template<class M>
+        divisor(const property* p, polynomial<field_type, M>&& u, polynomial<field_type, M>&& v);
 
         void reduce();
         divisor& operator+=(const divisor& d);
@@ -98,11 +103,12 @@ public:
     private:
         const property* prop_;
     public:
-        polynomial<field_type> u, v;
+        polynomial<field_type, length_designater> u, v;
     };
 
     struct point {
         using field_type = typename T::field_type;
+        using length_designater = L;
         explicit point(const property* p);
         point(const property* p, const T& x, const T& y, const T& z = 1);
         point(const point&) = default;
@@ -158,8 +164,9 @@ public:
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
         return point(prop_.get(), x, y, z);
     }
+    template<class M>
     [[nodiscard]]
-    divisor get_divisor(const polynomial<field_type>& u, const polynomial<field_type>& v) const {
+    divisor get_divisor(const polynomial<field_type, M>& u, const polynomial<field_type, M>& v) const {
         return divisor(prop_.get(), u, v);
     }
     [[nodiscard]]
@@ -185,8 +192,8 @@ private:
  * This uses square root algorithm.
  * Its time complexity is O(sqrt(w)(log q)^2) where q is order of base field, w = 2*floor(4(q+1)*sqrt(q))
  */
-template <detail::expression I, detail::ff_expr T>
-inline I order(const hyperelliptic<T>& h) {
+template <detail::expression I, detail::ff_expr T, class L>
+inline I order(const hyperelliptic<T, L>& h) {
     using field_type = typename T::field_type;
     // P.Gaudry. Counting points on hyperelliptic curves over finite fields
     // Square root algorithm 

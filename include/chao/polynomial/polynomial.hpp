@@ -51,7 +51,7 @@ public:
     explicit constexpr polynomial(const coefficients<T, U> &);
     explicit constexpr polynomial(coefficients<T, U> &&);
     explicit constexpr polynomial(const T &);
-    template<class V>
+    template<class V> requires (!std::is_same_v<V, U>)
     constexpr polynomial(const polynomial<T, V>&);
 
     constexpr polynomial diff() const;
@@ -170,14 +170,15 @@ constexpr polynomial<T,U>::polynomial(const T & val)
 }
 
 template<typename T,typename U>
-template<class V>
+template<class V> requires (!std::is_same_v<V, U>)
 constexpr polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
-    static_assert(std::is_convertible_v<V, U>);
+    static_assert(std::is_convertible_v<detail::index_type_of_t<V>, detail::index_type_of_t<U>>);
     cefs_.resize(other.degree() + 1);
-    auto [i, v] = other.get_poly().next_term();
+    index_type i = -1;
+    T v{};
     do {
-        cefs_.assign_at(i, v);
         std::tie(i, v) = other.get_poly().next_term(i);
+        cefs_.assign_at(i, v);
     } while (i < other.degree());
 }
 

@@ -26,9 +26,9 @@ template<int L>
 struct index_type_of<fixed_length<L>> {
     using type = int;
 };
-template<std::signed_integral T>
+template<expression T>
 struct index_type_of<T> {
-    using type = T;
+    using type = std::remove_cvref_t<decltype(::chao::expr_to_entity(std::declval<T>()))>;
 };
 
 template<class T>
@@ -41,6 +41,7 @@ class coefficients;
 
 template<class T,  int L>
 class coefficients<T, detail::fixed_length<L>>{
+public:
     using value_type = T;
     using index_type = detail::index_type_of_t<detail::fixed_length<L>>;
     using container_type = std::array<value_type, L>;
@@ -76,14 +77,13 @@ class coefficients<T, detail::fixed_length<L>>{
         return coefs_.front();
     }
     constexpr const value_type& back() const {
-        return coefs_.back();
+        return coefs_.at(degree_);
     }
 
-    constexpr std::pair<index_type, value_type> next_term(index_type i = index_type(-1)) const {
+    constexpr std::pair<index_type, value_type> next_term(index_type i = index_type(-1)) const noexcept {
         using std::to_string;
         ++i;
-        while(i < size() && coefs_[i] == zero) ++i;
-        if (i >= size()) throw std::out_of_range("no term larger than degree of" + to_string(degree()));
+        while(i < degree() && coefs_.at(i) == zero) ++i;
         return {i, coefs_.at(i)};
     }
     constexpr index_type next_index(index_type i = index_type(-1)) const {
@@ -99,7 +99,7 @@ class coefficients<T, detail::fixed_length<L>>{
 
     constexpr const value_type& assign_at(index_type i, const value_type& v) {
         coefs_.at(i) = v;
-        if(i >= degree_) {
+        if(i >= degree()) {
             find_degree(i);
         }
         return coefs_[i];
@@ -111,18 +111,18 @@ class coefficients<T, detail::fixed_length<L>>{
     }
 
     constexpr void resize(index_type n, const value_type& v = value_type{}) {
-        if (n > raw_size()) throw std::runtime_error("cannot resize fixed length coefficients");
-        if (n > degree_) {
-            for(index_type i = degree_; i < n; ++i) coefs_.at(i) = v;
+        if (n >= (index_type)raw_size()) throw std::runtime_error("cannot resize fixed length coefficients");
+        if (n > size()) {
+            for(index_type i = size(); i < n; ++i) coefs_.at(i) = v;
         }
-        degree_ = n - 1;
+        degree_ = std::max(0, n - 1);
     }
 
     constexpr coefficients range(index_type first, index_type last) const {
         auto len = last - first;
-        if(last > raw_size() || first < 0) throw std::out_of_range("designated range out of range");
+        if(last > (index_type)raw_size() || first < 0) throw std::out_of_range("designated range out of range");
         coefficients result;
-        std::copy_n(std::next(coefs_.begin(), first), len, result.coefs_);
+        std::copy_n(std::next(coefs_.begin(), first), len, result.coefs_.begin());
         result.find_degree(len);
         return result;
     }
@@ -144,8 +144,8 @@ class coefficients<T, detail::fixed_length<L>>{
     }
 private:
     constexpr void find_degree(index_type start_index) noexcept {
-        for(index_type i = start_index; i > 0; --i) {
-            if(coefs_[i] != zero) {
+        for(index_type i = start_index; i >= 0; --i) {
+            if(coefs_.at(i) != zero) {
                 degree_ = i;
                 break;
             }
@@ -301,11 +301,10 @@ public:
         return coefs_.back();
     }
 
-    std::pair<index_type, value_type> next_term(index_type i = index_type(-1)) const {
+    std::pair<index_type, value_type> next_term(index_type i = index_type(-1)) const noexcept {
         using std::to_string;
         ++i;
-        while(i < size() && coefs_[i] == zero) ++i;
-        if (i >= size()) throw std::out_of_range("no term larger than degree of" + to_string(degree()));
+        while(i < degree() && coefs_[i] == zero) ++i;
         return {i, coefs_.at(i)};
     }
     index_type next_index(index_type i = index_type(-1)) const {
