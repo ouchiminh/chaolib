@@ -35,7 +35,7 @@ OUCHI_TEST_CASE(test_g1_hyperelliptic_dlp) {
 
     auto d = h.get_divisor(
         x + (83*r*r + 18*r + 161),
-        131*r*r + 113*r + 72
+        ring(131*r*r + 113*r + 72)
     );
     auto d2 = l*d;
 

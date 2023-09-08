@@ -126,8 +126,8 @@ public:
         /* Itoh-Tsujii inversion algorithm
          * https://en.wikipedia.org/wiki/Itoh%E2%80%93Tsujii_inversion_algorithm
          */
-        constexpr order_type r = (order - 1)/(Characteristic - 1);
-        const finite_field a_r1 = bi_pow(*this, r - 1);
+        constexpr order_type r1 = (order - 1)/(Characteristic - 1) - 1;
+        const finite_field a_r1 = bi_pow(*this, r1);
         const finite_field a_r = a_r1 * *this;
         assert(a_r.is_on_prime_field());
         return a_r1 * finite_field(a_r.get_representation()[0].inv());
@@ -186,18 +186,18 @@ public:
     constexpr auto operator*=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>
     {
-        repr_t src{expr.evaluate().get_representation()};
-        repr_t org{this->get_representation()};
+        decltype(auto) src = expr.evaluate();
+        const repr_t& org = this->get_representation();
         std::array<underlying_type, degree * 2 - 1> buf{};
-        *this = finite_field::zero();
         // 同次数はまとめて一度に掛け算したほうが安い? いつか直す。
         // 同次数まとめる場合は記憶領域必要なもののスカラー倍演算は減る。
         for(std::size_t i = 0; i < degree; ++i) {
             for(std::size_t j = 0; j < degree; ++j) {
-                buf[i + j] += org[i] * src[j];
+                buf[i + j] += org[i] * src.get_representation()[j];
                 // *this += coeff.get() * finite_field(mul_table[i + j]);
             }
         }
+        *this = finite_field::zero();
         for(auto i = 0u; auto& x : buf) {
             *this += x.get() * finite_field(mul_table[i++]);
         }

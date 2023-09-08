@@ -46,7 +46,7 @@ auto square_free(::chao::polynomial<T, U> f)
     if (f.degree() > 0) {
         constexpr auto p = field_type::characteristic;
         constexpr auto exp = expr_to_entity(field_type::order / p);
-        ::chao::polynomial<T, U> g = field_type::zero();
+        ::chao::polynomial<T, U> g(field_type::zero());
         for(U i = 0; i <= f.degree(); i += p) {
             g += bi_pow(f.get_poly()[i], exp) * (::chao::polynomial<field_type, U>::variable() ^ expr_to_entity(i / p));
         }

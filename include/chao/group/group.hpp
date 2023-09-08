@@ -119,8 +119,6 @@ struct default_random_walk : public random_walk_base<G, I> {
     std::size_t hash2index(const G& y) const noexcept {
         auto hash = h(y);
         hash ^= std::rotl(hash, 17);
-        hash ^= std::rotl(hash, 5);
-        hash ^= std::rotr(hash, 9);
         hash ^= std::rotr(hash, 13);
         return hash % alpha.size();
     }
@@ -192,6 +190,7 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     } else if (d == -1) {
         l = -l;
     }
+    std::cout << "cnt: " << cnt << '\n';
     return mod_abs<I>((beta2 - beta) * l, order);
 }
 
