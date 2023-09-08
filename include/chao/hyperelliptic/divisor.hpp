@@ -3,6 +3,30 @@
 #include "hyperelliptic.hpp"
 
 namespace chao {
+
+namespace detail{
+
+template<ff_expr F>
+using divisor = typename hyperelliptic<F>::divisor;
+
+template<ff_expr F>
+inline void cantor(divisor<F>& summand, const divisor<F>& addend) {
+    using field_type = typename F::field_type;
+    assert(summand.get_property() == addend.get_property() && summand.get_property() != nullptr);
+
+    auto [di, s1, s2, s3] = ex_gcd(summand.u, addend.u, summand.v + addend.v);
+    ::chao::polynomial<field_type> nu = summand.u * addend.u / (di^2);
+    auto [l, t1, t2] = ex_gcd(di, nu);
+    ::chao::polynomial<field_type> nv = (t1*(s1*summand.u*addend.v + s2*addend.u*summand.v + s3 * (summand.v * addend.v + summand.get_property()->f())))/l % nu; 
+
+    summand.u = std::move(nu);
+    summand.v = std::move(nv);
+    summand.reduce();
+    return;
+}
+
+} // namespace detail
+
 template <detail::ff_expr T>
 inline hyperelliptic<T>::divisor::divisor(const property* p)
     : divisor(p, group::id)
@@ -36,15 +60,10 @@ inline hyperelliptic<T>::divisor::divisor(const property* p, polynomial<field_ty
 
 template <detail::ff_expr T>
 hyperelliptic<T>::divisor& hyperelliptic<T>::divisor::operator+=(const divisor& d) {
-    assert(this->prop_ == d.prop_ && this->prop_ != nullptr);
-    auto [di, s1, s2, s3] = ex_gcd(this->u, d.u, this->v + d.v);
-    polynomial<field_type> nu = this->u * d.u / (di^2);
-    auto [l, t1, t2] = ex_gcd(di, nu);
-    polynomial<field_type> nv = (t1*(s1*this->u*d.v + s2*d.u*this->v + s3 * (this->v * d.v + this->prop_->f())))/l % nu; 
-
-    this->u = std::move(nu);
-    this->v = std::move(nv);
-    reduce();
+    switch (this->prop_->genus()) {
+        default:
+            detail::cantor<T>(*this, d);
+    }
     return *this;
 }
 template <detail::ff_expr T>

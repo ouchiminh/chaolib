@@ -47,9 +47,6 @@ public:
         divisor(const property* p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
         void reduce();
-        [[nodiscard]]
-        static divisor identity(const property* p);
-
         divisor& operator+=(const divisor& d);
         divisor& operator-=(const divisor& d);
         template<detail::expression I>
@@ -57,6 +54,15 @@ public:
 
         [[nodiscard]]
         divisor operator-() const;
+
+        [[nodiscard]]
+        const property* get_property() const noexcept {
+            return prop_;
+        }
+
+        [[nodiscard]]
+        static divisor identity(const property* p);
+
         [[nodiscard]]
         friend divisor operator+(const divisor& d1, const divisor& d2) {
             divisor nd = d1;
