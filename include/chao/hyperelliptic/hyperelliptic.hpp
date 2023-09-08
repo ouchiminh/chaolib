@@ -53,7 +53,7 @@ public:
         divisor& operator+=(const divisor& d);
         divisor& operator-=(const divisor& d);
         template<detail::expression I>
-        divisor& operator*=(I m);
+        divisor& operator*=(const I& m);
 
         [[nodiscard]]
         divisor operator-() const;

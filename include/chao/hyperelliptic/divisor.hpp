@@ -53,10 +53,10 @@ hyperelliptic<T>::divisor& hyperelliptic<T>::divisor::operator-=(const divisor& 
 }
 template <detail::ff_expr T>
 template <detail::expression I>
-inline hyperelliptic<T>::divisor& hyperelliptic<T>::divisor::operator*=(I m) {
-    auto expv = expr_to_entity(m);
-    auto d = *this;
-    *this = identity(this->prop_);
+inline hyperelliptic<T>::divisor& hyperelliptic<T>::divisor::operator*=(const I& m) {
+    decltype(auto) expv = expr_to_entity(m);
+    auto d = std::move(*this);
+    *this = divisor::identity(d.prop_);
     while(expv) {
         if(expr_to_entity(expv & 1)) *this += d;
         d += d;
