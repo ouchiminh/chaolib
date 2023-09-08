@@ -52,7 +52,7 @@ OUCHI_TEST_CASE(test_random_walk) {
         OUCHI_REQUIRE_EQUAL(y, rw.group_op(g,x,a,b));
         OUCHI_REQUIRE_EQUAL(rw.r[index] * y, rw.group_op(g, x, rw.alpha[index] + a, rw.beta[index] + b));
 
-        y = rw(y, a, b);
+        rw(y, a, b);
         OUCHI_REQUIRE_EQUAL(y, rw.group_op(g,x,a,b));
     }
 }
