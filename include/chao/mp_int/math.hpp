@@ -103,7 +103,7 @@ constexpr auto ex_gcd(const Int& a, const Int& b)
 }
 
 template<size_t N, size_t ...I>
-constexpr auto make_index_range_impl(std::index_sequence<I...>) noexcept
+consteval auto make_index_range_impl(std::index_sequence<I...>) noexcept
 -> std::index_sequence<N + I...>
 { return {}; }
 
