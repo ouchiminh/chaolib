@@ -9,12 +9,12 @@
 namespace chao {
 
 template<detail::ff_expr T>
-hyperelliptic<T>::point::point(const std::shared_ptr<typename hyperelliptic<T>::property>& p)
+hyperelliptic<T>::point::point(const property* p)
     : prop_{p}
 {}
 
 template<detail::ff_expr T>
-hyperelliptic<T>::point::point(const std::shared_ptr<typename hyperelliptic<T>::property>& p, const T& x, const T& y, const T& z)
+hyperelliptic<T>::point::point(const property* p, const T& x, const T& y, const T& z)
     : prop_{p}
     , x{x}
     , y{y}

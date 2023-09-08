@@ -40,15 +40,15 @@ public:
     struct divisor {
         using field_type = typename T::field_type;
         divisor() = default;
-        explicit divisor(const std::shared_ptr<property>& p);
-        explicit divisor(const std::shared_ptr<property>& p, group::id_type);
-        explicit divisor(const std::shared_ptr<property>& p, group::zero_type);
-        divisor(const std::shared_ptr<property>& p, const polynomial<field_type>& u, const polynomial<field_type>& v);
-        divisor(const std::shared_ptr<property>& p, polynomial<field_type>&& u, polynomial<field_type>&& v);
+        explicit divisor(const property* p);
+        explicit divisor(const property* p, group::id_type);
+        explicit divisor(const property* p, group::zero_type);
+        divisor(const property* p, const polynomial<field_type>& u, const polynomial<field_type>& v);
+        divisor(const property* p, polynomial<field_type>&& u, polynomial<field_type>&& v);
 
         void reduce();
         [[nodiscard]]
-        static divisor identity(const std::shared_ptr<property>& p);
+        static divisor identity(const property* p);
 
         divisor& operator+=(const divisor& d);
         divisor& operator-=(const divisor& d);
@@ -89,14 +89,16 @@ public:
             return !(d1 == d2);
         }
 
-        std::shared_ptr<property> prop_;
+    private:
+        const property* prop_;
+    public:
         polynomial<field_type> u, v;
     };
 
     struct point {
         using field_type = typename T::field_type;
-        explicit point(const std::shared_ptr<property>& p);
-        point(const std::shared_ptr<property>& p, const T& x, const T& y, const T& z = 1);
+        explicit point(const property* p);
+        point(const property* p, const T& x, const T& y, const T& z = 1);
         point(const point&) = default;
         point(point&&) = default;
         point& operator=(const point&) = default;
@@ -117,8 +119,9 @@ public:
         friend divisor operator-(const point& p1, const point& p2) {
             return (divisor)p1 + (divisor)-p2;
         }
-
-        std::shared_ptr<property> prop_;
+    private:
+        const property* prop_;
+    public:
         field_type x, y, z;
     };
 
@@ -147,22 +150,22 @@ public:
 
     [[nodiscard]]
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
-        return point(prop_, x, y, z);
+        return point(prop_.get(), x, y, z);
     }
     [[nodiscard]]
     divisor get_divisor(const polynomial<field_type>& u, const polynomial<field_type>& v) const {
-        return divisor(prop_, u, v);
+        return divisor(prop_.get(), u, v);
     }
     [[nodiscard]]
     divisor identity() const {
-        return divisor(prop_, group::id);
+        return divisor(prop_.get(), group::id);
     }
     [[nodiscard]]
-    const std::shared_ptr<property>& get_property() const noexcept {
-        return prop_;
+    const property* get_property() const noexcept {
+        return prop_.get();
     }
 private:
-    std::shared_ptr<property> prop_;
+    std::unique_ptr<property> prop_;
 };
 
 /**
