@@ -210,6 +210,11 @@ public:
     {
         return *this *= expr.evaluate().inv();
     }
+    template<detail::expression I>
+    constexpr finite_field operator^=(const I& exp) & noexcept {
+        return *this = bi_pow(*this, exp);
+    }
+
 
 // private:
     repr_t representation_;

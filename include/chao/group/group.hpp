@@ -35,13 +35,12 @@ struct random_walk_base {
     /**
      * @brief 
      * Proceed the first step of random walk.
-     * @param y Previous result of random walk.
+     * @param y Previous result of random walk and output.
      * @param alpha Variable to store how return value is generated.
      * @param beta Variable to store how return value is generated.
-     * @return `G` Result of random walk. `g^beta * x^alpha` in multiplicative group, `g*beta + x*alpha` in additive group.
      * @note This function is deterministic on the same `y`.
      */
-    virtual G operator()(const G& y, I& alpha, I& beta) const = 0;
+    virtual void operator()(G& y, I& alpha, I& beta) const = 0;
     virtual void reset(const G& g, const G& x) = 0;
 
 };
@@ -82,7 +81,7 @@ struct default_random_walk : public random_walk_base<G, I> {
         return group_op(g, x, a, b);
     }
 
-    G operator()(const G& y, I& a, I& b) const override {
+    void operator()(G& y, I& a, I& b) const override {
         assert(alpha.size() == beta.size());
         int index = hash2index(y);
         a += alpha[index];
@@ -90,17 +89,7 @@ struct default_random_walk : public random_walk_base<G, I> {
         a %= order;
         b %= order;
         // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
-        return group_op(y, r[index]);
-    }
-    G operator()(const G& y, const G& g, const G& x, I& a, I& b) const {
-        assert(alpha.size() == beta.size());
-        int index = hash2index(y);
-        a += alpha[index];
-        b += beta[index];
-        a %= order;
-        b %= order;
-        // std::cerr << "\thash: " << hash << std::dec << "\tindex: " << index << "\ta: " << a << "\tb:" << b <<'\n';
-        return group_op(g, x, a, b);
+        group_op(y, r[index]);
     }
 
     void reset(const G& g, const G& x) override {
@@ -132,11 +121,11 @@ struct default_random_walk : public random_walk_base<G, I> {
             static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
         }
     }
-    static G group_op(const G& a, const G& b) {
+    static G& group_op(G& a, const G& b) {
         if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
-            return a + b;
+            return a += b;
         } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
-            return a * b;;
+            return a *= b;;
         } else {
             static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
         }
@@ -173,9 +162,9 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
     alpha2 = alpha;
     beta2 = beta;
     do {
-        y = rw(y  , alpha, beta);
-        y2 = rw(y2, alpha2, beta2);
-        y2 = rw(y2, alpha2, beta2);
+        rw(y  , alpha, beta);
+        rw(y2, alpha2, beta2);
+        rw(y2, alpha2, beta2);
         ++cnt;
         // if (++cnt >= order) {
         //     rw.reset(g, x);

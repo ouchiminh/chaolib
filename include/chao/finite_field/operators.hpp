@@ -83,6 +83,11 @@ constexpr auto operator +(typename std::remove_cvref_t<E>::field_type::int_type 
 {
     return e + typename std::remove_cvref_t<E>::field_type(i);
 }
+template<detail::ff_expr F, detail::expression I>
+constexpr auto operator^(F f, I&& i) noexcept
+{
+    return f ^= i;
+}
 
 template<detail::ff_expr F>
 constexpr auto operator+(F&& f, group::zero_type) noexcept {

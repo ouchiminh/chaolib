@@ -111,7 +111,7 @@ class coefficients<T, detail::fixed_length<L>>{
     }
 
     constexpr void resize(index_type n, const value_type& v = value_type{}) {
-        assert(n > 0);
+        if (n > raw_size()) throw std::runtime_error("cannot resize fixed length coefficients");
         if (n > degree_) {
             for(index_type i = degree_; i < n; ++i) coefs_.at(i) = v;
         }
