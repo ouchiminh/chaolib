@@ -176,8 +176,9 @@ public:
     template<detail::expression E>
     constexpr finite_field& operator*=(const E& expr) & noexcept {
         decltype(auto) src = expr_to_entity(expr);
+        underlying_type multiplicand{src};
         for(std::size_t i = 0; i < degree; ++i) {
-            representation_[i] *= src;
+            representation_[i] *= multiplicand;
         }
         return *this;
     }
