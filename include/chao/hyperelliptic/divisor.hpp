@@ -1,6 +1,8 @@
 #pragma once
+#include <type_traits>
 
 #include "hyperelliptic.hpp"
+#include "../mp_int.hpp"
 
 namespace chao {
 
@@ -31,12 +33,13 @@ inline void g1_add(divisor<F, L>& summand, const divisor<F, L>& addend) {
     const auto &x2 = addend.u[0], &y2 = addend.v[0];
     F m;
     if (summand == addend) {
-        m = 3 * (x1 ^ 2) + summand.get_property()->f()[1];
+        // m = 3 * (x1 ^ 2) + summand.get_property()->f()[1];
+        m = summand.get_property()->f().diff()(x1);
     } else if (y1 == y2) {
         summand = divisor<F, L>::identity(summand.get_property());
         return;
     }
-    m = (y2-y1) / (x2-x1);
+    else m = (y2-y1) / (x2-x1);
     summand.u.get_poly().assign_at(0, m * m - x1 - x2);
     summand.v.get_poly().assign_at(0, m * (x1 - summand.u[0]) - y1);
     return;
@@ -97,10 +100,8 @@ template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator+=(const divisor& d) {
     switch (this->prop_->genus()) {
         // case 1:
-        // if (get_property()->f().degree() == 3 && get_property()->f()[2] == 0){
         //     detail::g1_add<F, L>(*this, d);
         //     break;
-        // }
         default:
             detail::cantor<F, L>(*this, d);
     }
@@ -110,21 +111,19 @@ template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator-=(const divisor& d) {
     return *this += -d;
 }
-template<detail::ff_expr F, class L>
-template <detail::expression I>
-inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator*=(const I& m) {
-    decltype(auto) expv = expr_to_entity(m);
-    auto d = std::move(*this);
-    *this = divisor::identity(d.prop_);
-    while(expv) {
-        if(expr_to_entity(expv & 1)) *this += d;
-        d += d;
-        expv >>= 1;
-    }
-    return *this;
-}
-
-
+// template<detail::ff_expr F, class L>
+// template<detail::expression I>
+// inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator*=(const I& m) {
+//     decltype(auto) expv = expr_to_entity(m);
+//     auto d = std::move(*this);
+//     *this = divisor::identity(d.prop_);
+//     while(expv) {
+//         if(expr_to_entity(expv & 1)) *this += d;
+//         d += d;
+//         expv >>= 1;
+//     }
+//     return *this;
+// }
 
 template<detail::ff_expr F, class L>
 inline void hyperelliptic<F, L>::divisor::reduce()

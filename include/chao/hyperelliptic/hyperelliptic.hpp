@@ -55,7 +55,18 @@ public:
         divisor& operator+=(const divisor& d);
         divisor& operator-=(const divisor& d);
         template<detail::expression I>
-        divisor& operator*=(const I& m);
+        divisor& operator*=(const I& m) {
+            decltype(auto) expv = expr_to_entity(m);
+            auto d = std::move(*this);
+            *this = divisor::identity(d.prop_);
+            while (expv) {
+                if (expr_to_entity(expv & 1))
+                    *this += d;
+                d += d;
+                expv >>= 1;
+            }
+            return *this;
+        }
 
         [[nodiscard]]
         divisor operator-() const;
@@ -193,10 +204,12 @@ private:
  * Its time complexity is O(sqrt(w)(log q)^2) where q is order of base field, w = 2*floor(4(q+1)*sqrt(q))
  */
 template <detail::expression I, detail::ff_expr T, class L>
+[[noreturn]]
 inline I order(const hyperelliptic<T, L>& h) {
     using field_type = typename T::field_type;
     // P.Gaudry. Counting points on hyperelliptic curves over finite fields
     // Square root algorithm 
+    throw "unimplemented";
 }
 
 } // namespace chao
