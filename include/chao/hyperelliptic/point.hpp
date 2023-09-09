@@ -45,4 +45,11 @@ inline hyperelliptic<T, L>::point hyperelliptic<T, L>::point::operator-() const
     return {prop_, x, -y, z};
  }
 
+namespace detail {
+
+template<class P>
+concept point_type = std::is_same_v<typename hyperelliptic<typename P::field_type, typename P::length_designater>::divisor, P>;
+
+} // namespace detail
+
  }// namespace chao

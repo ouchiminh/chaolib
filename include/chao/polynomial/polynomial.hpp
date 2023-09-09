@@ -89,7 +89,6 @@ public:
     constexpr bool operator!=(const T &) const;
     constexpr T operator()(const T &) const;
     constexpr const T& operator[](const index_type &) const;
-    constexpr T& operator[](const index_type &);
 
     constexpr index_type degree()const;
     constexpr coefficients<T, U>& get_poly() noexcept;
@@ -573,6 +572,12 @@ constexpr T polynomial<T,U>::operator()(const T & x)const
         expx *= x;
     }
     return val;
+}
+
+template <typename T, typename U>
+inline constexpr const T &polynomial<T, U>::operator[](const index_type & i) const
+{
+    return cefs_[i];
 }
 
 template<typename T,typename U>

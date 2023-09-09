@@ -10,6 +10,39 @@ template<ff_expr F, class L>
 using divisor = typename hyperelliptic<F, L>::divisor;
 
 template<ff_expr F, class L>
+inline void g1_add(divisor<F, L>& summand, const divisor<F, L>& addend) {
+    // assert that genus is 1
+    assert(summand.get_property() == addend.get_property() && summand.get_property() != nullptr);
+    assert(summand.get_property()->genus() == 1);
+    assert (summand.get_property()->f().degree() == 3 && summand.get_property()->f()[2] == 0);
+    // assert that reduced.
+    assert(summand.u.degree() <= summand.get_property()->genus());
+    assert(addend.u.degree() <= addend.get_property()->genus());
+    // if it is identity, return the other
+    if (summand == divisor<F, L>::identity(summand.get_property())) {
+        summand = addend;
+        return;
+    }
+    if (addend == divisor<F, L>::identity(summand.get_property())) {
+        return;
+    }
+
+    const auto x1 = summand.u[0], &y1 = summand.v[0];
+    const auto &x2 = addend.u[0], &y2 = addend.v[0];
+    F m;
+    if (summand == addend) {
+        m = 3 * (x1 ^ 2) + summand.get_property()->f()[1];
+    } else if (y1 == y2) {
+        summand = divisor<F, L>::identity(summand.get_property());
+        return;
+    }
+    m = (y2-y1) / (x2-x1);
+    summand.u.get_poly().assign_at(0, m * m - x1 - x2);
+    summand.v.get_poly().assign_at(0, m * (x1 - summand.u[0]) - y1);
+    return;
+}
+
+template<ff_expr F, class L>
 inline void cantor(divisor<F, L>& summand, const divisor<F, L>& addend) {
     using field_type = typename F::field_type;
     assert(summand.get_property() == addend.get_property() && summand.get_property() != nullptr);
@@ -63,6 +96,11 @@ inline hyperelliptic<F, L>::divisor::divisor(const property* p, polynomial<field
 template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator+=(const divisor& d) {
     switch (this->prop_->genus()) {
+        // case 1:
+        // if (get_property()->f().degree() == 3 && get_property()->f()[2] == 0){
+        //     detail::g1_add<F, L>(*this, d);
+        //     break;
+        // }
         default:
             detail::cantor<F, L>(*this, d);
     }
