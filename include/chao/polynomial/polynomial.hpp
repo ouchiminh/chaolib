@@ -19,19 +19,20 @@
  */
 
 #pragma once
+#include <algorithm>
 #include <bit>
-#include <string>
-#include <string_view>
-#include <vector>
 #include <format>
 #include <functional>
-#include <list>
-#include <stack>
+#include <initializer_list>
 #include <iostream>
-#include <sstream>
-#include <algorithm>
-#include <stdarg.h>
+#include <list>
 #include <regex>
+#include <string>
+#include <string_view>
+#include <stack>
+#include <sstream>
+#include <stdarg.h>
+#include <vector>
 
 #include "coefficients.hpp"
 #include "../mp_int/math.hpp"
@@ -51,6 +52,7 @@ public:
     explicit constexpr polynomial(const coefficients<T, U> &);
     explicit constexpr polynomial(coefficients<T, U> &&);
     explicit constexpr polynomial(const T &);
+    explicit constexpr polynomial(std::initializer_list<T>&& il);
     template<class V> requires (!std::is_same_v<V, U>)
     constexpr polynomial(const polynomial<T, V>&);
 
@@ -167,6 +169,11 @@ constexpr polynomial<T,U>::polynomial(const T & val)
 {
     cefs_.assign_at(0, val);
 }
+
+template <typename T, typename U>
+inline constexpr polynomial<T, U>::polynomial(std::initializer_list<T> &&il)
+    : cefs_(std::move(il))
+{}
 
 template<typename T,typename U>
 template<class V> requires (!std::is_same_v<V, U>)
@@ -719,6 +726,15 @@ std::string polynomial<T, U>::get_str(std::string_view variable) const
     );
 
 }
+
+template<auto ...Vals>
+inline constexpr polynomial<std::common_type_t<decltype(Vals)...>, detail::fixed_length<sizeof...(Vals)>>
+const_polynomial{Vals...};
+
+template<auto ...Vals>
+using non_type_sequence =
+std::integer_sequence<std::common_type_t<decltype(Vals)...>, Vals...>;
+
 
 } // namespace chao
 

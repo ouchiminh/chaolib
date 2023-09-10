@@ -71,8 +71,8 @@ inline hyperelliptic<F, L>::divisor::divisor(const property* p)
 template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor::divisor(const property* p, group::id_type)
     : prop_{p}
-    , u{(field_type)1}
-    , v{(field_type)0}
+    , u((field_type)1)
+    , v((field_type)0)
 {}
 
 template<detail::ff_expr F, class L>
@@ -84,16 +84,16 @@ template<detail::ff_expr F, class L>
 template<class M>
 inline hyperelliptic<F, L>::divisor::divisor(const property* p, const polynomial<field_type, M>& u, const polynomial<field_type, M>& v)
     : prop_{p}
-    , u{u}
-    , v{v}
+    , u(u)
+    , v(v)
 {}
 
 template<detail::ff_expr F, class L>
 template<class M>
 inline hyperelliptic<F, L>::divisor::divisor(const property* p, polynomial<field_type, M> &&u, polynomial<field_type, M> &&v)
     : prop_{p}
-    , u{std::move(u)}
-    , v{std::move(v)}
+    , u(std::move(u))
+    , v(std::move(v))
 {}
 
 template<detail::ff_expr F, class L>

@@ -128,6 +128,19 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
     OUCHI_REQUIRE_EQUAL(g, f);
 }
 
+OUCHI_TEST_CASE(test_constexpr_polynomial) {
+    constexpr chao::polynomial<int, chao::detail::fixed_length<3>> p{1,2,3};
+    static_assert(p[0] == 1);
+    static_assert(p[1] == 2);
+    static_assert(p[2] == 3);
+    static_assert(p.degree() == 2);
+
+    static_assert((chao::const_polynomial<1,2,3>) == p);
+    using namespace chao::literals;
+    [[maybe_unused]]
+    constexpr chao::gf_t<5, chao::non_type_sequence<3_i128, 3_i128, 0_i128, 1_i128>> f{};
+}
+
 // OUCHI_TEST_CASE(test_polynomial_power) {
 //     using field_type = chao::finite_field<5, 3,3,0,1>;
 //     using namespace chao::literals;

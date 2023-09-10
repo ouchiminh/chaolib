@@ -5,11 +5,13 @@
 #include <functional>
 #include <random>
 #include <type_traits>
+#include <utility>
 
 #include "common.hpp"
+#include "../group.hpp"
 #include "../mp_int.hpp"
 #include "../modint.hpp"
-#include "../group.hpp"
+#include "../polynomial.hpp"
 
 namespace chao {
 
@@ -220,6 +222,18 @@ public:
     repr_t representation_;
 };
 
+template<auto Characteristic, class PrimitivePolynomial>
+struct gf;
+
+template<auto Characteristic, auto ...PrimitivePolynomial>
+struct gf<Characteristic, std::integer_sequence<std::common_type_t<decltype(PrimitivePolynomial)...>, PrimitivePolynomial...>>
+: public finite_field<Characteristic, PrimitivePolynomial...>
+{
+    using field_type = finite_field<Characteristic, PrimitivePolynomial...>;
+};
+
+template<auto Characteristic, class P>
+using gf_t = typename gf<Characteristic, P>::field_type;
 
 template<detail::ff_expr E, detail::ff_expr F>
 constexpr auto operator==(const E& l, const F& r) noexcept

@@ -59,9 +59,15 @@ public:
 
     template<class ...Args>
     explicit constexpr coefficients(std::in_place_t, Args&& ...args)
-        : coefs_{std::forward<Args>(args)...}
-        , degree_(sizeof...(args) - 1)
-    {}
+        : coefs_(std::forward<Args>(args)...)
+    {
+        find_degree(L - 1);
+    }
+    explicit constexpr coefficients(std::initializer_list<T>&& il) {
+        if (il.size() > L) throw std::runtime_error("initializer list too long");
+        std::copy(il.begin(), il.end(), coefs_.begin());
+        find_degree(il.size() - 1);
+    }
 
     constexpr size_t raw_size() const noexcept {
         return coefs_.size();
