@@ -32,6 +32,7 @@
 #include <stack>
 #include <sstream>
 #include <stdarg.h>
+#include <utility>
 #include <vector>
 
 #include "coefficients.hpp"
@@ -60,6 +61,13 @@ public:
     constexpr polynomial i_integ(const T &) const;
     constexpr T d_integ(const T &, const T &) const;
     constexpr polynomial to_monique() const;
+    /**
+     * @brief 
+     * Do division and return quotient and remainder.
+     * @param divisor divisor
+     * @return `std::pair<polynomial, polynomial>` First element is quotient, second element is remainder.
+     */
+    constexpr std::pair<polynomial&, polynomial> div(const polynomial& divisor) &;
     constexpr static polynomial variable();
     constexpr static polynomial monomial(const index_type &, const T &);
     constexpr static polynomial constant(const T &);
@@ -76,6 +84,7 @@ public:
     constexpr polynomial operator*(const polynomial<T, U> &) const;
     constexpr polynomial operator*(const T &)const;
     constexpr polynomial & operator*=(const polynomial<T,U> &);
+    constexpr polynomial & operator*=(const T &);
     constexpr polynomial operator^(const index_type &)const;
     constexpr polynomial & operator^=(index_type);
     constexpr polynomial operator/(const polynomial<T,U> &)const;
@@ -124,8 +133,40 @@ constexpr polynomial<T,U> operator*(const T & x,const polynomial<T,U> & y)
     return y*x;
 }
 
-template<typename T,typename U>
-constexpr polynomial<T,U> polynomial<T,U>::variable()
+template <typename T, typename U>
+constexpr std::pair<polynomial<T, U>&, polynomial<T, U>> polynomial<T, U>::div(const polynomial &y) &
+{
+    const index_type xsize = cefs_.degree() + 1;
+    const index_type ysize = y.cefs_.degree() + 1;
+    if(xsize < ysize)
+    {
+        auto cp = *this;
+        *this = polynomial(T(0));
+        return {*this, cp};
+    }
+    const index_type deg = y.degree();
+    const index_type loop = xsize-deg;
+    coefficients<T, U> ary;
+
+    [[maybe_unused]] T inv{};
+    if constexpr (detail::ff_expr<T>)
+        inv = y.cefs_[deg].inv();
+
+    ary.resize(loop);
+    for(index_type i = loop-1;i >= 0;--i)
+    {
+        if constexpr (detail::ff_expr<T>)
+            ary.assign_at(i, (this->cefs_[i+deg])*inv);
+        else
+            ary.assign_at(i, (this->cefs_[i+deg])/(y.cefs_[deg]));
+        *this -= polynomial::monomial(i,1)*y*ary[i];
+    }
+    std::swap(cefs_, ary);
+    return {*this, polynomial(std::move(ary))};
+}
+
+template <typename T, typename U>
+constexpr polynomial<T, U> polynomial<T, U>::variable()
 {
     coefficients<T, U> ary;
     ary.resize(2);
@@ -336,7 +377,7 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator-=(const polynomial<T,U> & 
 template<typename T,typename U>
 constexpr polynomial<T,U> polynomial<T,U>::operator*(const polynomial<T,U> & y)const
 {
-    polynomial poly = polynomial(*this);
+    polynomial poly = *this;
     poly *= y;
     return poly;
 }
@@ -344,8 +385,8 @@ constexpr polynomial<T,U> polynomial<T,U>::operator*(const polynomial<T,U> & y)c
 template<typename T,typename U>
 constexpr polynomial<T,U> polynomial<T,U>::operator*(const T & val)const
 {
-    polynomial poly = polynomial(*this);
-    poly *= polynomial(val);
+    polynomial poly = *this;
+    poly *= val;
     return poly;
 }
 
@@ -443,6 +484,14 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & 
     return *this;
 }
 
+template <typename T, typename U>
+inline constexpr polynomial<T, U>& polynomial<T, U>::operator*=(const T& v)
+{
+    for (int i = 0; i <= cefs_.degree(); ++i)
+        cefs_.assign_at(i, cefs_[i] * v);
+    return *this;
+}
+
 template<typename T,typename U>
 constexpr polynomial<T,U> polynomial<T,U>::operator^(const index_type & index)const
 {
@@ -476,23 +525,33 @@ constexpr polynomial<T,U> polynomial<T,U>::operator/(const T & val)const
 template<typename T,typename U>
 constexpr polynomial<T,U> & polynomial<T,U>::operator/=(const polynomial<T,U> & y)
 {
-    const index_type xsize = cefs_.degree() + 1;
-    const index_type ysize = y.cefs_.degree() + 1;
-    if(xsize < ysize)
-    {
-        *this = polynomial(T(0));
-        return *this;
-    }
-    const index_type deg = y.degree();
-    const index_type loop = xsize-deg;
-    coefficients<T, U> ary;
-    ary.resize(loop);
-    for(index_type i = loop-1;i >= 0;--i)
-    {
-        ary.assign_at(i, (this->cefs_[i+deg])/(y.cefs_[deg]));
-        *this -= polynomial::monomial(i,1)*y*ary[i];
-    }
-    cefs_ = std::move(ary);
+    // const index_type xsize = cefs_.degree() + 1;
+    // const index_type ysize = y.cefs_.degree() + 1;
+    // if(xsize < ysize)
+    // {
+    //     *this = polynomial(T(0));
+    //     return *this;
+    // }
+    // const index_type deg = y.degree();
+    // const index_type loop = xsize-deg;
+    // coefficients<T, U> ary;
+
+    // [[maybe_unused]] T inv{};
+    // if constexpr (detail::ff_expr<T>)
+    //     inv = y.cefs_[deg].inv();
+
+    // ary.resize(loop);
+    // for(index_type i = loop-1;i >= 0;--i)
+    // {
+    //     if constexpr (detail::ff_expr<T>)
+    //         ary.assign_at(i, (this->cefs_[i+deg])*inv);
+    //     else
+    //         ary.assign_at(i, (this->cefs_[i+deg])/(y.cefs_[deg]));
+    //     *this -= polynomial::monomial(i,1)*y*ary[i];
+    // }
+    // cefs_ = std::move(ary);
+    // return *this;
+    div(y);
     return *this;
 }
 
@@ -515,12 +574,19 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & 
     }
     const index_type deg = ysize-1;
     const index_type loop = xsize-deg;
+    [[maybe_unused]] T inv{};
+    if constexpr (detail::ff_expr<T>)
+        inv = y.cefs_[deg].inv();
     // coefficients<T, U> ary;
     // polynomial poly_ = polynomial(*this);
     // ary.resize(loop);
     for(index_type i = loop-1;i >= 0;i--)
     {
-        T buf = (this->cefs_[i+deg])/(y.cefs_[deg]);
+        T buf{};
+        if constexpr (detail::ff_expr<T>)
+            buf = (this->cefs_[i+deg])*inv;
+        else
+            buf = (this->cefs_[i+deg])/(y.cefs_[deg]);
         *this -= polynomial::monomial(i,1)*y*buf;
     }
     // *this = std::move(poly_);

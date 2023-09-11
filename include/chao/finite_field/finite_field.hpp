@@ -129,6 +129,7 @@ public:
          * https://en.wikipedia.org/wiki/Itoh%E2%80%93Tsujii_inversion_algorithm
          */
         constexpr order_type r1 = (order - 1)/(Characteristic - 1) - 1;
+        // const finite_field a_r1 = bi_pow(*this, r1);
         const finite_field a_r1 = bi_pow(*this, r1);
         const finite_field a_r = a_r1 * *this;
         assert(a_r.is_on_prime_field());
@@ -184,6 +185,12 @@ public:
         }
         return *this;
     }
+    constexpr finite_field& operator*=(const underlying_type& expr) & noexcept {
+        for (auto i = 0u; i < degree; ++i) {
+            representation_[i] *= expr;
+        }
+        return *this;
+    }
 
     template<detail::ff_expr E>
     constexpr auto operator*=(const E& expr) & noexcept
@@ -200,12 +207,14 @@ public:
                 // *this += coeff.get() * finite_field(mul_table[i + j]);
             }
         }
-        *this = finite_field::zero();
+        // *this = finite_field::zero();
+        std::fill(representation_.begin(), representation_.end(), underlying_type(0));
         for(auto i = 0u; auto& x : buf) {
-            *this += x.get() * finite_field(mul_table[i++]);
+            *this += x * finite_field(mul_table[i++]);
         }
         return *this;
     }
+
     template<detail::ff_expr E>
     constexpr auto operator/=(const E& expr) & noexcept
     -> std::enable_if_t<is_same_field_v<E, finite_field>, finite_field&>

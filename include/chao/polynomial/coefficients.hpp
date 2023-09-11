@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <concepts>
 #include <map>
 #include <string>
@@ -119,7 +120,7 @@ public:
     constexpr void resize(index_type n, const value_type& v = value_type{}) {
         if (n >= (index_type)raw_size()) throw std::runtime_error("cannot resize fixed length coefficients");
         if (n > size()) {
-            for(index_type i = size(); i < n; ++i) coefs_.at(i) = v;
+            std::fill(coefs_.begin() + size(), coefs_.begin() + n, v);
         }
         degree_ = std::max(0, n - 1);
     }

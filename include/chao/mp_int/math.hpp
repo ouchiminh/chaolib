@@ -70,7 +70,6 @@ constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
     return ret;
 }
 
-
 /**
  * @brief 最大公約数を求める
  * @return 最大公約数
@@ -87,6 +86,11 @@ constexpr T lcm(const T& a, const T& b) noexcept {
 
 namespace detail {
 
+template<class T>
+concept divisible = requires(T a, T b) {
+    a.div(b);
+};
+
 /// <summary>
 /// 拡張ユークリッド互除法 
 /// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
@@ -97,9 +101,18 @@ constexpr auto ex_gcd(const Int& a, const Int& b)
 -> std::tuple<Int, Int, Int>
 {
     if (b == 0) return std::make_tuple((Int)a, (Int)1, (Int)0);
-    auto [d, y, x] = ex_gcd<Int>(b, a % b);
-    y -= a / b * x;
-    return std::make_tuple(d, x, y);
+    if constexpr(divisible<Int>) {
+        auto cp = a;
+        std::pair<Int&, Int> r = cp.div(b);
+
+        auto [d, y, x] = ex_gcd<Int>(b, r.second);
+        y -= r.first * x;
+        return std::make_tuple(std::move(d), std::move(x), std::move(y));
+    } else {
+        auto [d, y, x] = ex_gcd<Int>(b, a % b);
+        y -= a / b * x;
+        return std::make_tuple(std::move(d), std::move(x), std::move(y));
+    }
 }
 
 template<size_t N, size_t ...I>
@@ -128,7 +141,7 @@ constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
 {
     if constexpr (sizeof...(Args) == 1) {
         using type = std::decay_t<std::tuple_element_t<0, std::tuple<Args...>>>;
-        return std::make_tuple(std::get<0>(args), type(1));
+        return std::make_tuple(std::get<0>(std::move(args)), type(1));
     } else if constexpr (sizeof...(Args) == 2) {
         return ::chao::detail::ex_gcd(std::get<0>(args), std::get<1>(args));
     } else {

@@ -70,6 +70,15 @@ constexpr auto operator *(F f, E&& e) noexcept
 
 #endif
 
+template<detail::ff_expr F>
+constexpr auto operator*(F f, const typename F::underlying_type& s) noexcept {
+    return f *= s;
+}
+template<detail::ff_expr F>
+constexpr auto operator*(const typename F::underlying_type& s, F f) noexcept {
+    return f *= s;
+}
+
 template<detail::ff_expr E>
 constexpr auto operator +(E&& e, typename std::remove_cvref_t<E>::field_type::int_type i) noexcept
 -> typename std::remove_cvref_t<E>::field_type
