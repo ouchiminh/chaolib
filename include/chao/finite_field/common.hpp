@@ -60,14 +60,14 @@ template<auto Characteristic, auto ...PrimitivePolynomial>
 class ff_property : public ff_expr_base{
 public:
     typedef std::decay_t<decltype(Characteristic)> int_type;
-    static constexpr int_type characteristic = Characteristic;
-    static constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
+    alignas(16) static constexpr int_type characteristic = Characteristic;
+    alignas(16) static constexpr std::size_t degree = sizeof...(PrimitivePolynomial) - 1;
 
     typedef modint<mod<characteristic>> underlying_type;
     typedef std::array<underlying_type, degree> repr_t;
     static_assert(((PrimitivePolynomial < Characteristic) && ...));
-    static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
-    static constexpr std::array<repr_t, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
+    alignas(16) static constexpr polynomial<underlying_type, degree> primitive{underlying_type(PrimitivePolynomial)...};
+    alignas(16) static constexpr std::array<repr_t, degree * 2> mul_table = calc_mul_table<underlying_type, PrimitivePolynomial...>();
 
     static constexpr auto calc_order() noexcept
     -> mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree>
@@ -78,7 +78,7 @@ public:
     }
 
     typedef mp_int<sign::mp_signed, std::max((std::size_t)64, sizeof(characteristic) * 8) * degree> order_type;
-    static constexpr order_type order = calc_order();
+    alignas(16) static constexpr order_type order = calc_order();
 };
 
 template<class T>

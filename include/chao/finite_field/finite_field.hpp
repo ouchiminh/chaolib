@@ -228,7 +228,7 @@ public:
 
 
 // private:
-    repr_t representation_;
+    alignas(16) repr_t representation_;
 };
 
 template<auto Characteristic, class PrimitivePolynomial>

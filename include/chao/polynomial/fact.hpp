@@ -9,8 +9,6 @@
 #include "../finite_field.hpp"
 #include "../mp_int/math.hpp"
 #include "../../Eigen/Core"
-#include "../../Eigen/Dense"
-#include "../../Eigen/LU"
 
 #include "detail/calc.hpp"
 

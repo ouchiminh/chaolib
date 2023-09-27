@@ -397,7 +397,7 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & 
     const index_type ysize = y.cefs_.degree() + 1;
     coefficients<T, U> ary;
     ary.resize(xsize + ysize - 1);
-    if(cefs_.raw_size() > THRESHOLD_KARATSUBA && y.cefs_.raw_size() > THRESHOLD_KARATSUBA)
+    if(cefs_.size() > THRESHOLD_KARATSUBA && y.cefs_.size() > THRESHOLD_KARATSUBA)
     {
         if(ysize <= xsize * 2 && xsize < ysize * 2)
         {
