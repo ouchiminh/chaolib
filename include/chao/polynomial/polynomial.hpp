@@ -170,7 +170,7 @@ constexpr polynomial<T, U> polynomial<T, U>::variable()
 {
     coefficients<T, U> ary;
     ary.resize(2);
-    ary.assign_at(0, 0);
+    ary.assign_at(0, T());
     ary.assign_at(1, 1);
     return polynomial(ary);
 }
@@ -232,7 +232,7 @@ constexpr polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
 template<typename T,typename U>
 constexpr polynomial<T,U>::polynomial()
 {
-    cefs_.assign_at(0, 0);
+    cefs_.assign_at(0, T());
 }
 
 template<typename T,typename U>

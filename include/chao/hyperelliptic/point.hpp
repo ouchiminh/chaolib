@@ -48,7 +48,7 @@ inline hyperelliptic<T, L>::point hyperelliptic<T, L>::point::operator-() const
 namespace detail {
 
 template<class P>
-concept point_type = std::is_same_v<typename hyperelliptic<typename P::field_type, typename P::length_designater>::divisor, P>;
+concept point_type = std::is_same_v<typename hyperelliptic<typename P::field_type, typename P::length_designater>::point, P>;
 
 } // namespace detail
 

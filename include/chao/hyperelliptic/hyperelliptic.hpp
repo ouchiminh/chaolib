@@ -15,7 +15,6 @@ public:
     class property {
     public:
         using field_type = typename T::field_type;
-    private:
         friend class hyperelliptic<T, L>;
         property() = delete;
         template<class M>
@@ -151,7 +150,7 @@ public:
     using field_type = typename T::field_type;
 
     hyperelliptic() = default;
-    hyperelliptic(const hyperelliptic&) = default;
+    hyperelliptic(const hyperelliptic&) = delete;
     hyperelliptic(hyperelliptic&&) = default;
 
     hyperelliptic& operator=(const hyperelliptic&) & = default;
