@@ -36,6 +36,7 @@
 #include <vector>
 
 #include "coefficients.hpp"
+#include "../finite_field.hpp"
 #include "../mp_int/math.hpp"
 #include "../mp_int/conversion.hpp"
 
