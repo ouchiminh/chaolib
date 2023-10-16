@@ -207,8 +207,6 @@ namespace std {
 
 template<class Mod>
 struct hash<chao::modint<Mod>> {
-    using is_transparent = typename chao::modint<Mod>::int_type;
-
     constexpr hash() = default;
     constexpr hash(const hash&) = default;
     constexpr hash(hash&&) = default;
@@ -217,8 +215,12 @@ struct hash<chao::modint<Mod>> {
     constexpr ~hash() = default;
 
     constexpr std::size_t operator()(const chao::modint<Mod>& x) const noexcept {
-        std::hash<typename chao::modint<Mod>::int_type> h;
-        return h(x.get());
+        if constexpr (std::is_fundamental_v<typename chao::modint<Mod>::int_type>) {
+            return x.get();
+        } else {
+            std::hash<typename chao::modint<Mod>::int_type> h;
+            return h(x.get());
+        }
     }
 };
 
