@@ -1,6 +1,7 @@
 #pragma once
 #include <cassert>
 #include <functional>
+#include <random>
 #include <type_traits>
 #include <utility>
 
@@ -215,12 +216,7 @@ struct hash<chao::modint<Mod>> {
     constexpr ~hash() = default;
 
     constexpr std::size_t operator()(const chao::modint<Mod>& x) const noexcept {
-        if constexpr (std::is_fundamental_v<typename chao::modint<Mod>::int_type>) {
-            return x.get();
-        } else {
-            std::hash<typename chao::modint<Mod>::int_type> h;
-            return h(x.get());
-        }
+        return (std::size_t)x.get();
     }
 };
 

@@ -825,7 +825,7 @@ struct hash<chao::polynomial<T, U>> {
 
         for(index_type i = 0; i < x.get_poly().size(); i = x.get_poly().next_index(i)) {
             b = std::hash<T>{}(x.get_poly()[i]);
-            h ^= (std::rotl(b, shift_width_per_coeff * (i & shift_mask)));
+            h ^= (std::rotl(b, (shift_width_per_coeff * i) & shift_mask));
         }
         return h;
     }
