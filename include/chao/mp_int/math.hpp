@@ -100,7 +100,7 @@ template<class Int>
 constexpr auto ex_gcd(const Int& a, const Int& b)
 -> std::tuple<Int, Int, Int>
 {
-    if (b == 0) return std::make_tuple((Int)a, (Int)1, (Int)0);
+    if (b == (Int)0) return std::make_tuple((Int)a, (Int)1, (Int)0);
     if constexpr(divisible<Int>) {
         auto cp = a;
         std::pair<Int&, Int> r = cp.div(b);

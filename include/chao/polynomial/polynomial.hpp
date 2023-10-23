@@ -53,7 +53,8 @@ public:
     constexpr polynomial(const polynomial<T,U> &);
     explicit constexpr polynomial(const coefficients<T, U> &);
     explicit constexpr polynomial(coefficients<T, U> &&);
-    explicit constexpr polynomial(const T &);
+    template<class Int>
+    explicit constexpr polynomial(const Int& i);
     explicit constexpr polynomial(std::initializer_list<T>&& il);
     template<class V> requires (!std::is_same_v<V, U>)
     constexpr polynomial(const polynomial<T, V>&);
@@ -160,7 +161,7 @@ constexpr std::pair<polynomial<T, U>&, polynomial<T, U>> polynomial<T, U>::div(c
             ary.assign_at(i, (this->cefs_[i+deg])*inv);
         else
             ary.assign_at(i, (this->cefs_[i+deg])/(y.cefs_[deg]));
-        *this -= polynomial::monomial(i,1)*y*ary[i];
+        *this -= polynomial::monomial(i,(T)1)*y*ary[i];
     }
     std::swap(cefs_, ary);
     return {*this, polynomial(std::move(ary))};
@@ -206,20 +207,23 @@ constexpr polynomial<T,U>::polynomial(const polynomial<T,U> & poly)
     : cefs_(poly.cefs_)
 {}
 
-template<typename T,typename U>
-constexpr polynomial<T,U>::polynomial(const T & val)
-{
-    cefs_.assign_at(0, val);
-}
-
 template <typename T, typename U>
 inline constexpr polynomial<T, U>::polynomial(std::initializer_list<T> &&il)
     : cefs_(std::move(il))
 {}
 
-template<typename T,typename U>
-template<class V> requires (!std::is_same_v<V, U>)
-constexpr polynomial<T,U>::polynomial(const polynomial<T, V>& other) {
+template <typename T, typename U>
+template <class Int>
+inline constexpr polynomial<T, U>::polynomial(const Int &i)
+{
+    cefs_.assign_at(0, (T)i);
+}
+
+template <typename T, typename U>
+template <class V>
+    requires(!std::is_same_v<V, U>)
+constexpr polynomial<T, U>::polynomial(const polynomial<T, V> &other)
+{
     static_assert(std::is_convertible_v<detail::index_type_of_t<V>, detail::index_type_of_t<U>>);
     cefs_.resize(other.degree() + 1);
     index_type i = -1;
@@ -454,9 +458,9 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator*=(const polynomial<T,U> & 
             polynomial y1p = polynomial(y.cefs_.range(0, half));
             polynomial y2p = polynomial(y.cefs_.range(half, y.cefs_.degree() + 1));
             coefficients<T, U> a = ((*this)*y1p).get_poly();
-            a.resize(half*2,0);
+            a.resize(half*2,(T)0);
             coefficients<T, U> b = ((*this)*y2p).get_poly();
-            b.resize(ysize,0);
+            b.resize(ysize,(T)0);
             index_type i;
             const index_type la = a.size();
             for(i = 0; i < la; i = a.next_index(i))
@@ -588,7 +592,7 @@ constexpr polynomial<T,U> & polynomial<T,U>::operator%=(const polynomial<T,U> & 
             buf = (this->cefs_[i+deg])*inv;
         else
             buf = (this->cefs_[i+deg])/(y.cefs_[deg]);
-        *this -= polynomial::monomial(i,1)*y*buf;
+        *this -= polynomial::monomial(i,(T)1)*y*buf;
     }
     // *this = std::move(poly_);
     return *this;
