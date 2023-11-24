@@ -2,3 +2,4 @@ testall
 *.exe
 *.out
 *.txt
+*.ilk
