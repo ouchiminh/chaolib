@@ -87,7 +87,7 @@ constexpr auto from_string(std::string_view str) {
         if (auto r = std::from_chars(str.data(), str.data() + str.size(), i); r.ec == std::errc()) {
             return i;
         } else {
-            throw std::invalid_argument("can't convert into integer from string");
+            throw std::invalid_argument("can't convert into integer from string.");
         }
     }
 }

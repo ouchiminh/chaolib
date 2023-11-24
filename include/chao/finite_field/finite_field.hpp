@@ -13,6 +13,8 @@
 #include "../modint.hpp"
 #include "../polynomial.hpp"
 
+#include "../except_concept.hpp"
+
 namespace chao {
 
 template<class T>
@@ -80,6 +82,10 @@ public:
     {}
     constexpr finite_field(const underlying_type& i)
         : representation_{i}
+    {}
+    template<int_except_for<int_type> Int>
+    constexpr finite_field(Int&& value)
+        : representation_{underlying_type(value)}
     {}
 
     constexpr explicit finite_field(const repr_t& expr)

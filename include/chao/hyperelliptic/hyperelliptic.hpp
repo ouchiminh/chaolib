@@ -66,7 +66,8 @@ public:
             }
             return *this;
         }
-
+        [[nodiscard]]
+        bool is_proper() const noexcept;
         [[nodiscard]]
         divisor operator-() const;
 

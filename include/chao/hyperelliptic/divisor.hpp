@@ -145,7 +145,15 @@ inline hyperelliptic<F, L>::divisor hyperelliptic<F, L>::divisor::identity(const
     return divisor(p, group::id);
 }
 
-template<detail::ff_expr F, class L>
+template <detail::ff_expr T, class L>
+inline bool hyperelliptic<T, L>::divisor::is_proper() const noexcept
+{
+    const auto& f = prop_->defining_equation;
+    return v.degree() < u.degree() && (f%d.u) == (d.v^2)%d.u;
+}
+
+
+template <detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor hyperelliptic<F, L>::divisor::operator-() const
 {
     return {prop_, u, -v}; 

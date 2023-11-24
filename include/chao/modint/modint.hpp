@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "../except_concept.hpp"
 #include "../mp_int.hpp"
 #include "modulus.hpp"
 
@@ -47,6 +48,13 @@ public:
         : mod{std::forward<Args>(args)...}
         , mrep_(mod.montgomery_representation(mod_abs(value, mod.get_modulus())))
     {}
+
+    template<int_except_for<int_type> Int>
+    constexpr explicit modint(Int&& value, const Mod& m = Mod{}) noexcept
+        : mod{m}
+        , mrep_(m.montgomery_representation(mod_abs<int_type>(value, m.get_modulus())))
+    {}
+
     template<detail::derived_mod_expr E>
     constexpr modint(E&& expr) {
         *this = expr;

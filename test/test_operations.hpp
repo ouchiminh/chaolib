@@ -613,6 +613,22 @@ OUCHI_TEST_CASE(signed_mpint_cmp_test_128) {
     for(auto i = 0u; i < loop; ++i) {
         a.poly[0] = r();
         a.poly[1] = r();
+        b.poly[0] = 0;
+        b.poly[1] = 0;
+
+        A = to_int128(a);
+        B = to_int128(b);
+
+        auto s = impl_base::cmp<chao::sign::mp_signed>(a,b);
+        auto S = A < B ? -1
+            : A > B ? 1
+            : 0;
+
+        OUCHI_REQUIRE_EQUAL(s, S);
+    }
+    for(auto i = 0u; i < loop; ++i) {
+        a.poly[0] = r();
+        a.poly[1] = r();
         b.poly[0] = a.poly[0];
         b.poly[1] = a.poly[1];
 
