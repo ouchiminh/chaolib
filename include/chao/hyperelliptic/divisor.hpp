@@ -1,6 +1,9 @@
 #pragma once
+#include <concepts>
+#include <iterator>
 #include <type_traits>
 
+#include "../polynomial/fact.hpp"
 #include "hyperelliptic.hpp"
 #include "../mp_int.hpp"
 
@@ -96,8 +99,24 @@ inline hyperelliptic<F, L>::divisor::divisor(const property* p, polynomial<field
     , v(std::move(v))
 {}
 
+template <detail::ff_expr T, class L>
+template <std::output_iterator<typename hyperelliptic<T, L>::point> OutputItr>
+inline void hyperelliptic<T, L>::divisor::points(OutputItr &&out) const
+{
+    // factorize u
+    std::list<std::pair<polynomial<field_type, L>, int>> factors = factorize(u);
+    // for each factor f, find a root r of f and let y be v(r).
+    // then (r, y) is a point of the divisor.
+    for (const auto &[f, m] : factors) {
+        field_type r = f(field_type::zero());
+        assert(f.degree() == 1);
+        *out++ = point(get_property(), r, v(r));
+    }
+}
+
 template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator+=(const divisor& d) {
+    assert(*(d.get_property()) == *prop_);
     switch (this->prop_->genus()) {
         // case 1:
         //     detail::g1_add<F, L>(*this, d);

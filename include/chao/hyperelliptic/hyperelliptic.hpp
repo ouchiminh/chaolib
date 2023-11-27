@@ -1,6 +1,7 @@
 #pragma once
 
-#include <memory>
+#include <concepts>
+#include <iterator>
 
 #include "../finite_field.hpp"
 #include "../mp_int.hpp"
@@ -36,6 +37,12 @@ public:
         int genus() const {
             return (defining_equation.degree() - 1) / 2;
         }
+        friend bool operator==(const property& p1, const property& p2) {
+            return p1.defining_equation == p2.defining_equation;
+        }
+        friend bool operator!=(const property& p1, const property& p2) {
+            return !(p1 == p2);
+        }
     };
 
     struct divisor {
@@ -66,6 +73,9 @@ public:
             }
             return *this;
         }
+        template <std::output_iterator<typename hyperelliptic<T, L>::point> OutputItr>
+        [[nodiscard]]
+        void points(OutputItr&& out) const;
         [[nodiscard]]
         bool is_proper() const noexcept;
         [[nodiscard]]

@@ -53,3 +53,24 @@ concept point_type = std::is_same_v<typename hyperelliptic<typename P::field_typ
 } // namespace detail
 
  }// namespace chao
+
+namespace std {
+
+template<chao::detail::point_type P>
+struct hash<P> {
+    constexpr hash() = default;
+    constexpr hash(const hash&) = default;
+    constexpr hash(hash&&) = default;
+    constexpr hash& operator=(const hash&) = default;
+    constexpr hash& operator=(hash&&) = default;
+    ~hash() = default;
+
+    std::size_t operator()(const P& p) const noexcept {
+        using field_type = typename P::field_type;
+        static constexpr shift_width = sizeof(std::size_t) * 8 / 3;
+        std::hash<field_type> h;
+        return h(p.x) ^ std::rotl(h(p.y), shift_width) ^ std::rotl(h(p.z), shift_width * 2);
+    }
+};
+
+}
