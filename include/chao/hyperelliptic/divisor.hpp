@@ -99,21 +99,6 @@ inline hyperelliptic<F, L>::divisor::divisor(const property* p, polynomial<field
     , v(std::move(v))
 {}
 
-template <detail::ff_expr T, class L>
-template <std::output_iterator<typename hyperelliptic<T, L>::point> OutputItr>
-inline void hyperelliptic<T, L>::divisor::points(OutputItr &&out) const
-{
-    // factorize u
-    std::list<std::pair<polynomial<field_type, L>, int>> factors = factorize(u);
-    // for each factor f, find a root r of f and let y be v(r).
-    // then (r, y) is a point of the divisor.
-    for (const auto &[f, m] : factors) {
-        field_type r = f(field_type::zero());
-        assert(f.degree() == 1);
-        while(m--) *out++ = point(get_property(), r, v(r));
-    }
-}
-
 template<detail::ff_expr F, class L>
 inline hyperelliptic<F, L>::divisor& hyperelliptic<F, L>::divisor::operator+=(const divisor& d) {
     assert(*(d.get_property()) == *prop_);
@@ -168,7 +153,7 @@ template <detail::ff_expr T, class L>
 inline bool hyperelliptic<T, L>::divisor::is_proper() const noexcept
 {
     const auto& f = prop_->defining_equation;
-    return v.degree() < u.degree() && (f%d.u) == (d.v^2)%d.u;
+    return v.degree() < u.degree() && (f%u) == (v^2)%u;
 }
 
 

@@ -106,10 +106,18 @@ OUCHI_TEST_CASE(test_square_free) {
         g *= chao::bi_pow(p, m);
     }
     OUCHI_REQUIRE_EQUAL(g, f);
+
+    g = field_type::identity();
+    f = (x + field_type(2)) * (x + field_type(3)) * (x + field_type(4));
+    ret = chao::square_free(f);
+    for(auto&[p, m] : ret) {
+        g *= chao::bi_pow(p, m);
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
 }
 
 OUCHI_TEST_CASE(test_factorize_polynomial) {
-    using field_type = chao::finite_field<5, 2,1>;
+    using field_type = chao::finite_field<37, 2,1>;
     chao::polynomial<field_type> f;
     auto x = f.variable();
 
@@ -122,8 +130,17 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
     auto ret = chao::factorize(f);
     OUCHI_REQUIRE_EQUAL(ret.size(), 6u);
     chao::polynomial<field_type> g(field_type::identity());
-    for(const auto&[f, e] : ret) {
-        g *= f ^ e;
+    for(const auto&[h, e] : ret) {
+        g *= h ^ e;
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
+
+    f = (x - field_type(7)) * (x - field_type(14)) * (x - field_type(6));
+    // f = (x - field_type(7)) * (x - field_type(23)) * (x - field_type(6));
+    ret = chao::factorize(f);
+    g = field_type::identity();
+    for(const auto&[h, e] : ret) {
+        g *= h ^ e;
     }
     OUCHI_REQUIRE_EQUAL(g, f);
 }

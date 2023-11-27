@@ -1,4 +1,6 @@
 #pragma once
+#include <vector>
+#include <iterator>
 
 #include "chao/hyperelliptic.hpp"
 #include "chao/finite_field.hpp"
@@ -78,4 +80,29 @@ OUCHI_TEST_CASE(test_divisor_reduction) {
 
     OUCHI_REQUIRE_EQUAL(d.u, (x^2) + (2*a+2)*x + a + (field_type)2);
     OUCHI_REQUIRE_EQUAL(d.v, field_type(2)*x+2*a+2);
+}
+
+OUCHI_TEST_CASE(test_divisor_to_points) {
+    using field_type = chao::finite_field<37LL, 2, 1>;
+    using gf = field_type;
+    const chao::polynomial<field_type> x = chao::polynomial<field_type>::variable();
+    chao::polynomial<field_type> f = (x^7) + gf(8)*(x^6) + gf(20)*(x^5) + gf(7)*(x^4) + gf(10)*(x^3) + gf(6)*(x^2) + gf(16)*x + gf(26);
+    chao::hyperelliptic<field_type> h(f);
+
+    std::vector<chao::hyperelliptic<field_type>::point> points;
+    auto itr = std::back_inserter(points);
+    *itr++ = h.get_point(7, 1, 1);
+    *itr++ = h.get_point(23, 9, 1);
+    *itr++ = h.get_point(6, 13, 1);
+
+    auto d = points[0].get_divisor() + points[1].get_divisor() + points[2].get_divisor();
+
+    OUCHI_REQUIRE_TRUE(d.is_proper());
+    OUCHI_REQUIRE_EQUAL(d.u.degree(), 3);
+
+    d.points(std::back_inserter(points));
+    OUCHI_REQUIRE_EQUAL(points.size(), 6u);
+    for(int i = 0; i < 3; ++i) {
+        OUCHI_REQUIRE_TRUE(std::find(points.begin() + 3, points.end(), points[i]) != points.end());
+    }
 }

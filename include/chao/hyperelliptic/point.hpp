@@ -20,7 +20,7 @@ hyperelliptic<T, L>::point::point(const property* p, const T& x, const T& y, con
     , y{y}
     , z{z}
 {
-    if (y * y != prop_->f()(x)) throw std::runtime_error("point is not on the curve");
+    if (y * y != prop_->f()(x)) throw std::runtime_error("point is not on the curve:(" + to_string(x) + ":" + to_string(y) + ":" + to_string(z) + ")");
 }
 
 template<detail::ff_expr T, class L>

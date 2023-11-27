@@ -46,6 +46,8 @@ public:
         }
     };
 
+    struct point;
+
     struct divisor {
         using field_type = typename T::field_type;
         using length_designater = L;
@@ -74,9 +76,22 @@ public:
             }
             return *this;
         }
-        template <std::output_iterator<typename hyperelliptic<T, L>::point> OutputItr>
-        [[nodiscard]]
-        void points(OutputItr&& out) const;
+        template <std::output_iterator<point> OutputItr>
+        void points(OutputItr&& out) const {
+            // factorize u
+            std::list<std::pair<polynomial<field_type, L>, int>> factors = factorize(u);
+            polynomial<field_type, L> r(field_type::identity());
+            // for each factor f, find a root r of f and let y be v(x).
+            // then (x, y) is a point of the divisor.
+            for (const auto &[f, m] : factors) {
+                field_type x = f(field_type::zero());
+                r *= f ^ m;
+                assert(f.degree() == 1);
+                int n = m;
+                while(n--) *out++ = point(get_property(), x, v(x));
+            }
+            std::cout << "result:" << r << ' ' << u << '\n';
+        }
         [[nodiscard]]
         bool is_proper() const noexcept;
         [[nodiscard]]
