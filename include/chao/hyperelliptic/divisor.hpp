@@ -110,8 +110,7 @@ inline void hyperelliptic<T, L>::divisor::points(OutputItr &&out) const
     for (const auto &[f, m] : factors) {
         field_type r = f(field_type::zero());
         assert(f.degree() == 1);
-        while(m--)
-            *out++ = point(get_property(), r, v(r));
+        while(m--) *out++ = point(get_property(), r, v(r));
     }
 }
 

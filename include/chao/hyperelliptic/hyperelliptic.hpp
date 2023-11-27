@@ -2,6 +2,7 @@
 
 #include <concepts>
 #include <iterator>
+#include <compare>
 
 #include "../finite_field.hpp"
 #include "../mp_int.hpp"
@@ -113,7 +114,7 @@ public:
         [[nodiscard]]
         friend bool operator==(const divisor& d1, const divisor& d2) {
             assert(d1.prop_ == d2.prop_);
-            return d1.u == d2.u && d1.v == d2.v;
+            return *d1.prop_ == *d2.prop_ && d1.u == d2.u && d1.v == d2.v;
         }
 
         [[nodiscard]]
@@ -151,6 +152,15 @@ public:
         [[nodiscard]]
         friend divisor operator-(const point& p1, const point& p2) {
             return (divisor)p1 + (divisor)-p2;
+        }
+        [[nodiscard]]
+        friend bool operator==(const point& p1, const point& p2) {
+            if (p1.z == 0 || p2.z == 0) return p1.z == p2.z;
+            return *(p1.prop_) == *(p2.prop_) && p1.x/ p1.z == p2.x/p2.z && p1.y/p1.z == p2.y/p2.z;
+        }
+        [[nodiscard]]
+        friend bool operator!=(const point& p1, const point& p2) {
+            return !(p1 == p2);
         }
     private:
         const property* prop_;
