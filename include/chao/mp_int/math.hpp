@@ -175,4 +175,5 @@ template<class Int>
 constexpr Int mod_abs(const Int& a, const Int m) noexcept {
     return a < 0 ? (Int)(a % m + m) : (Int)(a % m);
 }
+
 }

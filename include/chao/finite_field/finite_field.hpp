@@ -3,6 +3,7 @@
 #include <array>
 #include <bit>
 #include <functional>
+#include <optional>
 #include <random>
 #include <type_traits>
 #include <utility>
@@ -66,12 +67,28 @@ public:
     static constexpr finite_field  generator() noexcept {
         return primitive_element();
     }
-    template<class Rnd>
+    template<class Rnd, class RndAdp>
     [[nodiscard]]
-    static finite_field random(Rnd&& rnd) noexcept {
-        using order_type = std::unwrap_ref_decay_t<decltype(order)>;
-        using random_type = random_int_generator<std::remove_cvref_t<Rnd>, order_type>;
-        return bi_pow(generator(), random_type{}(rnd));
+    static auto random(Rnd&& rnd, RndAdp&& adaptor) noexcept
+    -> std::enable_if_t<std::is_invocable_r_v<int_type, RndAdp, Rnd>, finite_field>
+    {
+        repr_t r{};
+        for(auto& x : r) x = adaptor(rnd);
+        return finite_field(r);
+    }
+    template<std::invocable<> Rnd>
+    [[nodiscard]]
+    static auto random(Rnd&& rnd) noexcept 
+    -> std::enable_if_t<std::is_invocable_r_v<int_type, Rnd>, finite_field>
+    {
+        random_int_distributer<int_type> d(0, characteristic);
+        return random(rnd, d);
+    }
+    [[nodiscard]]
+    static finite_field random(std::optional<int> seed = std::nullopt) {
+        if (!seed.has_value()) seed = std::random_device{}();
+        random_int_generator<std::mt19937_64, int_type> rnd(*seed);
+        return random(rnd, std::mt19937_64(*seed));
     }
 
     constexpr finite_field() = default;

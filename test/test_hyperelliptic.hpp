@@ -83,26 +83,61 @@ OUCHI_TEST_CASE(test_divisor_reduction) {
 }
 
 OUCHI_TEST_CASE(test_divisor_to_points) {
-    using field_type = chao::finite_field<37LL, 2, 1>;
-    using gf = field_type;
-    const chao::polynomial<field_type> x = chao::polynomial<field_type>::variable();
-    chao::polynomial<field_type> f = (x^7) + gf(8)*(x^6) + gf(20)*(x^5) + gf(7)*(x^4) + gf(10)*(x^3) + gf(6)*(x^2) + gf(16)*x + gf(26);
-    chao::hyperelliptic<field_type> h(f);
+    {
+        using field_type = chao::finite_field<37LL, 2, 1>;
+        using gf = field_type;
+        const chao::polynomial<field_type> x = chao::polynomial<field_type>::variable();
+        chao::polynomial<field_type> f = (x^7) + gf(8)*(x^6) + gf(20)*(x^5) + gf(7)*(x^4) + gf(10)*(x^3) + gf(6)*(x^2) + gf(16)*x + gf(26);
+        chao::hyperelliptic<field_type> h(f);
 
-    std::vector<chao::hyperelliptic<field_type>::point> points;
-    auto itr = std::back_inserter(points);
-    *itr++ = h.get_point(7, 1, 1);
-    *itr++ = h.get_point(23, 9, 1);
-    *itr++ = h.get_point(6, 13, 1);
+        std::vector<chao::hyperelliptic<field_type>::point> points;
+        auto itr = std::back_inserter(points);
+        *itr++ = h.get_point(7, 1, 1);
+        *itr++ = h.get_point(23, 9, 1);
+        *itr++ = h.get_point(6, 13, 1);
 
-    auto d = points[0].get_divisor() + points[1].get_divisor() + points[2].get_divisor();
+        auto d = points[0].get_divisor() + points[1].get_divisor() + points[2].get_divisor();
 
-    OUCHI_REQUIRE_TRUE(d.is_proper());
-    OUCHI_REQUIRE_EQUAL(d.u.degree(), 3);
+        OUCHI_REQUIRE_TRUE(d.is_proper());
+        OUCHI_REQUIRE_EQUAL(d.u.degree(), 3);
 
-    d.points(std::back_inserter(points));
-    OUCHI_REQUIRE_EQUAL(points.size(), 6u);
-    for(int i = 0; i < 3; ++i) {
-        OUCHI_REQUIRE_TRUE(std::find(points.begin() + 3, points.end(), points[i]) != points.end());
+        d.points(std::back_inserter(points));
+        OUCHI_REQUIRE_EQUAL(points.size(), 6u);
+        for(int i = 0; i < 3; ++i) {
+            OUCHI_REQUIRE_TRUE(std::find(points.begin() + 3, points.end(), points[i]) != points.end());
+        }
     }
+}
+
+OUCHI_TEST_CASE(test_prime_divisor_distribution) {
+    using field_type = chao::finite_field<131LL, 2, 1>;
+    using gf = field_type;
+    using divisor = typename chao::hyperelliptic<field_type>::divisor;
+    const chao::polynomial<field_type> x = chao::polynomial<field_type>::variable();
+    chao::polynomial<field_type> f = (x^7) + gf(26)*(x^6) + gf(117)*(x^5) + gf(68)*(x^4) + gf(129)*(x^3) + gf(124)*(x^2) + gf(92)*x + gf(32);
+    chao::hyperelliptic<field_type> h(f);
+    divisor d1(h.get_property()), d2(h.get_property());
+    long long a = 0, b = 0;
+    d1.u = (x^3) + gf(110)*(x^2) + gf(65)*x + gf(32);
+    d1.v = gf(48)*(x^2) + gf(96)*x + gf(112);
+
+    d2.u = (x^3) + gf(58)*(x^2) + gf(52)*x + gf(58);
+    d2.v = gf(97)*(x^2) + gf(130)*x + gf(91);
+
+    OUCHI_REQUIRE_TRUE(d1.is_proper());
+    OUCHI_REQUIRE_TRUE(d2.is_proper());
+
+    chao::default_random_walk<chao::group::additive, divisor, long long> rw(d1, d2, 2617024, 20);
+    std::vector<chao::hyperelliptic<gf>::point> v;
+
+    for (int i = 0; i < 100; ++i) {
+        auto d =rw(d1, d2, a, b);
+        auto factors = factorize(d.u);
+        auto dmax = 0;
+        for(const auto& [f, m] : factors) {
+            dmax = std::max(dmax, f.degree());
+        }
+        if (dmax == 1) d.points(std::back_inserter(v));
+    }
+
 }

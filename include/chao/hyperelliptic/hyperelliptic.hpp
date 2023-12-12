@@ -78,19 +78,36 @@ public:
         }
         template <std::output_iterator<point> OutputItr>
         void points(OutputItr&& out) const {
+            std::string res;
+            bool ret = points(res, std::forward<OutputItr>(out));
+            if (!ret) throw std::runtime_error(res);
+        }
+        template <std::output_iterator<point> OutputItr>
+        [[nodiscard]]
+        bool points(std::string& error, OutputItr&& out) const {
             // factorize u
             std::list<std::pair<polynomial<field_type, L>, int>> factors = factorize(u);
             polynomial<field_type, L> r(field_type::identity());
             // for each factor f, find a root r of f and let y be v(x).
             // then (x, y) is a point of the divisor.
-            for (const auto &[f, m] : factors) {
-                field_type x = f(field_type::zero());
-                r *= f ^ m;
-                assert(f.degree() == 1);
-                int n = m;
-                while(n--) *out++ = point(get_property(), x, v(x));
+            if (!is_proper()) {
+                error = "cannot convert to points.";
+                return false;
             }
-            std::cout << "result:" << r << ' ' << u << '\n';
+            for (const auto &[f, m] : factors) {
+                field_type x = f[0] / f[1];
+                if (f.degree() != 1) {
+                    error = "not a linear factor.";
+                    return false;
+                }
+                if (prop_->defining_equation(x) != v(x) * v(x)) x = -x;
+                int n = m;
+                while(n--) {
+                    *out++ = point(get_property(), x, v(x));
+                }
+                assert(prop_->f()(x) == v(x) * v(x));
+            }
+            return true;
         }
         [[nodiscard]]
         bool is_proper() const noexcept;
@@ -209,6 +226,10 @@ public:
     [[nodiscard]]
     point get_point(const field_type& x, const field_type& y, const field_type& z = 1) const {
         return point(prop_.get(), x, y, z);
+    }
+    [[nodiscard]]
+    bool on_curve(const field_type& x, const field_type& y) const noexcept {
+        return prop_->f()(x) == y * y;
     }
     template<class M>
     [[nodiscard]]

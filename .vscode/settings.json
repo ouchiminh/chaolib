@@ -80,6 +80,7 @@
         "span": "cpp",
         "stack": "cpp",
         "variant": "cpp",
-        "xhash": "cpp"
+        "xhash": "cpp",
+        "unordered_set": "cpp"
     }
 }

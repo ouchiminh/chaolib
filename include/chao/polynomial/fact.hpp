@@ -38,6 +38,7 @@ auto square_free(::chao::polynomial<T, U> f)
             auto g = flat / flat1;
             flat = flat1;
             F = F * bi_pow(g, m);
+            g = g.to_monique();
             if(g != field_type::identity()) ret.emplace_back(g, m);
         }
     }
@@ -95,7 +96,7 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
     // make random linear combination of basis_polynomial
 
     std::list<std::pair<polynomial_type, int>> F;
-    std::mt19937_64 rnd{std::random_device{}()};
+    random_int_generator<std::mt19937_64, typename field_type::int_type> rnd{std::random_device{}()};
     do {
         constexpr auto exp = expr_to_entity((field_type::order - 1) / 2);
         polynomial_type g;

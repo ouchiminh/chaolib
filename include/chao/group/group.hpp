@@ -114,9 +114,9 @@ struct default_random_walk : public random_walk_base<G, I> {
 
     static G group_op(const G& g, const G& x, const I& a, const I& b) {
         if constexpr (std::same_as<decltype(GroupTag), group::additive_tag>) {
-            return x * a + g * b;
+            return x * b + g * a;
         } else if constexpr (std::same_as<decltype(GroupTag), group::multiplicative_tag>) {
-            return bi_pow(x, a) * bi_pow(g, b);
+            return bi_pow(x, b) * bi_pow(g, a);
         } else {
             static_assert(always_false<GroupTag>::value, "GroupTag must be either additive_tag or multiplicative_tag.");
         }
@@ -172,15 +172,14 @@ auto rho_dlp(const G& g, const G& x, const I& order, RandomWalk&& rw)
         //     goto RETRY;
         // }
     } while (y != y2);
-    auto [d, l, _] = ex_gcd(expr_to_entity(alpha-alpha2), order);
+    auto [d, l, _] = ex_gcd(expr_to_entity(beta-beta2), order);
     if (abs(d) != 1) {
         rw.reset(g, x);
         goto RETRY;
     } else if (d == -1) {
         l = -l;
     }
-    std::cout << "cnt: " << cnt << '\n';
-    return mod_abs<I>((beta2 - beta) * l, order);
+    return mod_abs<I>((alpha2 - alpha) * l, order);
 }
 
 /**

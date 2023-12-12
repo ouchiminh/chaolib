@@ -67,7 +67,7 @@ struct hash<P> {
 
     std::size_t operator()(const P& p) const noexcept {
         using field_type = typename P::field_type;
-        static constexpr shift_width = sizeof(std::size_t) * 8 / 3;
+        static constexpr int shift_width = sizeof(std::size_t) * 8 / 3;
         std::hash<field_type> h;
         return h(p.x) ^ std::rotl(h(p.y), shift_width) ^ std::rotl(h(p.z), shift_width * 2);
     }

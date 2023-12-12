@@ -48,7 +48,7 @@ constexpr auto sqrt(const E& square) noexcept
     assert(is_square(x));
     constexpr unsigned int s = countr_zero(field::order - 1);
     constexpr typename field::order_type t = expr_to_entity((field::order - 1) >> s);
-    constexpr field b = find_non_square<field>();
+    field b = find_non_square<field>();
     field c = bi_pow(b, t);
     field inv = x.inv();
     field r = bi_pow(x, (t + 1) >> 1);

@@ -401,3 +401,15 @@ OUCHI_TEST_CASE(mp_int_tmpexpr_add_benchmark128) {
     OUCHI_REQUIRE_EQUAL(res.value_.poly[1], (std::uint64_t)(RES >> 64));
 }
 #endif
+
+OUCHI_TEST_CASE(test_mp_int_uniform_distribution) {
+    chao::int128_t min = -5, max = 20;
+    chao::random_int_distributer<chao::int128_t> d(min, max);
+    chao::random_int_generator<std::mt19937_64, chao::int128_t> g(std::random_device{}());
+
+    for(int i = 0; i < 100; ++i) {
+        auto r = d(g);
+        OUCHI_REQUIRE_TRUE(r >= min);
+        OUCHI_REQUIRE_TRUE(r < max);
+    }
+}

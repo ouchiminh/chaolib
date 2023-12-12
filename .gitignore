@@ -3,3 +3,4 @@ testall
 *.out
 *.txt
 *.ilk
+*.pdb

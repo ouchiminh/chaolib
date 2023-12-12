@@ -153,7 +153,7 @@ template <detail::ff_expr T, class L>
 inline bool hyperelliptic<T, L>::divisor::is_proper() const noexcept
 {
     const auto& f = prop_->defining_equation;
-    return v.degree() < u.degree() && (f%u) == (v^2)%u;
+    return ((v * v)-f)%u == field_type::zero();
 }
 
 

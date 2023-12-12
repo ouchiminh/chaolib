@@ -145,6 +145,22 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
     OUCHI_REQUIRE_EQUAL(g, f);
 }
 
+OUCHI_TEST_CASE(test_factorize_polynomial_131) {
+    // 1x^{3}+(63)x^{2}+(85)x^{1}+(65)
+    using field_type = chao::finite_field<131, 2,1>;
+    using gf = field_type;
+    chao::polynomial<field_type> f;
+    auto x = f.variable();
+
+    f = (x^3) + gf(64) * (x^2) + gf(85) * x + gf(65);
+    auto ret = chao::factorize(f);
+    chao::polynomial<field_type> g(field_type::identity());
+    for(const auto&[h, e] : ret) {
+        g *= h ^ e;
+    }
+    OUCHI_REQUIRE_EQUAL(g, f);
+}
+
 OUCHI_TEST_CASE(test_constexpr_polynomial) {
     constexpr chao::polynomial<int, chao::detail::fixed_length<3>> p{1,2,3};
     static_assert(p[0] == 1);

@@ -74,4 +74,39 @@ public:
     }
 };
 
+/**
+ * @brief random_int_distributer that generates random integer in range of [a, b) based on the random engine passed in operator()
+ * @param T type of the result type. ex) int, mp_int
+*/
+template<detail::expression T>
+class random_int_distributer {
+public:
+    using int_type = std::remove_cvref_t<T>;
+    using result_type = int_type;
+
+    random_int_distributer()
+        : random_int_distributer(0, detail::sign_v<int_type> == sign::mp_signed ? ((int_type)1 << (detail::bit_length_v - 1)) - 1 : (int_type)-1)
+    {}
+    random_int_distributer(int_type a, int_type b)
+        : min_(std::min(a, b))
+        , max_(std::max(a, b))
+    {}
+    template<class Rnd>
+    [[nodiscard]]
+    auto operator()(Rnd&& rnd) const
+    -> std::enable_if_t<std::is_invocable_r_v<int_type, Rnd>, int_type>
+    {
+        // https://www.pcg-random.org/posts/bounded-rands.html
+        const int_type range = max_ - min_;
+        int_type t = (-range) % range;
+        while(true) {
+            int_type r = rnd();
+            if (r >= t)
+                return (r % range) + min_;
+        }
+    }
+private:
+    int_type min_, max_;
+};
+
 }
