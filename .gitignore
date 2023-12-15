@@ -4,3 +4,4 @@ testall
 *.txt
 *.ilk
 *.pdb
+.vs/*

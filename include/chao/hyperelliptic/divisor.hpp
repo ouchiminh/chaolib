@@ -54,7 +54,8 @@ inline void cantor(divisor<F, L>& summand, const divisor<F, L>& addend) {
     assert(summand.get_property() == addend.get_property() && summand.get_property() != nullptr);
 
     auto [di, s1, s2, s3] = ex_gcd(summand.u, addend.u, summand.v + addend.v);
-    ::chao::polynomial<field_type, L> nu = summand.u * addend.u / (di^2);
+    // ::chao::polynomial<field_type, L> nu = summand.u * addend.u / (di^2);
+    ::chao::polynomial<field_type, L> nu = (summand.u/di) * (addend.u / di);
     auto [l, t1, t2] = ex_gcd(di, nu);
     ::chao::polynomial<field_type, L> nv = (t1*(s1*summand.u*addend.v + s2*addend.u*summand.v + s3 * (summand.v * addend.v + summand.get_property()->f())))/l % nu; 
 

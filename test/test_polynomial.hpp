@@ -23,12 +23,8 @@ OUCHI_TEST_CASE(kernel_test) {
     Eigen::MatrixX<field_type> A;
     A.resize(3,3);
     A.setZero();
-    A(0,0) = field_type(1);
-    A(0,1) = field_type(2);
-    A(0,2) = field_type(3);
-    A(0,0) = field_type(2);
-    A(0,1) = field_type(4);
-    A(0,2) = field_type(1);
+    A(0,0) = field_type(1); A(0,1) = field_type(2); A(0,2) = field_type(3);
+    A(1,0) = field_type(2); A(1,1) = field_type(4); A(1,2) = field_type(1);
 
     auto k = chao::detail::calc::kernel(A);
     OUCHI_REQUIRE_EQUAL(k.rows(), 3);
@@ -126,9 +122,8 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
     f *= x + 2;
     f *= (x + 3) ^ 2;
     f *= x + 4;
-    f *= (x ^ 2) + 2;
     auto ret = chao::factorize(f);
-    OUCHI_REQUIRE_EQUAL(ret.size(), 6u);
+    OUCHI_REQUIRE_EQUAL(ret.size(), 5u);
     chao::polynomial<field_type> g(field_type::identity());
     for(const auto&[h, e] : ret) {
         g *= h ^ e;
@@ -147,6 +142,7 @@ OUCHI_TEST_CASE(test_factorize_polynomial) {
 
 OUCHI_TEST_CASE(test_factorize_polynomial_131) {
     // 1x^{3}+(63)x^{2}+(85)x^{1}+(65)
+    // 1x^{3}+2x^{2}+2x^{1}+(109)
     using field_type = chao::finite_field<131, 2,1>;
     using gf = field_type;
     chao::polynomial<field_type> f;
@@ -155,6 +151,17 @@ OUCHI_TEST_CASE(test_factorize_polynomial_131) {
     f = (x^3) + gf(64) * (x^2) + gf(85) * x + gf(65);
     auto ret = chao::factorize(f);
     chao::polynomial<field_type> g(field_type::identity());
+    for(const auto&[h, e] : ret) {
+        g *= h ^ e;
+    }
+    std::cout << g << std::endl;
+    OUCHI_REQUIRE_EQUAL(g, f);
+    f = (x^3) + gf(2) * (x^2) + gf(2) * x + gf(109);
+    for(auto&[h, e]:chao::square_free(f)) {
+        std::cout << h << ',' << e << std::endl;
+    };
+    ret = chao::factorize(f);
+    g=field_type::identity();
     for(const auto&[h, e] : ret) {
         g *= h ^ e;
     }

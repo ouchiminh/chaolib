@@ -57,6 +57,16 @@ auto square_free(::chao::polynomial<T, U> f)
     return ret;
 }
 
+template<class F>
+void print_matrix(const Eigen::MatrixX<F>& m) {
+    for(int i = 0; i < m.rows(); ++i) {
+        for(int j = 0; j < m.cols(); ++j) {
+            std::cout << m(i, j) << " ";
+        }
+        std::cout << "\n";
+    }
+    std::cout << "===========\n";
+}
 
 template<detail::ff_expr T, std::integral U>
 [[nodiscard]]
@@ -78,9 +88,19 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
             pbm(i, j) = xqi_rem.get_poly()[j];
         }
     }
+    // print_matrix(pbm);
     pbm -= Eigen::MatrixX<field_type>::Identity(sqf.degree(), sqf.degree());
     // find kernel of Petr-Berlekamp Matrix
     auto basis = detail::calc::kernel(pbm);
+
+#ifdef DEBUG
+    std::cout << sqf << "\n";
+    std::cout << "pbm\n";
+    print_matrix(pbm);
+    print_matrix(detail::calc::gauss_elimination(pbm));
+    std::cout << "basis\n";
+    print_matrix(basis);
+#endif
     if (basis.cols() <= 1) return {{sqf, 1}};
 
     // construct polynomial whose coefficients are the basis column
@@ -98,12 +118,14 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
     std::list<std::pair<polynomial_type, int>> F;
     random_int_generator<std::mt19937_64, typename field_type::int_type> rnd{std::random_device{}()};
     do {
+        // https://miz-ar.info/math/algebraic-real/posts/11-factorization3.html
+        // TODO: http://www.math.kobe-u.ac.jp/Asir/ca.pdf  p.49
         constexpr auto exp = expr_to_entity((field_type::order - 1) / 2);
         polynomial_type g;
         for(int i = 0; i < basis.cols(); ++i) {
             g += basis_polynomial[i] * field_type::random(rnd);
         }
-        auto h = gcd(sqf, (g ^ exp) - field_type::identity());
+        auto h = gcd(sqf, (g ^= exp) - field_type::identity());
         if (h.degree() == sqf.degree() || h.degree() == 0) continue;
         F.splice(F.end(), berlekamp(h));
         F.splice(F.end(), berlekamp(sqf / h));
