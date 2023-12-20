@@ -93,15 +93,28 @@ struct default_random_walk : public random_walk_base<G, I> {
     }
 
     void reset(const G& g, const G& x) override {
-        chao::random_int_generator<std::mt19937_64, I> rnd(std::random_device{}());
+        // chao::random_int_generator<std::mt19937_64, I> rnd(std::random_device{}());
+        // size_t steps = alpha.size();
+        // alpha.clear();
+        // beta.clear();
+        // r.clear();
+        // for (size_t i = 0u; i < steps; ++i) {
+        //     alpha.push_back(mod_abs<I>(rnd(), order));
+        //     beta.push_back(mod_abs<I>(rnd(), order));
+        //     r.push_back(group_op(g, x, alpha.back(), beta.back()));
+        // }
+
+        std::mt19937 rnd;
         size_t steps = alpha.size();
-        alpha.clear();
-        beta.clear();
-        r.clear();
         for (size_t i = 0u; i < steps; ++i) {
-            alpha.push_back(mod_abs<I>(rnd(), order));
-            beta.push_back(mod_abs<I>(rnd(), order));
-            r.push_back(group_op(g, x, alpha.back(), beta.back()));
+            auto c = rnd();
+            if (c & 1) {
+                alpha[i] = mod_abs<I>(alpha[i] + 1, order);
+                r[i] = group_op(r[i], g);
+            } if (c & 2) {
+                beta[i] = mod_abs<I>(beta[i] + 1, order);
+                r[i] = group_op(r[i], x);
+            }
         }
     }
 
