@@ -125,7 +125,7 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
         for(int i = 0; i < basis.cols(); ++i) {
             g += basis_polynomial[i] * field_type::random(rnd);
         }
-        auto h = gcd(sqf, (g ^= exp) - field_type::identity());
+        auto h = gcd(sqf, bi_pow(g, exp, sqf) - field_type::identity());
         if (h.degree() == sqf.degree() || h.degree() == 0) continue;
         F.splice(F.end(), berlekamp(h));
         F.splice(F.end(), berlekamp(sqf / h));

@@ -6,46 +6,57 @@
 namespace chao::detail {
 
 struct calc {
+    template<ff_expr T>
+    [[nodiscard]]
+    static Eigen::MatrixX<T> gauss_elimination(Eigen::MatrixX<T> m) {
+        int processed_row = 0;
+        for (int i = 0; i < m.rows(); ++i) {
+            // find row with non-zero i-th element
+            int p = processed_row;
+            while (p < m.rows() && m(p, i) == 0) ++p;
+            if (p == m.rows()) continue;
+            /**
+             * @post m(p, i) != 0 && m(r, i) == 0 for all r < p
+             */
+            // swap row
+            if (p != processed_row) m.row(processed_row).swap(m.row(p));
+            /**
+             * @post m(processed_row, i) != 0
+             */
+            m.row(processed_row) *= m(processed_row, i).inv();
+            // eliminate j-th row except for processed_row-th row
+            for (int j = 0; j < m.rows(); ++j) {
+                if (m(j, i) == 0 || j == processed_row) continue;
+                m.row(j) -= m(j, i) * m.row(processed_row);
+            }
+            ++processed_row;
+        }
+        return m;
+    }
 
     template<ff_expr T>
     [[nodiscard]]
-    static Eigen::MatrixX<T> kernel(Eigen::MatrixX<T> m) {
+    static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m) {
         Eigen::MatrixX<T> basis;
-        // gauss elimination
-        for (int i = 0; i < m.rows(); ++i) {
-            // find row with non-zero i-th element
-            int p = i;
-            while (p < m.rows() && m(p, i) == 0) ++p;
-            if (p == m.rows()) {
-                // i-th column is zero at all rows
-                // add basis vector
-                basis.conservativeResize(m.rows(), basis.cols() + 1);
-                for (int j = 0; j < m.rows(); ++j) {
-                    basis(j, basis.cols() - 1) = -m(j, i);
-                }
-                basis(i, basis.cols() - 1) = T(1);
+        auto eliminated = gauss_elimination(m);
+        int processed_column = 0;
+        for(int r = 0; r < eliminated.rows(); ++r) {
+            int k;
+            // find non-zero row
+            for (k = r; k < eliminated.cols(); ++k) {
+                if (eliminated(r, k) != 0) break;
             }
-
-            if (p >= m.rows()) continue;
-            if (p != i) m.row(i).swap(m.row(p));
-            // eliminate above i-th row
-            T inv = m(i, i).inv();
-            for (int j = 0; j < i; ++j) {
-                if (m(j, i) == 0) continue;
-                T c = m(j, i) * inv;
-                m.row(j) -= c * m.row(i);
+            // assert(eliminated(r, k) == T::identity());
+            for (int c = processed_column; c < k; ++c) {
+                basis.conservativeResize(eliminated.cols(), basis.cols() + 1);
+                basis.col(basis.cols() - 1) = -eliminated.col(c);
+                basis(c, basis.cols() - 1) = T::identity();
             }
-            // eliminate i-th row
-            m.row(i) *= inv;
-            // eliminate under i-th row
-            for (int j = i + 1; j < m.rows(); ++j) {
-                if (m(j, i) == 0) continue;
-                T c = m(j, i) * inv;
-                m.row(j) -= c * m.row(i);
-            }
+            processed_column = k + 1;
+            if (k == eliminated.rows()) break;
         }
         return basis;
-    } 
+    }
 
 };
 

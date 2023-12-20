@@ -115,6 +115,9 @@ private:
     coefficients<T, U> cefs_;
     inline static long long _count = 0;
 };
+} //namespace chao
+#include "power.hpp"
+namespace chao {
 
 template<typename T,typename U>
 constexpr polynomial<T,U> operator+(const T & x,const polynomial<T,U> & y)
@@ -504,7 +507,9 @@ constexpr polynomial<T,U> polynomial<T,U>::operator^(const index_type & index)co
 template<typename T,typename U>
 constexpr polynomial<T,U> & polynomial<T,U>::operator^=(index_type index)
 {
-    return *this = bi_pow(std::move(*this), index);
+    // power::poly_power(*this, *this, index);
+    *this = bi_pow(*this, index);
+    return *this;
 }
 
 template<typename T,typename U>

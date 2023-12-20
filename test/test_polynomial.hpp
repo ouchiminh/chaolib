@@ -80,6 +80,13 @@ OUCHI_TEST_CASE(polynomial_ff_str_conversion_test) {
     OUCHI_REQUIRE_EQUAL(q, p);
 }
 
+OUCHI_TEST_CASE(test_polynomial_power) {
+    chao::polynomial<int> x = chao::polynomial<int>::variable();
+    chao::polynomial<int> f = x + 1;
+    f ^= 2;
+    OUCHI_REQUIRE_EQUAL(f, (x^2) + 2*x + 1);
+}
+
 OUCHI_TEST_CASE(test_square_free) {
     using field_type = chao::finite_field<5, 3,3,0,1>;
     chao::polynomial<field_type> f, g(field_type::identity());
@@ -154,12 +161,11 @@ OUCHI_TEST_CASE(test_factorize_polynomial_131) {
     for(const auto&[h, e] : ret) {
         g *= h ^ e;
     }
-    std::cout << g << std::endl;
     OUCHI_REQUIRE_EQUAL(g, f);
     f = (x^3) + gf(2) * (x^2) + gf(2) * x + gf(109);
-    for(auto&[h, e]:chao::square_free(f)) {
-        std::cout << h << ',' << e << std::endl;
-    };
+    // for(auto&[h, e]:chao::square_free(f)) {
+    //     std::cout << h << ',' << e << std::endl;
+    // }
     ret = chao::factorize(f);
     g=field_type::identity();
     for(const auto&[h, e] : ret) {
