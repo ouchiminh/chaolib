@@ -1,8 +1,9 @@
 #pragma once
 
+#include <cassert>
+#include <compare>
 #include <concepts>
 #include <iterator>
-#include <compare>
 
 #include "../finite_field.hpp"
 #include "../mp_int.hpp"
@@ -65,7 +66,8 @@ public:
         divisor& operator-=(const divisor& d);
         template<detail::expression I>
         divisor& operator*=(const I& m) {
-            decltype(auto) expv = expr_to_entity(m);
+            using std::abs;
+            decltype(auto) expv = abs(m);
             auto d = std::move(*this);
             *this = divisor::identity(d.prop_);
             while (expv) {
@@ -74,7 +76,7 @@ public:
                 d += d;
                 expv >>= 1;
             }
-            return *this;
+            return m > 0 ? *this : *this = std::move(-*this);
         }
         template <std::output_iterator<point> OutputItr>
         void points(OutputItr&& out) const {

@@ -12,7 +12,8 @@ constexpr auto abs(E&& e) noexcept
     detail::bit_length_v<std::remove_cvref_t<E>>
 >
 {
-    return expr_to_mp_int(e < 0 ? -e : e);
+    auto n = expr_to_mp_int(e);
+    return expr_to_mp_int(n < 0 ? -n : n);
 }
 
 template<detail::derived_expression E, detail::expression F>
