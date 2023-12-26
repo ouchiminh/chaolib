@@ -85,7 +85,7 @@ public:
     using result_type = int_type;
 
     random_int_distributer()
-        : random_int_distributer(0, detail::sign_v<int_type> == sign::mp_signed ? ((int_type)1 << (detail::bit_length_v - 1)) - 1 : (int_type)-1)
+        : random_int_distributer(0, detail::sign_v<int_type> == sign::mp_signed ? ((int_type)1 << (detail::bit_length_v<T> - 1)) - 1 : (int_type)-1)
     {}
     random_int_distributer(int_type a, int_type b)
         : min_(std::min(a, b))

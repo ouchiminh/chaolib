@@ -412,4 +412,5 @@ OUCHI_TEST_CASE(test_mp_int_uniform_distribution) {
         OUCHI_REQUIRE_TRUE(r >= min);
         OUCHI_REQUIRE_TRUE(r < max);
     }
+    d = chao::random_int_distributer<chao::int128_t>();
 }
