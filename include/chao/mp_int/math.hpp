@@ -1,4 +1,5 @@
 #pragma once
+#include <cassert>
 #include <tuple>
 #include <utility>
 #include "mp_int.hpp"
@@ -44,6 +45,7 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
 -> std::remove_cvref_t<T>
 {
     decltype(auto) expv = expr_to_entity(exp);
+    assert(expv >= 0);
     std::remove_cvref_t<T> ret(1);
     while(expv) {
         if(expr_to_entity(expv & 1)) ret *= base;
@@ -58,6 +60,7 @@ constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
 -> std::remove_cvref_t<T>
 {
     decltype(auto) expv = expr_to_entity(exp);
+    assert(expv >= 0);
     std::remove_cvref_t<T> ret(1);
     while(expv) {
         if(expr_to_entity(expv & 1)) {
