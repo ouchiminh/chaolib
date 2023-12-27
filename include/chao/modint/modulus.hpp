@@ -42,7 +42,7 @@ struct mod : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
     using int_type = std::enable_if_t<detail::expression<std::remove_cvref_t<decltype(M)>> ,std::remove_cvref_t<decltype(M)>>;
     static constexpr unsigned int bit_length = detail::bit_length_v<int_type>;
     static constexpr int_type value = M;
-    static constexpr int_type R = detail::basic_modulus<int_type>::R;
+    using detail::basic_modulus<int_type>::R;
     static constexpr int_type R_inv = mod_abs(std::get<1>(ex_gcd(R, M)), M);
     static constexpr int_type R_2 = (R % M) * (R % M) % M;
     static constexpr int_type M_dash = mod_abs<int_type>(R - std::get<1>(ex_gcd(M, R)), R);
@@ -78,7 +78,7 @@ template<detail::expression E>
 struct dynamic_modulus : public detail::basic_modulus<E>{
     static constexpr unsigned int bit_length = detail::bit_length_v<std::remove_cvref_t<E>>;
     using int_type = E;
-    static constexpr int_type R = detail::basic_modulus<int_type>::R;
+    using detail::basic_modulus<int_type>::R;
     dynamic_modulus() = default;
     dynamic_modulus(const int_type& m) noexcept {
         set_modulus(m);
