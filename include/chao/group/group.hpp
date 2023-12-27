@@ -14,8 +14,8 @@ inline constexpr one_type one{};
 inline constexpr id_type id{};
 inline constexpr id_type identity{};
 
-struct additive_tag {} additive;
-struct multiplicative_tag {} multiplicative;
+inline constexpr struct additive_tag {} additive;
+inline constexpr struct multiplicative_tag {} multiplicative;
 
 } // namespace group
 
