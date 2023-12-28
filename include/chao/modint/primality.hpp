@@ -1,6 +1,10 @@
 #pragma once
+#include <list>
+#include <map>
 #include <random>
 #include <type_traits>
+#include <tuple>
+#include <utility>
 
 #include "../mp_int.hpp"
 #include "modulus.hpp"
@@ -32,10 +36,11 @@ auto mod_pow(T base, const T& e, const T& m)
     return ret;
 }
 
-template<class Int, class Rnd = random_int_generator<std::mt19937_64, Int>>
-bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexcept {
-    using int_type = std::remove_cvref_t<Int>;
+template<class Int, class Rnd = random_int_generator<std::mt19937_64, std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>>>
+bool is_prime_number(Int&& value, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexcept {
+    using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
     int_type d;
+    decltype(auto) n = expr_to_entity(value);
     n = n < 0 ? -n : n;
     if(n == 2) return true;
     if(n == 1 || expr_to_entity(n & 1) == 0) return false;
@@ -53,5 +58,59 @@ bool is_prime_number(Int&& n, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexc
     }
     return true;
 }
+
+template<detail::expression Int>
+auto find_factor(Int&& n) {
+    using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
+    constexpr auto bit_length = detail::bit_length_v<int_type>;
+    constexpr int_type loop = (int_type)1 << (bit_length / 2 + 1);
+    decltype(auto) value = expr_to_entity(n);
+    auto f = [&n](const int_type& x) -> int_type {return (x * x + 1) % n;};
+
+    random_int_generator<std::mt19937_64, int_type> random(std::random_device{}());
+    random_int_distributer<int_type> rd(1, n-1);
+
+    int_type x = rd(random), y = x;
+
+    for (int_type i = 0; i < loop; ++i) {
+        using std::abs;
+        x = f(x);
+        y = f(f(y));
+        
+        if (auto d = gcd(abs(x - y), value); 1 < d && d < value) return d;
+    }
+    return (int_type)1;
+}
+
+/**
+ * @brief 素因数分解
+ * @details Pollardのロー法によって整数nの素因数分解を行う．計算量はO(sqrt(n))
+ * @return 素因数分解の結果を格納する
+ * 戻り値の各要素は(素因数, 指数)のペアである．
+ */
+template<detail::expression Int>
+auto factorize(Int&& n)
+-> std::map<std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>, int>
+{
+    using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
+    decltype(auto) value = expr_to_entity(n);
+    std::map<int_type, int> ret{{value, 1}};
+    if (value == 1 || value == 0) return ret;
+
+    while (is_prime_number(value) == false) {
+        auto d = find_factor(value);
+        value /= d;
+        if (is_prime_number(d)) {
+            ++ret[d];
+        } else {
+            auto&& tmp = factorize(d);
+            for (auto&& [p, e] : tmp) {
+                ret[p] += e;
+            }
+        }
+    }
+    return ret;
+}
+
 
 }

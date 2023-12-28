@@ -1,4 +1,6 @@
 #pragma once
+#include <bit>
+#include <random>
 #include "chao/mp_int.hpp"
 #include "ouchitest/ouchitest.hpp"
 
@@ -24,4 +26,12 @@ OUCHI_TEST_CASE(test_mp_int_countr_zero) {
 
     value = 0;
     OUCHI_REQUIRE_EQUAL(countr_zero(value), 128u);
+}
+
+OUCHI_TEST_CASE(test_chao_popcount) {
+    std::mt19937_64 mt{std::random_device{}()};
+    for(int i = 0; i < 10000; ++i) {
+        auto r = mt();
+        OUCHI_REQUIRE_EQUAL(chao::popcount(r), (unsigned)std::popcount(r));
+    }
 }

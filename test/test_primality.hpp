@@ -26,3 +26,9 @@ OUCHI_TEST_CASE(test_is_prime) {
     OUCHI_REQUIRE_TRUE(!is_prime_number(49_i128));
     OUCHI_REQUIRE_TRUE(!is_prime_number(176'147_i128));
 }
+
+// OUCHI_TEST_CASE(test_factorize_int) {
+//     auto m = chao::factorize(2*2);
+//     OUCHI_REQUIRE_EQUAL(m.size(), 1u);
+//     OUCHI_REQUIRE_EQUAL(m[2], 2);
+// }

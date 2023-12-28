@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include <tuple>
 #include <type_traits>
 
@@ -36,9 +37,12 @@ struct basic_modulus : public modulus_base {
 
 template<detail::expression E>
 struct dynamic_modulus;
+template<auto M>
+struct mod;
 
 template<auto M>
-struct mod : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
+requires (popcount(M) != 1u)
+struct mod<M> : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
     using int_type = std::enable_if_t<detail::expression<std::remove_cvref_t<decltype(M)>> ,std::remove_cvref_t<decltype(M)>>;
     static constexpr unsigned int bit_length = detail::bit_length_v<int_type>;
     static constexpr int_type value = M;
@@ -74,8 +78,42 @@ struct mod : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
     constexpr operator bool() const noexcept { return true; }
 };
 
+template<auto M>
+requires (popcount(M) == 1u) && (M >= 2)
+struct mod<M> : public detail::basic_modulus<std::remove_cvref_t<decltype(M)>> {
+    using int_type = std::enable_if_t<detail::expression<std::remove_cvref_t<decltype(M)>> ,std::remove_cvref_t<decltype(M)>>;
+    static constexpr unsigned int bit_length = detail::bit_length_v<int_type>;
+    static constexpr int_type value = M;
+    static constexpr int_type mask = value - 1;
+    static constexpr int_type montgomery_representation(const int_type& t) noexcept {
+        return t & mask;
+    }
+    static constexpr int_type montgomery_reduction(const int_type& T) noexcept {
+        return T & mask;
+    }
+    static constexpr int_type remainder(const int_type t) noexcept {
+        return t & mask;
+    }
+    
+    constexpr mod() = default;
+
+    constexpr const int_type& get_modulus() const noexcept { return value; }
+    template<class OtherType>
+    constexpr compatibility compatible_with([[maybe_unused]] const dynamic_modulus<OtherType>& m) const noexcept {
+        if(std::is_constant_evaluated()) return compatibility::dynamic;
+        return m.get_modulus() == value ? compatibility::compatible : compatibility::incompatible;
+    }
+    template<auto N>
+    constexpr compatibility compatible_with(mod<N>) const noexcept {
+        return N == value ? compatibility::compatible : compatibility::incompatible;
+    }
+    constexpr operator bool() const noexcept { return true; }
+};
+
+
 template<detail::expression E>
-struct dynamic_modulus : public detail::basic_modulus<E>{
+requires detail::derived_expression<E>
+struct dynamic_modulus<E> : public detail::basic_modulus<E>{
     static constexpr unsigned int bit_length = detail::bit_length_v<std::remove_cvref_t<E>>;
     using int_type = E;
     using detail::basic_modulus<int_type>::R;
@@ -108,12 +146,12 @@ struct dynamic_modulus : public detail::basic_modulus<E>{
     const int_type& get_modulus() const noexcept { return value_; }
 
     template<class OtherType>
-    compatibility compatible_with(const dynamic_modulus<OtherType>& m) const noexcept {
+    constexpr compatibility compatible_with(const dynamic_modulus<OtherType>& m) const noexcept {
         if (std::is_constant_evaluated()) return compatibility::dynamic;
         return m.get_modulus() == get_modulus() || (((bool)*this ^ (bool)m) && ((bool)*this || (bool)m)) ? compatibility::compatible : compatibility::incompatible;
     }
     template<typename detail::basic_modulus<int_type>::int_type N>
-    compatibility compatible_with(mod<N> m) const noexcept {
+    constexpr compatibility compatible_with(mod<N> m) const noexcept {
         return m.compatible_with(*this);
     }
 
@@ -126,6 +164,48 @@ private:
     int_type R_2_;
     int_type M_dash_;
 };
+
+template<detail::expression E>
+requires (!detail::derived_expression<E>) && std::integral<E>
+struct dynamic_modulus<E> : public detail::basic_modulus<E>{
+    static constexpr unsigned int bit_length = detail::bit_length_v<std::remove_cvref_t<E>>;
+    using int_type = E;
+    dynamic_modulus() = default;
+    dynamic_modulus(const int_type& m) noexcept {
+        set_modulus(m);
+    }
+
+    int_type montgomery_representation(const int_type& t) const noexcept {
+        return t % value_;
+    }
+    int_type montgomery_reduction(const int_type& T) const noexcept {
+        return T % value_;
+    }
+    int_type remainder(const int_type& t) const noexcept{
+        return t % value_;
+    }
+    void set_modulus(const int_type& m) noexcept {
+        value_ = m;
+    }
+    const int_type& get_modulus() const noexcept { return value_; }
+
+    template<class OtherType>
+    constexpr compatibility compatible_with(const dynamic_modulus<OtherType>& m) const noexcept {
+        if (std::is_constant_evaluated()) return compatibility::dynamic;
+        return m.get_modulus() == get_modulus() || (((bool)*this ^ (bool)m) && ((bool)*this || (bool)m)) ? compatibility::compatible : compatibility::incompatible;
+    }
+    template<typename detail::basic_modulus<int_type>::int_type N>
+    constexpr compatibility compatible_with(mod<N> m) const noexcept {
+        return m.compatible_with(*this);
+    }
+
+    operator bool() const noexcept {
+        return value_ >= 2 ? true : false;
+    }
+private:
+    int_type value_ = 0;
+};
+
 
 namespace detail {
 

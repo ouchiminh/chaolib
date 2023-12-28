@@ -91,7 +91,6 @@ public:
     static constexpr unsigned int length = coeff_length;
     static constexpr unsigned int size = byte_length;
 
-public:
     constexpr int_representation()
         : poly{ 0 }
     {}

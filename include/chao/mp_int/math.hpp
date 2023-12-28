@@ -74,20 +74,6 @@ constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
     return ret;
 }
 
-/**
- * @brief 最大公約数を求める
- * @return 最大公約数
- */
-template<class T>
-constexpr T gcd(const T& a, const T& b) noexcept {
-    return std::get<0>(ex_gcd(a, b));
-}
-
-template<class T>
-constexpr T lcm(const T& a, const T& b) noexcept {
-    return a / gcd(a, b) * b;
-}
-
 namespace detail {
 
 template<class T>
@@ -167,7 +153,7 @@ constexpr auto ex_gcd_impl(std::tuple<Args...> args) noexcept
 
 /**
  * @brief 拡張ユークリッド互除法
- * @return {d, x1, x2, ..., xn} where d = gcd(a, ...) and a1 * x1 + ... + an * xn = d
+ * @return {d, x1, x2, ..., xn} where d = gcd(a1, ..., an) and a1 * x1 + ... + an * xn = d
  */
 template<class ...Args>
 constexpr auto ex_gcd(Args&& ...args) noexcept
@@ -178,6 +164,20 @@ constexpr auto ex_gcd(Args&& ...args) noexcept
 template<class Int>
 constexpr Int mod_abs(const Int& a, const Int m) noexcept {
     return a < 0 ? (Int)(a % m + m) : (Int)(a % m);
+}
+
+/**
+ * @brief 最大公約数を求める
+ * @return 最大公約数
+ */
+template<class T>
+constexpr T gcd(const T& a, const T& b) noexcept {
+    return std::get<0>(ex_gcd(a, b));
+}
+
+template<class T>
+constexpr T lcm(const T& a, const T& b) noexcept {
+    return a / gcd(a, b) * b;
 }
 
 }
