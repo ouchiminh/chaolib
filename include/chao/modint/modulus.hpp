@@ -1,5 +1,6 @@
 #pragma once
 #include <concepts>
+#include <functional>
 #include <tuple>
 #include <type_traits>
 
@@ -123,25 +124,70 @@ struct dynamic_modulus<E> : public detail::basic_modulus<E>{
     }
 
     int_type montgomery_representation(const int_type& t) const noexcept {
-        return detail::basic_modulus<int_type>::montgomery_representation(t, value_, R_inv_, R_2_, M_dash_);
+        return represent_(t, value_, R_inv_, R_2_, M_dash_);
+        // return detail::basic_modulus<int_type>::montgomery_representation(t, value_, R_inv_, R_2_, M_dash_);
     }
     int_type montgomery_reduction(const int_type& T) const noexcept {
-        return detail::basic_modulus<int_type>::montgomery_reduction(T, value_, R_inv_, M_dash_); 
+        return reduce_(T, value_, R_inv_, R_2_, M_dash_);
+        // return detail::basic_modulus<int_type>::montgomery_reduction(T, value_, R_inv_, M_dash_);
     }
     int_type remainder(const int_type& t) const noexcept{
         return montgomery_reduction(montgomery_representation(t));
     }
     void set_modulus(const int_type& m) noexcept {
-        assert(m < R);
-        int_type d;
-        std::tie(d, R_inv_, M_dash_) = ex_gcd(R, m);
-
-        assert(d == 1);
-
-        M_dash_ = mod_abs((int_type)(R - M_dash_), R);
-        R_inv_ = mod_abs(R_inv_, m);
-        R_2_ = ((R % m) * (R % m)) % m;
+        int ml = expr_to_entity(m % 2);
         value_ = m;
+        switch(ml) {
+        case 0:
+            reduce_ = [](
+                const int_type& t,
+                const int_type& value,
+                const int_type& r_inv,
+                const int_type& r_2,
+                const int_type& m_dash
+            ) -> int_type {
+                return t % value;
+            };
+            represent_ = [](
+                const int_type& t,
+                const int_type& value,
+                const int_type& r_inv,
+                const int_type& r_2,
+                const int_type& m_dash
+            ) -> int_type {
+                return t % value;
+            };
+            break;
+        case 1:
+            assert(m < R);
+            int_type d;
+            std::tie(d, R_inv_, M_dash_) = ex_gcd(R, m);
+
+            assert(d == 1);
+
+            M_dash_ = mod_abs((int_type)(R - M_dash_), R);
+            R_inv_ = mod_abs(R_inv_, m);
+            R_2_ = ((R % m) * (R % m)) % m;
+            reduce_ = [](
+                const int_type& t,
+                const int_type& value,
+                const int_type& r_inv,
+                const int_type& r_2,
+                const int_type& m_dash
+            ) -> int_type {
+                return detail::basic_modulus<int_type>::montgomery_reduction(t, value, r_inv, m_dash);
+            };
+            represent_ = [](
+                const int_type& t,
+                const int_type& value,
+                const int_type& r_inv,
+                const int_type& r_2,
+                const int_type& m_dash
+            ) -> int_type {
+                return detail::basic_modulus<int_type>::montgomery_representation(t, value, r_inv, r_2, m_dash);
+            };
+            break;
+        }
     }
     const int_type& get_modulus() const noexcept { return value_; }
 
@@ -163,6 +209,11 @@ private:
     int_type R_inv_;
     int_type R_2_;
     int_type M_dash_;
+
+    // int_type (*reduce_)(const int_type&, const int_type&, const int_type&, const int_type&, const int_type&);
+    // int_type (*represent_)(const int_type&, const int_type&, const int_type&, const int_type&, const int_type&);
+    std::function<int_type(const int_type&, const int_type&, const int_type&, const int_type&, const int_type&)> reduce_;
+    std::function<int_type(const int_type&, const int_type&, const int_type&, const int_type&, const int_type&)> represent_;
 };
 
 template<detail::expression E>
