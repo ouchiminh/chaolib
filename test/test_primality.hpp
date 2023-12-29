@@ -27,8 +27,23 @@ OUCHI_TEST_CASE(test_is_prime) {
     OUCHI_REQUIRE_TRUE(!is_prime_number(176'147_i128));
 }
 
-// OUCHI_TEST_CASE(test_factorize_int) {
-//     auto m = chao::factorize(2*2);
-//     OUCHI_REQUIRE_EQUAL(m.size(), 1u);
-//     OUCHI_REQUIRE_EQUAL(m[2], 2);
-// }
+OUCHI_TEST_CASE(test_factorize_int) {
+    {
+        auto m = chao::factorize(2*2);
+        OUCHI_REQUIRE_EQUAL(m.size(), 1u);
+        OUCHI_REQUIRE_EQUAL(m[2], 2);
+    }
+    {
+        auto m = chao::factorize(3*2);
+        OUCHI_REQUIRE_EQUAL(m.size(), 2u);
+        OUCHI_REQUIRE_EQUAL(m[2], 1);
+        OUCHI_REQUIRE_EQUAL(m[3], 1);
+    }
+    {
+        auto m = chao::factorize(3*3* 5*5 * 19 * 19 * 19);
+        OUCHI_REQUIRE_EQUAL(m.size(), 3u);
+        OUCHI_REQUIRE_EQUAL(m[3], 2);
+        OUCHI_REQUIRE_EQUAL(m[5], 2);
+        OUCHI_REQUIRE_EQUAL(m[19], 3);
+    }
+}

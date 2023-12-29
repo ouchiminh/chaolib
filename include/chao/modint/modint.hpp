@@ -141,18 +141,18 @@ public:
 
         bool is_pr = true;
         const int_type ord = mod.get_modulus() - 1;
-        modint e(0, mod);
+        modint e(2, mod);
         do {
-            e = rnd();
-            is_pr = true;
             int_type trial = 2;
             int_type dual = ord / trial;
+            is_pr = true;
+            e = rnd();
             while(is_pr && trial <= dual) {
-                if (expr_to_entity(ord % trial) == 0){
-                    dual = ord / trial;
+                if (expr_to_entity(ord - trial * dual) == 0){
                     is_pr = is_pr && e.get() != 0 && bi_pow(e, trial).get() != 1 && bi_pow(e, dual).get() != 1;
                 }
                 trial += 1;
+                dual = ord / trial;
             }
         } while(!is_pr);
         return e;

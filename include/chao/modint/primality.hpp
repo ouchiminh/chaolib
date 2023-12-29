@@ -63,14 +63,12 @@ template<detail::expression Int>
 auto find_factor(Int&& n) {
     using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
     constexpr auto bit_length = detail::bit_length_v<int_type>;
-    constexpr int_type loop = (int_type)1 << (bit_length / 2 + 1);
+    constexpr int_type loop = (int_type)1 << (bit_length / 3 + 1);
     decltype(auto) value = expr_to_entity(n);
-    auto f = [&n](const int_type& x) -> int_type {return (x * x + 1) % n;};
+    auto f = [&value](const int_type& x) -> int_type {return (x * x + 1) % value;};
+    if (expr_to_entity(value & 1) == 0) return (int_type)2;
 
-    random_int_generator<std::mt19937_64, int_type> random(std::random_device{}());
-    random_int_distributer<int_type> rd(1, n-1);
-
-    int_type x = rd(random), y = x;
+    int_type x = std::random_device{}(), y = x;
 
     for (int_type i = 0; i < loop; ++i) {
         using std::abs;
@@ -94,21 +92,23 @@ auto factorize(Int&& n)
 {
     using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
     decltype(auto) value = expr_to_entity(n);
-    std::map<int_type, int> ret{{value, 1}};
+    std::map<int_type, int> ret{};
     if (value == 1 || value == 0) return ret;
 
     while (is_prime_number(value) == false) {
         auto d = find_factor(value);
+        if (d == 1 || d == value) continue;
         value /= d;
         if (is_prime_number(d)) {
-            ++ret[d];
+            ret[d] += 1;
         } else {
             auto&& tmp = factorize(d);
-            for (auto&& [p, e] : tmp) {
+            for (auto& [p, e] : tmp) {
                 ret[p] += e;
             }
         }
     }
+    ret[value] += 1;
     return ret;
 }
 

@@ -153,6 +153,7 @@ OUCHI_TEST_CASE(test_modint_primitive_root) {
     {
         using mod11 = chao::modint<chao::mod<11>>;
         mod11 r = mod11().primitive_root();
+        // std::cout << r.get() << '\n';
         OUCHI_REQUIRE_TRUE(
             r.get() == 2 || r.get() == 6 ||
             r.get() == 7 || r.get() == 8
