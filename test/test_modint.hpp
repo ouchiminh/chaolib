@@ -214,3 +214,27 @@ OUCHI_TEST_CASE(test_modint_compound_op) {
     }
     OUCHI_REQUIRE_EQUAL(a.get(), chao::mod_abs<std::int64_t>(b, 65537));
 }
+
+OUCHI_TEST_CASE(test_modint_2power) {
+    using modint = chao::modint<chao::mod<65536>>;
+    modint a(1);
+    OUCHI_REQUIRE_EQUAL(a.get(), 1);
+
+    a += a;
+    OUCHI_REQUIRE_EQUAL(a.get(), 2);
+    a = 3;
+    a *= a.inv();
+    OUCHI_REQUIRE_EQUAL(a.get(), 1);
+}
+
+OUCHI_TEST_CASE(test_modint_2factor) {
+    using modint = chao::modint<chao::dynamic_modulus<int>>;
+    modint a(1, std::in_place, 20);
+    OUCHI_REQUIRE_EQUAL(a.get(), 1);
+
+    a += a;
+    OUCHI_REQUIRE_EQUAL(a.get(), 2);
+    a = 3;
+    a *= a.inv();
+    OUCHI_REQUIRE_EQUAL(a.get(), 1);
+}
