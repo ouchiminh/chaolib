@@ -13,7 +13,7 @@ constexpr auto abs(E&& e) noexcept
     detail::bit_length_v<std::remove_cvref_t<E>>
 >
 {
-    auto n = expr_to_mp_int(e);
+    decltype(auto) n = expr_to_mp_int(e);
     return expr_to_mp_int(n < 0 ? -n : n);
 }
 
@@ -41,6 +41,7 @@ constexpr auto power(const E& base, F exp) noexcept
 }
 
 template<class T, detail::expression E>
+[[nodiscard]]
 constexpr auto bi_pow(T base, E&& exp) noexcept
 -> std::remove_cvref_t<T>
 {
@@ -56,6 +57,7 @@ constexpr auto bi_pow(T base, E&& exp) noexcept
 }
 
 template<class T, detail::expression E>
+[[nodiscard]]
 constexpr auto bi_pow(T base, E&& exp, const T& mod) noexcept
 -> std::remove_cvref_t<T>
 {
@@ -81,11 +83,11 @@ concept divisible = requires(T a, T b) {
     a.div(b);
 };
 
-/// <summary>
-/// 拡張ユークリッド互除法 
-/// bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
-/// </summary>
-/// <returns>d = ax + byとなるような{d, x, y}</returns>
+/** @brief
+ * 拡張ユークリッド互除法 
+ * bに素数を指定し、有限体Z/bZ上でaの逆元を求める。
+ * @return d = ax + byとなるような{d, x, y}</returns>
+ */ 
 template<class Int>
 constexpr auto ex_gcd(const Int& a, const Int& b)
 -> std::tuple<Int, Int, Int>
@@ -161,6 +163,14 @@ constexpr auto ex_gcd(Args&& ...args) noexcept
     return detail::ex_gcd_impl(std::forward_as_tuple(std::forward<Args>(args)...));
 }
 
+/**
+ * @brief 
+ * 法`m`の下で絶対値を求める．
+ * @tparam Int 整数型
+ * @param a 絶対値を取りたい値
+ * @param m 法
+ * @return Int 法`m`の下での`a`の絶対値
+ */
 template<class Int>
 constexpr Int mod_abs(const Int& a, const Int m) noexcept {
     return a < 0 ? (Int)(a % m + m) : (Int)(a % m);
@@ -175,6 +185,13 @@ constexpr T gcd(const T& a, const T& b) noexcept {
     return std::get<0>(ex_gcd(a, b));
 }
 
+/**
+ * @brief 
+ * 最小公倍数を求める
+ * @param a 整数
+ * @param b 整数
+ * @return T 最小公倍数
+ */
 template<class T>
 constexpr T lcm(const T& a, const T& b) noexcept {
     return a / gcd(a, b) * b;

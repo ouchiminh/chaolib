@@ -12,13 +12,16 @@
 namespace chao {
 
 template<detail::expression T>
+[[nodiscard]]
 auto mod_mul(const T& a, const T& b, const T& m)
 -> std::decay_t<decltype(expr_to_entity(std::declval<T>()))>
 {
     return (a * b) % m;
 }
+
 template<detail::expression T>
 [[deprecated]]
+[[nodiscard]]
 auto mod_pow(T base, const T& e, const T& m)
 -> std::decay_t<decltype(expr_to_entity(std::declval<T>()))>
 {
@@ -37,6 +40,7 @@ auto mod_pow(T base, const T& e, const T& m)
 }
 
 template<class Int, class Rnd = random_int_generator<std::mt19937_64, std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>>>
+[[nodiscard]]
 bool is_prime_number(Int&& value, Rnd random = Rnd{}, int k = sizeof(Int) * 8) noexcept {
     using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
     int_type d;
@@ -60,6 +64,7 @@ bool is_prime_number(Int&& value, Rnd random = Rnd{}, int k = sizeof(Int) * 8) n
 }
 
 template<detail::expression Int>
+[[nodiscard]]
 auto find_factor(Int&& n) {
     using int_type = std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>;
     constexpr auto bit_length = detail::bit_length_v<int_type>;
@@ -87,6 +92,7 @@ auto find_factor(Int&& n) {
  * 戻り値の各要素は(素因数, 指数)のペアである．
  */
 template<detail::expression Int>
+[[nodiscard]]
 auto factorize(Int&& n)
 -> std::map<std::decay_t<decltype(expr_to_entity(std::declval<Int>()))>, int>
 {

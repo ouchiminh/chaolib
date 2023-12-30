@@ -95,6 +95,7 @@ constexpr auto from_string(std::string_view str) {
 
 
 template<detail::derived_expression E>
+[[nodiscard]]
 std::string to_string(E&& n) {
     using expr_t = std::remove_cvref_t<E>;
     constexpr unsigned int dec_digit_length = detail::bit_length_v<expr_t> / 3;

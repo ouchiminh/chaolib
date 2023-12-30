@@ -6,6 +6,7 @@
 namespace chao {
 
 template<detail::derived_expression E>
+[[nodiscard]]
 constexpr unsigned int countr_zero(const E& expr) {
     decltype(auto) value = expr_to_entity(expr);
     for(auto i = 0u; i < value.value_.length; ++i) {
@@ -16,6 +17,7 @@ constexpr unsigned int countr_zero(const E& expr) {
 }
 
 template<detail::derived_expression E>
+[[nodiscard]]
 constexpr unsigned int countl_zero(const E& expr) {
     decltype(auto) value = expr_to_entity(expr);
     for(int i = value.value_.length - 1; i >= 0; --i) {
