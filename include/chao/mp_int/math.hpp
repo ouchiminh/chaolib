@@ -197,4 +197,22 @@ constexpr T lcm(const T& a, const T& b) noexcept {
     return a / gcd(a, b) * b;
 }
 
+/**
+ * @brief 
+ * 中国剰余定理
+ * @param a1 1つ目の剰余
+ * @param m1 1つ目の法
+ * @param a2 2つ目の剰余
+ * @param m2 2つ目の法
+ * @return std::pair<T, T> {x, m} where x = a1 (mod m1), x = a2 (mod m2)
+ */
+template<class T>
+constexpr auto crt(const T& a1, const T& m1, const T& a2, const T& m2) noexcept {
+    auto [d, x, y] = ex_gcd(m1, m2);
+    if ((a1 - a2) % d != 0) return std::make_pair(T(0), T(0));
+    T m = m1 / d * m2;
+    T ret = a1 + (a2 - a1) / d * x * m1;
+    return std::make_pair(mod_abs(ret, m), m);
+}
+
 }
