@@ -414,3 +414,13 @@ OUCHI_TEST_CASE(test_mp_int_uniform_distribution) {
     }
     d = chao::random_int_distributer<chao::int128_t>();
 }
+
+OUCHI_TEST_CASE(test_crt) {
+    int m1 = 19 * 19, m2 = 23 * 17;
+    int a1 = 4, a2 = 3;
+
+    auto [x, m] = chao::crt(a1, m1, a2, m2);
+    OUCHI_REQUIRE_EQUAL(x % m1, a1);
+    OUCHI_REQUIRE_EQUAL(x % m2, a2);
+    OUCHI_REQUIRE_EQUAL(m, m1 * m2);
+}
