@@ -139,24 +139,46 @@ struct dynamic_modulus<E> : public detail::basic_modulus<E>{
         value_ = m;
         switch(ml) {
         case 0:
-            reduce_ = [](
-                const int_type& t,
-                const int_type& value,
-                const int_type& r_inv,
-                const int_type& r_2,
-                const int_type& m_dash
-            ) -> int_type {
-                return t % value;
-            };
-            represent_ = [](
-                const int_type& t,
-                const int_type& value,
-                const int_type& r_inv,
-                const int_type& r_2,
-                const int_type& m_dash
-            ) -> int_type {
-                return t % value;
-            };
+            using std::popcount, chao::popcount;
+            if (popcount(value_) == 1) {
+                reduce_ = [](
+                    const int_type& t,
+                    const int_type& value,
+                    const int_type& r_inv,
+                    const int_type& r_2,
+                    const int_type& m_dash
+                ) -> int_type {
+                    return t & (value - 1);
+                };
+                represent_ = [](
+                    const int_type& t,
+                    const int_type& value,
+                    const int_type& r_inv,
+                    const int_type& r_2,
+                    const int_type& m_dash
+                ) -> int_type {
+                    return t & (value - 1);
+                };
+            } else {
+                reduce_ = [](
+                    const int_type& t,
+                    const int_type& value,
+                    const int_type& r_inv,
+                    const int_type& r_2,
+                    const int_type& m_dash
+                ) -> int_type {
+                    return t % value;
+                };
+                represent_ = [](
+                    const int_type& t,
+                    const int_type& value,
+                    const int_type& r_inv,
+                    const int_type& r_2,
+                    const int_type& m_dash
+                ) -> int_type {
+                    return t % value;
+                };
+            }
             break;
         case 1:
             assert(m < R);

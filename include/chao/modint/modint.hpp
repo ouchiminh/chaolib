@@ -128,9 +128,10 @@ public:
     [[nodiscard]]
     constexpr modint inv() const noexcept {
         modint r{mod};
-        auto [d, x, y] = std::get<1>(ex_gcd(get(), mod.get_modulus()));
+        auto [d, x, y] = ex_gcd(get(), mod.get_modulus());
         assert(d == 1);
-        return x;
+        r = x;
+        return r;
     }
     [[nodiscard]]
     modint primitive_root() const noexcept {
