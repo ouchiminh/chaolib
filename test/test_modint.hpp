@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <random>
 #include <algorithm>
+#include <vector>
 
 #include "chao/modint.hpp"
 #include "chao/mp_int/math.hpp"
@@ -251,5 +252,56 @@ OUCHI_TEST_CASE(test_modint_2factor) {
         a = 3;
         a *= a.inv();
         OUCHI_REQUIRE_EQUAL(a.get(), 1);
+    }
+}
+
+OUCHI_TEST_CASE(test_crt_modint) {
+    {
+        using modint = chao::modint<chao::dynamic_modulus<int>>;
+        modint a(4, std::in_place, 15);
+        modint b(8, std::in_place, 19);
+        modint x = crt(std::vector<modint>{a, b});
+        OUCHI_REQUIRE_EQUAL(x.get() % 15, 4);
+        OUCHI_REQUIRE_EQUAL(x.get() % 19, 8);
+        OUCHI_REQUIRE_EQUAL(x.mod.get_modulus(), 15 * 19);
+    }
+    {
+        using modint = chao::modint<chao::dynamic_modulus<int>>;
+        modint a(4, std::in_place, 15);
+        modint b(8, std::in_place, 19);
+        modint c(12, std::in_place, 23);
+        modint x = crt(std::vector<modint>{a, b, c});
+        OUCHI_REQUIRE_EQUAL(x.get() % 15, 4);
+        OUCHI_REQUIRE_EQUAL(x.get() % 19, 8);
+        OUCHI_REQUIRE_EQUAL(x.get() % 23, 12);
+        OUCHI_REQUIRE_EQUAL(x.mod.get_modulus(), 15 * 19 * 23);
+    }
+    {
+        using modint = chao::modint<chao::dynamic_modulus<int>>;
+        modint a(4, std::in_place, 15);
+        modint b(8, std::in_place, 19);
+        modint c(12, std::in_place, 23);
+        modint d(19, std::in_place, 29);
+        modint x = crt(std::vector<modint>{a, b, c, d});
+        OUCHI_REQUIRE_EQUAL(x.get() % 15, 4);
+        OUCHI_REQUIRE_EQUAL(x.get() % 19, 8);
+        OUCHI_REQUIRE_EQUAL(x.get() % 23, 12);
+        OUCHI_REQUIRE_EQUAL(x.get() % 29, 19);
+        OUCHI_REQUIRE_EQUAL(x.mod.get_modulus(), 15 * 19 * 23 * 29);
+    }
+    {
+        using modint = chao::modint<chao::dynamic_modulus<int>>;
+        modint a(2, std::in_place, 3);
+        modint b(8, std::in_place, 19);
+        modint c(12, std::in_place, 23);
+        modint d(19, std::in_place, 29);
+        modint e(3, std::in_place, 31);
+        modint x = crt(std::vector<modint>{a, b, c, d, e});
+        OUCHI_REQUIRE_EQUAL(x.get() % 3, 2);
+        OUCHI_REQUIRE_EQUAL(x.get() % 19, 8);
+        OUCHI_REQUIRE_EQUAL(x.get() % 23, 12);
+        OUCHI_REQUIRE_EQUAL(x.get() % 29, 19);
+        OUCHI_REQUIRE_EQUAL(x.get() % 31, 3);
+        OUCHI_REQUIRE_EQUAL(x.mod.get_modulus(), 3 * 19 * 23 * 29 * 31);
     }
 }

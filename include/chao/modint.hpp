@@ -6,3 +6,4 @@
 #include "modint/operators.hpp"
 #include "modint/primality.hpp"
 #include "modint/io.hpp"
+#include "modint/mod_valarray.hpp"

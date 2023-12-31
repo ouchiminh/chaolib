@@ -98,10 +98,22 @@ public:
         shorten();
         return *this;
     }
+    template<detail::expression E>
+    constexpr modint& operator+=(E&& expr) & noexcept {
+        mrep_ += mod.montgomery_representation((int_type)expr_to_entity(expr));
+        shorten();
+        return *this;
+    }
     template<detail::derived_mod_expr E>
     constexpr modint& operator-=(E&& expr) & noexcept {
         assert(expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);
         mrep_ -= expr.evaluate().mrep_;
+        shorten();
+        return *this;
+    }
+    template<detail::expression E>
+    constexpr modint& operator-=(E&& expr) & noexcept {
+        mrep_ -= mod.montgomery_representation((int_type)expr_to_entity(expr));
         shorten();
         return *this;
     }
@@ -123,6 +135,12 @@ public:
     constexpr modint& operator/=(E&& expr) & noexcept {
         assert(expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);
         *this *= expr.evaluate().inv();
+        return *this;
+    }
+    template<detail::expression E>
+    constexpr modint& operator/=(E&& expr) & noexcept {
+        modint r{expr_to_entity(expr), mod};
+        *this *= r.inv();
         return *this;
     }
     [[nodiscard]]

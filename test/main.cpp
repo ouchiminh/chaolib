@@ -5,6 +5,7 @@
 #include "test_mp_int_bit.hpp"
 #include "test_modulus.hpp"
 #include "test_modint.hpp"
+#include "test_mod_array.hpp"
 #include "test_primality.hpp"
 #include "test_fundamental_mul_test.hpp"
 #include "test_ff_op.hpp"

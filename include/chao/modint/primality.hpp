@@ -1,12 +1,16 @@
 #pragma once
+#include <cstddef>
+#include <iterator>
 #include <list>
 #include <map>
 #include <random>
+#include <ranges>
 #include <type_traits>
 #include <tuple>
 #include <utility>
 
 #include "../mp_int.hpp"
+#include "../mp_int/math.hpp"
 #include "modulus.hpp"
 
 namespace chao {
@@ -118,5 +122,56 @@ auto factorize(Int&& n)
     return ret;
 }
 
+namespace detail{
+
+template<class Itr>
+requires detail::derived_mod_expr<typename std::iterator_traits<Itr>::value_type>
+[[nodiscard]]
+auto crt(Itr begin, Itr end)
+-> std::iterator_traits<Itr>::value_type
+{
+    using modint = std::iterator_traits<Itr>::value_type;
+    std::size_t s = std::distance(begin, end);
+    switch (s) {
+    case 0:
+        return {};
+    case 1:
+        return *begin;
+    case 2: 
+    {
+        modint a = *begin;
+        modint b = *(++begin);
+        auto [x, m] = ::chao::crt(a.get(), a.mod.get_modulus(), b.get(), b.mod.get_modulus()); 
+        return modint{x, std::in_place, m};
+    }
+    default: 
+    {
+        modint x1 = crt(begin, std::next(begin, s / 2));
+        modint x2 = crt(std::next(begin, s/2), end);
+        auto [x, m] = ::chao::crt(x1.get(), x1.mod.get_modulus(), x2.get(), x2.mod.get_modulus());
+        return modint{x, std::in_place, m};
+    }
+    }
+}
+
+} // namespace detail
+
+/**
+ * @brief Chinese Remainder Theorem
+ * 
+ * This function is implementation of Generalized Chinese Remainder Theorem.
+ * @tparam ModIntRange range of modints
+ * @param mods {a_i mod m_i}
+ * @return x mod Π m_i s.t. x = a_i mod m_i
+ */
+template<std::ranges::sized_range ModIntRange>
+requires detail::derived_mod_expr<std::ranges::range_value_t<ModIntRange>>
+[[nodiscard]]
+auto crt(ModIntRange&& mods)
+-> std::decay_t<std::ranges::range_value_t<ModIntRange>>
+{
+    using std::ranges::size, std::ranges::begin, std::ranges::end;
+    return detail::crt(begin(mods), end(mods));
+}
 
 }
