@@ -61,6 +61,11 @@ public:
         return crt(*this);
     }
 
+    template<detail::expression T>
+    friend bool operator==(const T& lhs, const mod_valarray& rhs);
+    template<detail::expression T>
+    friend bool operator==(const mod_valarray& lhs, const T& rhs);
+
     template<class T>
     mod_valarray& operator+=(const T& rhs) {
         if constexpr (std::is_same_v<std::remove_cvref_t<T>, mod_valarray>) {

@@ -16,10 +16,11 @@ OUCHI_TEST_CASE(test_mod_array_instantiation) {
     modint d(19, std::in_place, 29);
     modint e(3, std::in_place, 31);
     chao::mod_valarray<int> ma{a,b,c,d,e};
+    chao::mod_valarray<int> mb{a,b,c,d,e};
 
-    ma += ma;
-    ma -= ma;
-    ma *= ma;
-    ma /= ma;
+    ma += mb;
+    ma -= mb;
+    ma *= mb;
+    ma /= mb;
 
 }
