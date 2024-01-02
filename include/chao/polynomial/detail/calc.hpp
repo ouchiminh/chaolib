@@ -34,12 +34,22 @@ struct calc {
         return m;
     }
 
-    template<class T>
+    template<class T, class ...Args>
     [[nodiscard]]
-    static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m) {
+    static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m, Args&&...zero_initializers) {
         Eigen::MatrixX<T> basis;
         auto eliminated = gauss_elimination(m);
         int processed_column = 0;
+        if (eliminated.rows() < eliminated.cols()) {
+            T zero(std::forward<Args>(zero_initializers)...);
+            int r = eliminated.rows();
+            eliminated.conservativeResize(eliminated.cols(), eliminated.cols());
+            for (int i = r; i < eliminated.rows(); ++i) {
+                for (int j = 0; j < eliminated.cols(); ++j) {
+                    eliminated(i, j) = zero;
+                }
+            }
+        } else eliminated.conservativeResize(eliminated.cols(), eliminated.cols());
         for(int r = 0; r < eliminated.rows(); ++r) {
             int k;
             // find non-zero row
@@ -47,7 +57,7 @@ struct calc {
                 if (eliminated(r, k) != 0) break;
             }
             // assert(eliminated(r, k) == T::identity());
-            for (int c = processed_column; c < k; ++c) {
+            for (int c = processed_column; 0 <= c && c < k && c < eliminated.cols(); ++c) {
                 basis.conservativeResize(eliminated.cols(), basis.cols() + 1);
                 basis.col(basis.cols() - 1) = -eliminated.col(c);
                 basis(c, basis.cols() - 1) = T::identity();

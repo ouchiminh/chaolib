@@ -86,6 +86,17 @@ public:
         }
     }
 
+    mod_valarray inv() && {
+        mod_valarray tmp = std::move(*this);
+        for (auto& x : tmp) x = x.inv();
+        return tmp;
+    }
+
+    mod_valarray inv() const & {
+        mod_valarray tmp = *this;
+        return ((mod_valarray&&)tmp).inv();
+    }
+
     operator value_type () const {
         return crt(*this);
     }
@@ -110,10 +121,15 @@ public:
         return !(lhs == rhs);
     }
 
-    mod_valarray operator-() const {
-        mod_valarray tmp = *this;
+    mod_valarray operator-() && {
+        mod_valarray tmp = std::move(*this);
         for (auto& x : tmp) x = -x;
         return tmp;
+    }
+
+    mod_valarray operator-() const & {
+        mod_valarray tmp = *this;
+        return -(mod_valarray&&)tmp;
     }
 
 #define DEF_COMPASIGN_OP(op)\

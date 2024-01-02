@@ -133,7 +133,7 @@ auto crt(Itr begin, Itr end)
     std::size_t s = std::distance(begin, end);
     switch (s) {
     case 0:
-        return {};
+        assert(false);
     case 1:
         return *begin;
     case 2: 
