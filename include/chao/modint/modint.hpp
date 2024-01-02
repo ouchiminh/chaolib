@@ -122,6 +122,7 @@ public:
     constexpr modint& operator*=(E&& expr) & noexcept {
         mrep_ *= mod.montgomery_representation((int_type)expr_to_entity(expr));
         mrep_ = mod.montgomery_reduction(mrep_);
+        shorten();
         return *this;
     }
     template<detail::derived_mod_expr E>
@@ -129,6 +130,7 @@ public:
         assert(expr.mod && mod.compatible_with(expr.mod) == compatibility::compatible);
         mrep_ *= expr.evaluate().mrep_;
         mrep_ = mod.montgomery_reduction(mrep_);
+        shorten();
         return *this;
     }
     template<detail::derived_mod_expr E>
