@@ -206,12 +206,13 @@ constexpr T lcm(const T& a, const T& b) noexcept {
  * @param m2 2つ目の法
  * @return std::pair<T, T> {x, m} where x = a1 (mod m1), x = a2 (mod m2)
  */
-template<class T>
-constexpr auto crt(const T& a1, const T& m1, const T& a2, const T& m2) noexcept {
-    auto [d, x, y] = ex_gcd(m1, m2);
-    if ((a1 - a2) % d != 0) return std::make_pair(T(0), T(0));
-    T m = m1 / d * m2;
-    T ret = a1 + (a2 - a1) / d * x * m1;
+template<detail::expression S, detail::expression T, detail::expression U, detail::expression V>
+constexpr auto crt(const S& a1, const T& m1, const U& a2, const V& m2) noexcept {
+    using int_type = std::decay_t<decltype(std::declval<S>())>;
+    auto [d, x, y] = ex_gcd(expr_to_entity(m1), expr_to_entity(m2));
+    if (expr_to_entity((a1 - a2) % d) != 0) return std::make_pair((int_type)0, (int_type)0);
+    int_type m = expr_to_entity(m1 / d * m2);
+    int_type ret = expr_to_entity(a1 + (a2 - a1) / d * x * m1);
     return std::make_pair(mod_abs(ret, m), m);
 }
 

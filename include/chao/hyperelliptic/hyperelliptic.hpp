@@ -97,11 +97,12 @@ public:
                 return false;
             }
             for (const auto &[f, m] : factors) {
-                field_type x = f[0] / f[1];
                 if (f.degree() != 1) {
                     error = "not a linear factor.";
                     return false;
                 }
+                // find a root of f(x) = f[1]x + f[0]
+                field_type x = f[0] / -f[1];
                 if (prop_->defining_equation(x) != v(x) * v(x)) x = -x;
                 int n = m;
                 while(n--) {

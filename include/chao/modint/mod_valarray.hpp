@@ -8,6 +8,7 @@
 #include <valarray>
 
 #include "../mp_int.hpp"
+#include "../group.hpp"
 #include "modint.hpp"
 #include "operators.hpp"
 #include "primality.hpp"
@@ -53,11 +54,21 @@ public:
     using std::vector<value_type>::size;
     using std::vector<value_type>::pop_back;
     using std::vector<value_type>::push_back;
+    using std::vector<value_type>::emplace_back;
 private:
     template<class U>
     inline constexpr static bool false_v = false;
 public:
     mod_valarray() = default;
+    mod_valarray(const mod_valarray&) = default;
+    mod_valarray(mod_valarray&&) = default;
+
+    mod_valarray& operator=(const mod_valarray&) = default;
+    mod_valarray& operator=(mod_valarray&&) = default;
+    mod_valarray& operator=(group::id_type) {
+        for (auto& x : *this) x = 1;
+        return *this;
+    }
 
     template<class ValRange, class ModRange>
     requires 
@@ -79,10 +90,31 @@ public:
         return crt(*this);
     }
 
-    template<detail::expression T>
-    friend bool operator==(const T& lhs, const mod_valarray& rhs);
-    template<detail::expression T>
-    friend bool operator==(const mod_valarray& lhs, const T& rhs);
+    static constexpr group::id_type identity() {
+        return chao::group::identity;
+    }
+
+    template<detail::mod_valarray_expr L, detail::mod_valarray_expr R>
+    requires ((detail::derived_mod_valarray_expr<L> ^ detail::derived_mod_valarray_expr<R>) == 1)
+    friend bool operator==(L&& lhs, R&& rhs){
+        if constexpr (detail::derived_mod_valarray_expr<L>) {
+            decltype(auto) val = expr_to_entity(rhs);
+            return ((value_type)lhs).get() == val;
+        } else {
+            return rhs == lhs;
+        }
+    }
+    template<detail::mod_valarray_expr L, detail::mod_valarray_expr R>
+    requires ((detail::derived_mod_valarray_expr<L> ^ detail::derived_mod_valarray_expr<R>) == 1)
+    friend bool operator!=(L&& lhs, R&& rhs) {
+        return !(lhs == rhs);
+    }
+
+    mod_valarray operator-() const {
+        mod_valarray tmp = *this;
+        for (auto& x : tmp) x = -x;
+        return tmp;
+    }
 
 #define DEF_COMPASIGN_OP(op)\
     template<detail::mod_valarray_expr E>\

@@ -6,7 +6,7 @@
 namespace chao::detail {
 
 struct calc {
-    template<ff_expr T>
+    template<class T>
     [[nodiscard]]
     static Eigen::MatrixX<T> gauss_elimination(Eigen::MatrixX<T> m) {
         int processed_row = 0;
@@ -34,7 +34,7 @@ struct calc {
         return m;
     }
 
-    template<ff_expr T>
+    template<class T>
     [[nodiscard]]
     static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m) {
         Eigen::MatrixX<T> basis;

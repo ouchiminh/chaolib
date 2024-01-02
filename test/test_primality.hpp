@@ -29,6 +29,11 @@ OUCHI_TEST_CASE(test_is_prime) {
 
 OUCHI_TEST_CASE(test_factorize_int) {
     {
+        auto m = chao::factorize(37);
+        OUCHI_REQUIRE_EQUAL(m.size(), 1u);
+        OUCHI_REQUIRE_EQUAL(m[37], 1);
+    }
+    {
         auto m = chao::factorize(2*2);
         OUCHI_REQUIRE_EQUAL(m.size(), 1u);
         OUCHI_REQUIRE_EQUAL(m[2], 2);

@@ -10,7 +10,6 @@
 #include <utility>
 
 #include "../mp_int.hpp"
-#include "../mp_int/math.hpp"
 #include "modulus.hpp"
 
 namespace chao {
@@ -141,7 +140,7 @@ auto crt(Itr begin, Itr end)
     {
         modint a = *begin;
         modint b = *(++begin);
-        auto [x, m] = ::chao::crt(a.get(), a.mod.get_modulus(), b.get(), b.mod.get_modulus()); 
+        auto [x, m] = ::chao::crt<typename modint::int_type>(a.get(), a.mod.get_modulus(), b.get(), b.mod.get_modulus()); 
         return modint{x, std::in_place, m};
     }
     default: 
