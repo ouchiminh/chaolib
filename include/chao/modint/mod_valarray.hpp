@@ -55,6 +55,7 @@ public:
     using std::vector<value_type>::pop_back;
     using std::vector<value_type>::push_back;
     using std::vector<value_type>::emplace_back;
+    using std::vector<value_type>::reserve;
 private:
     template<class U>
     inline constexpr static bool false_v = false;

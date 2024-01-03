@@ -8,6 +8,7 @@
 #include "../except_concept.hpp"
 #include "../mp_int.hpp"
 #include "modulus.hpp"
+#include "../group.hpp"
 
 namespace chao{
 
@@ -88,6 +89,10 @@ public:
     }
     constexpr modint& operator=(const int_type& value) & noexcept {
         mrep_ = mod.montgomery_representation(value);
+        return *this;
+    }
+    constexpr modint& operator=(group::id_type) & noexcept {
+        mrep_ = 1;
         return *this;
     }
 
@@ -179,6 +184,7 @@ public:
         } while(!is_pr);
         return e;
     }
+    static group::id_type identity() {return group::identity;}
 // private:
     constexpr void shorten() noexcept {
         if (mrep_ >= mod.get_modulus()) mrep_ -= mod.get_modulus();
