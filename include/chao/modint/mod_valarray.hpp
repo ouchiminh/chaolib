@@ -102,6 +102,10 @@ public:
         return crt(*this);
     }
 
+    int_type get() const {
+        return ((value_type)*this).get();
+    }
+
     static constexpr group::id_type identity() {
         return chao::group::identity;
     }
