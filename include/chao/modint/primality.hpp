@@ -146,7 +146,7 @@ auto crt(Itr begin, Itr end)
     default: 
     {
         modint x1 = crt(begin, std::next(begin, s / 2));
-        modint x2 = crt(std::next(begin, s/2), end);
+        modint x2 = crt(std::next(begin, s / 2), end);
         auto [x, m] = ::chao::crt(x1.get(), x1.mod.get_modulus(), x2.get(), x2.mod.get_modulus());
         return modint{x, std::in_place, m};
     }

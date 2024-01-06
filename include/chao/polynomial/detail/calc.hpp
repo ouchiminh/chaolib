@@ -6,9 +6,10 @@
 namespace chao::detail {
 
 struct calc {
+private:
     template<class T>
     [[nodiscard]]
-    static Eigen::MatrixX<T> gauss_elimination(Eigen::MatrixX<T> m) {
+    static Eigen::MatrixX<T>& gauss_elimination(Eigen::MatrixX<T>& m) {
         int processed_row = 0;
         for (int i = 0; i < m.rows(); ++i) {
             // find row with non-zero i-th element
@@ -33,12 +34,24 @@ struct calc {
         }
         return m;
     }
+public:
+    template<class T>
+    [[nodiscard]]
+    static Eigen::MatrixX<T>& gauss_elimination(Eigen::MatrixX<T>&& m) {
+        return gauss_elimination(m);
+    }
+    template<class T>
+    [[nodiscard]]
+    static Eigen::MatrixX<T> gauss_elimination(const Eigen::MatrixX<T>& m) {
+        Eigen::MatrixX<T> copy = m;
+        return gauss_elimination(copy);
+    }
 
     template<class T, class ...Args>
     [[nodiscard]]
-    static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m, Args&&...zero_initializers) {
+    static Eigen::MatrixX<T> reduced_to_basis(Eigen::MatrixX<T>&& reduced, Args&&...zero_initializers) {
         Eigen::MatrixX<T> basis;
-        auto eliminated = gauss_elimination(m);
+        auto eliminated = std::move(reduced);
         int processed_column = 0;
         if (eliminated.rows() < eliminated.cols()) {
             T zero(std::forward<Args>(zero_initializers)...);
@@ -66,6 +79,13 @@ struct calc {
             if (k == eliminated.rows()) break;
         }
         return basis;
+    }
+
+    template<class T, class ...Args>
+    [[nodiscard]]
+    static Eigen::MatrixX<T> kernel(const Eigen::MatrixX<T>& m, Args&&...zero_initializers) {
+        Eigen::MatrixX<T> basis;
+        return reduced_to_basis(gauss_elimination(m), std::forward<Args>(zero_initializers)...);
     }
 
 };
