@@ -1,4 +1,8 @@
 #pragma once
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
 
 #include "../../finite_field.hpp"
 #include "../../../Eigen/Core"
@@ -33,11 +37,11 @@ private:
         //     ++processed_row;
         // }
         // return m;
-        for(std::size_t j = 0; j < m.cols(); ++j) {
-            for(std::size_t i = processed_row; i < m.rows(); ++i) {
+        for(long long j = 0; j < m.cols(); ++j) {
+            for(long long i = processed_row; i < m.rows(); ++i) {
                 if (m(i, j) != 0) {
                     m.row(i) *= m(i, j).inv();
-                    for(std::size_t k = 0; k < m.rows(); ++k) {
+                    for(long long k = 0; k < m.rows(); ++k) {
                         if (k == i || m(k, j) == 0) continue;
                         m.row(k) -= m(k, j) * m.row(i);
                     }
@@ -65,42 +69,39 @@ public:
     [[nodiscard]]
     static Eigen::MatrixX<T> reduced_to_basis(Eigen::MatrixX<T>&& reduced, Args&&...zero_initializers) {
         Eigen::MatrixX<T> basis;
-        auto eliminated = std::move(reduced);
-        int processed_column = 0;
-        if (eliminated.rows() < eliminated.cols()) {
-            T zero(std::forward<Args>(zero_initializers)...);
-            int r = eliminated.rows();
-            eliminated.conservativeResize(eliminated.cols(), eliminated.cols());
-            for (int i = r; i < eliminated.rows(); ++i) {
-                for (int j = 0; j < eliminated.cols(); ++j) {
-                    eliminated(i, j) = zero;
+        // https://marksmath.org/classes/Fall2019LinearAlgebra/demos/null_space_basis.html
+        std::vector<long long> D, F;
+        for (long long i = 0; i < reduced.rows(); ++i) {
+            long long leading = D.size() ? D.back() : 0;
+            for(long long j = leading; j < reduced.cols(); ++j) {
+                if (reduced(i, j) == 1) {
+                    D.push_back(j);
+                    break;
                 }
             }
-        } else eliminated.conservativeResize(eliminated.cols(), eliminated.cols());
-
-        // for(int r = 0; r < eliminated.rows(); ++r) {
-        //     int k;
-        //     // find non-zero row
-        //     for (k = r; k < eliminated.cols(); ++k) {
-        //         if (eliminated(r, k) != 0) break;
-        //     }
-        //     // assert(eliminated(r, k) == T::identity());
-        //     for (int c = processed_column; 0 <= c && c < k && c < eliminated.cols(); ++c) {
-        //         basis.conservativeResize(eliminated.cols(), basis.cols() + 1);
-        //         basis.col(basis.cols() - 1) = -eliminated.col(c);
-        //         basis(c, basis.cols() - 1) = T::identity();
-        //     }
-        //     processed_column = k + 1;
-        //     if (k == eliminated.rows()) break;
-        // }
-        std::size_t r = 0;
-        for (std::size_t j = 0; j < eliminated.cols(); ++j) {
-            if (eliminated(r, j) == 0) {
-                size_t c = basis.cols();
-                basis.conservativeResize(eliminated.cols(), basis.cols() + 1);
-                basis.col(c) = - eliminated.col(j);
-                basis(j, c) = T::identity();
-            } else r += 1;
+        }
+        auto iota = std::ranges::views::iota(0LL, reduced.cols());
+        std::set_difference(
+            iota.begin(), iota.end(),
+            D.begin(), D.end(),
+            std::back_inserter(F)
+        );
+        auto z = [&](long long i, long long j) -> T {
+            bool is_i_in_F = std::find(F.begin(), F.end(), i) != F.end();
+            T zero{std::forward<Args>(zero_initializers)...};
+            if (is_i_in_F && i == F[j]) return (zero = 1);
+            else if (is_i_in_F && i != F[j]) return zero;
+            else {
+                auto k = std::distance(D.begin(), std::find(D.begin(), D.end(), i));
+                assert(k < reduced.rows() && F[j] < reduced.cols());
+                return -reduced(k, F[j]);
+            }
+        };
+        for(std::size_t j = 0; j < F.size(); ++j){
+            basis.conservativeResize(reduced.cols(), basis.cols() + 1);
+            for(long long i = 0; i < reduced.cols(); ++i) {
+                basis(i, j) = z(i, j);
+            }
         }
         return basis;
     }

@@ -70,6 +70,12 @@ public:
         for (auto& x : *this) x = 1;
         return *this;
     }
+    template<detail::expression T>
+    mod_valarray& operator=(T&& rhs) {
+        decltype(auto) val = expr_to_entity(rhs);
+        for (auto& x : *this) x = val;
+        return *this;
+    }
 
     template<class ValRange, class ModRange>
     requires 
