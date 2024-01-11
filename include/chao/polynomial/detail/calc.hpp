@@ -89,7 +89,7 @@ public:
         auto z = [&](long long i, long long j) -> T {
             bool is_i_in_F = std::find(F.begin(), F.end(), i) != F.end();
             T zero{std::forward<Args>(zero_initializers)...};
-            if (is_i_in_F && i == F[j]) return (zero = 1);
+            if (is_i_in_F && i == F[j]) return zero = 1;
             else if (is_i_in_F && i != F[j]) return zero;
             else {
                 auto k = std::distance(D.begin(), std::find(D.begin(), D.end(), i));

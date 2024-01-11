@@ -71,7 +71,7 @@ public:
 
     template<class M>
     constexpr void evaluate(modint<M>& dest) const noexcept {
-        assert(mod && mod.compatible_with(dest.mod) == compatibility::compatible);
+        static_assert(detail::is_compatible_v<mod_type, M> != compatibility::incompatible);
         dest.mrep_ = mrep_;
         dest.mod = mod;
     }

@@ -403,16 +403,30 @@ OUCHI_TEST_CASE(mp_int_tmpexpr_add_benchmark128) {
 #endif
 
 OUCHI_TEST_CASE(test_mp_int_uniform_distribution) {
-    chao::int128_t min = -5, max = 20;
-    chao::random_int_distributer<chao::int128_t> d(min, max);
-    chao::random_int_generator<std::mt19937_64, chao::int128_t> g(std::random_device{}());
+    {
+        const chao::int128_t min = 0, max = 1;
+        chao::random_int_distributer<chao::int128_t> d(min, max);
+        chao::random_int_generator<std::mt19937_64, chao::int128_t> g(std::random_device{}());
 
-    for(int i = 0; i < 100; ++i) {
-        auto r = d(g);
-        OUCHI_REQUIRE_TRUE(r >= min);
-        OUCHI_REQUIRE_TRUE(r < max);
+        for (int i = 0; i < 100; ++i)
+        {
+            auto r = d(g);
+            OUCHI_REQUIRE_TRUE(r >= min);
+            OUCHI_REQUIRE_TRUE(r < max);
+        }
     }
-    d = chao::random_int_distributer<chao::int128_t>();
+    {
+        const chao::int128_t min = -5, max = 20;
+        chao::random_int_distributer<chao::int128_t> d(min, max);
+        chao::random_int_generator<std::mt19937_64, chao::int128_t> g(std::random_device{}());
+
+        for (int i = 0; i < 100; ++i)
+        {
+            auto r = d(g);
+            OUCHI_REQUIRE_TRUE(r >= min);
+            OUCHI_REQUIRE_TRUE(r < max);
+        }
+    }
 }
 
 OUCHI_TEST_CASE(test_crt) {

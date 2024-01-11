@@ -85,11 +85,12 @@ public:
     using result_type = int_type;
 
     random_int_distributer()
-        : random_int_distributer(0, detail::sign_v<int_type> == sign::mp_signed ? ((int_type)1 << (detail::bit_length_v<T> - 1)) - 1 : (int_type)-1)
+        : random_int_distributer(0, detail::sign_v<int_type> == sign::mp_signed ? ((int_type)1 << (detail::bit_length_v<T> - 2)) - 1 : ~(int_type)0)
     {}
     random_int_distributer(int_type a, int_type b)
         : min_(std::min(a, b))
         , max_(std::max(a, b))
+        , range_(max_ - min_)
     {}
     template<class Rnd>
     [[nodiscard]]
@@ -97,6 +98,12 @@ public:
     -> std::enable_if_t<std::is_invocable_r_v<int_type, Rnd>, int_type>
     {
         // https://www.pcg-random.org/posts/bounded-rands.html
+        // int_type x, r;
+        // do {
+        //     x = rnd();
+        //     r = x % range_;
+        // } while ((x-=r) > -range_);
+        // return r + min_;
         const int_type range = max_ - min_;
         int_type t = (-range) % range;
         while(true) {
@@ -107,6 +114,7 @@ public:
     }
 private:
     int_type min_, max_;
+    int_type range_;
 };
 
 }

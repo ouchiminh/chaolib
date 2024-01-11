@@ -41,12 +41,12 @@ OUCHI_TEST_CASE(test_ff_square_root) {
     {
         using gf5 = chao::finite_field<5, 2,1>;
         OUCHI_REQUIRE_EQUAL(sqrt(gf5::identity()), gf5::identity());
-        OUCHI_REQUIRE_EQUAL(sqrt(gf5(4)), gf5(2));
+        OUCHI_REQUIRE_TRUE(sqrt(gf5(4)) == gf5(2) || sqrt(gf5(4)) == gf5(3));
     }
     {
         using gf5_3 = chao::finite_field<5, 3,3,0,1>;
         OUCHI_REQUIRE_EQUAL(sqrt(gf5_3::identity()), gf5_3::identity());
-        OUCHI_REQUIRE_EQUAL(sqrt(gf5_3(4)), gf5_3(2));
+        OUCHI_REQUIRE_TRUE(sqrt(gf5_3(4)) == gf5_3(2) || sqrt(gf5_3(4)) == gf5_3(3));
 
         auto sq = (gf5_3::primitive_element() * gf5_3::primitive_element()).evaluate();
         auto sqrt = chao::sqrt(sq);

@@ -88,7 +88,7 @@ public:
     static finite_field random(std::optional<int> seed = std::nullopt) {
         if (!seed.has_value()) seed = std::random_device{}();
         random_int_generator<std::mt19937_64, int_type> rnd(*seed);
-        return random(rnd, std::mt19937_64(*seed));
+        return random(rnd);
     }
 
     constexpr finite_field() = default;
