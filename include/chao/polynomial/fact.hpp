@@ -85,7 +85,7 @@ std::list<std::pair<::chao::polynomial<T, U>, int>> berlekamp(const ::chao::poly
         polynomial_type xqi_rem = bi_pow(xq_rem, i, sqf);
 
         for (U j = 0; j <= xqi_rem.degree(); ++j) {
-            pbm(i, j) = xqi_rem.get_poly()[j];
+            pbm(j, i) = xqi_rem.get_poly()[j];
         }
     }
     // print_matrix(pbm);

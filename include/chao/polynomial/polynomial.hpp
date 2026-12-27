@@ -26,6 +26,7 @@
 #include <initializer_list>
 #include <iostream>
 #include <list>
+#include <numeric>
 #include <regex>
 #include <string>
 #include <string_view>

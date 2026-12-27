@@ -63,9 +63,10 @@ struct default_random_walk : public random_walk_base<G, I> {
         , h{}
     {
         Rnd rnd(std::forward<Args>(rand_initializer)...);
+        chao::random_int_distributer<I> dist(0, order-1);
         for (int i = 0; i < steps; ++i) {
-            alpha.push_back(mod_abs<I>(rnd(), order));
-            beta.push_back(mod_abs<I>(rnd(), order));
+            alpha.push_back(dist(rnd));
+            beta.push_back(dist(rnd));
             r.push_back(group_op(g, x, alpha.back(), beta.back()));
         }
     }

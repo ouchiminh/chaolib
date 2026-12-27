@@ -10,10 +10,25 @@
 #include <iterator>
 #include <limits>
 #include <type_traits>
+#include <utility>
 
 #include "common.hpp"
 
 namespace chao::detail{
+
+// #define UNROLL
+
+#ifdef UNROLL
+template<class F, int...I>
+constexpr void unroll_impl(F&& f, std::integer_sequence<int, I...>) {
+    ((f(), (void)I),...);
+}
+
+template<int Cnt, class F>
+constexpr void unroll(F&& f) {
+    unroll_impl(std::forward<F>(f), std::make_integer_sequence<int, Cnt>{});
+}
+#endif
 
 class impl_base {
 public:
@@ -64,11 +79,20 @@ public:
     {
         typename int_representation<Bits1>::coeff_type carry = 0;
         auto i = 0u;
+    #ifndef UNROLL 
         for(; i < b.coeff_length; ++i) {
             typename int_representation<Bits1>::coeff_type bcp = b.poly[i];   
             carry = plus(a.poly[i], carry);
             carry |= plus(a.poly[i], bcp);
         }
+    #else
+        unroll<int_representation<Bits2>::coeff_length>([&]()mutable{
+            typename int_representation<Bits1>::coeff_type bcp = b.poly[i];
+            carry = plus(a.poly[i], carry);
+            carry |= plus(a.poly[i], bcp);
+            ++i;
+        });
+    #endif
         for(; carry && i < a.coeff_length; ++i) {
             carry = plus(a.poly[i], carry);
         }
@@ -107,11 +131,20 @@ public:
         digit_t carry = 1;
         constexpr digit_t expansion = ~(std::uint64_t)(0);
         auto i = 0u;
+    #ifndef UNROLL
         for(; i < b.coeff_length; ++i) {
             digit_t bcp = b.poly[i];
             carry = plus(a.poly[i], carry);
             carry |= plus(a.poly[i], ~bcp);
         }
+    #else
+        unroll<int_representation<Bits2>::coeff_length>([&]()mutable {
+            digit_t bcp = b.poly[i];
+            carry = plus(a.poly[i], carry);
+            carry |= plus(a.poly[i], ~bcp);
+            ++i;
+        });
+    #endif
         for(; i < a.coeff_length; ++i) {
             carry = plus(a.poly[i], carry);
             carry |= plus(a.poly[i], expansion);
@@ -221,10 +254,17 @@ public:
     -> void
     {
         auto i = 0u;
+    #ifndef UNROLL
         while(i < std::min(a.coeff_length, b.coeff_length)) {
             a.poly[i] ^= b.poly[i];
             ++i;
         }
+    #else
+        unroll<std::min(int_representation<Bits1>::coeff_length, int_representation<Bits2>::coeff_length)>([&]() mutable {
+            a.poly[i] ^= b.poly[i];
+            ++i;
+        });
+    #endif
         if constexpr (Bits2 < Bits1) {
             typename int_representation<Bits1>::coeff_type fill_bit = (Signb == sign::mp_signed) && b.msb() ? ~(std::uint64_t)(0) : 0;
             while(i < a.coeff_length){

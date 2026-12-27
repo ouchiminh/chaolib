@@ -345,7 +345,7 @@ OUCHI_TEST_CASE(test_expr_tmpl) {
     OUCHI_REQUIRE_EQUAL(r, mp_int(0));
 }
 
-#if 0
+#if 1
 OUCHI_TEST_CASE(mp_int_tmpexpr_add_benchmark) {
     using namespace chao;
     constexpr unsigned int loop = 0x1ffff;
