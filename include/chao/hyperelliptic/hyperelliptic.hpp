@@ -263,9 +263,9 @@ private:
  * Its time complexity is O(sqrt(w)(log q)^2) where q is order of base field, w = 2*floor(4(q+1)*sqrt(q))
  */
 template <detail::expression I, detail::ff_expr T, class L>
-[[noreturn]]
-inline I order(const hyperelliptic<T, L>& h) {
-    using field_type = typename T::field_type;
+[[noreturn]][[maybe_unused]] 
+inline I order([[maybe_unused]] const hyperelliptic<T, L>& h) {
+    // using field_type = typename T::field_type;
     // P.Gaudry. Counting points on hyperelliptic curves over finite fields
     // Square root algorithm 
     throw "unimplemented";

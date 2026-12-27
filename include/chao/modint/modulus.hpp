@@ -144,18 +144,18 @@ struct dynamic_modulus<E> : public detail::basic_modulus<E>{
                 reduce_ = [](
                     const int_type& t,
                     const int_type& value,
-                    const int_type& r_inv,
-                    const int_type& r_2,
-                    const int_type& m_dash
+                    [[maybe_unused]] const int_type& r_inv,
+                    [[maybe_unused]] const int_type& r_2,
+                    [[maybe_unused]] const int_type& m_dash
                 ) -> int_type {
                     return t & (value - 1);
                 };
                 represent_ = [](
                     const int_type& t,
                     const int_type& value,
-                    const int_type& r_inv,
-                    const int_type& r_2,
-                    const int_type& m_dash
+                    [[maybe_unused]] const int_type& r_inv,
+                    [[maybe_unused]] const int_type& r_2,
+                    [[maybe_unused]] const int_type& m_dash
                 ) -> int_type {
                     return t & (value - 1);
                 };
@@ -163,18 +163,18 @@ struct dynamic_modulus<E> : public detail::basic_modulus<E>{
                 reduce_ = [](
                     const int_type& t,
                     const int_type& value,
-                    const int_type& r_inv,
-                    const int_type& r_2,
-                    const int_type& m_dash
+                    [[maybe_unused]] const int_type& r_inv,
+                    [[maybe_unused]] const int_type& r_2,
+                    [[maybe_unused]] const int_type& m_dash
                 ) -> int_type {
                     return t % value;
                 };
                 represent_ = [](
                     const int_type& t,
                     const int_type& value,
-                    const int_type& r_inv,
-                    const int_type& r_2,
-                    const int_type& m_dash
+                    [[maybe_unused]] const int_type& r_inv,
+                    [[maybe_unused]] const int_type& r_2,
+                    [[maybe_unused]] const int_type& m_dash
                 ) -> int_type {
                     return t % value;
                 };
@@ -194,7 +194,7 @@ struct dynamic_modulus<E> : public detail::basic_modulus<E>{
                 const int_type& t,
                 const int_type& value,
                 const int_type& r_inv,
-                const int_type& r_2,
+                [[maybe_unused]] const int_type& r_2,
                 const int_type& m_dash
             ) -> int_type {
                 return detail::basic_modulus<int_type>::montgomery_reduction(t, value, r_inv, m_dash);

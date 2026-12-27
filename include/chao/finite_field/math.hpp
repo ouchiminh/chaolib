@@ -26,7 +26,7 @@ constexpr auto find_non_square() noexcept
 -> typename E::field_type
 {
     using field_type = typename std::remove_cvref_t<E>::field_type;
-    using ord_type = std::remove_cv_t<decltype(field_type::order)>;
+    // using ord_type = std::remove_cv_t<decltype(field_type::order)>;
     // https://sehermitage.web.fc2.com/cmath/cmath_11.html
     // const field_type primitive = field_type::primitive_element();
     field_type result = field_type::random();
