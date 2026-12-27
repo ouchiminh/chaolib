@@ -139,5 +139,13 @@ OUCHI_TEST_CASE(test_prime_divisor_distribution) {
         }
         if (dmax == 1) d.points(std::back_inserter(v));
     }
-
+    // 1 つ以上は完全分解できている(分布が極端に偏っていない)
+    OUCHI_REQUIRE_TRUE(split >= 2 && split <= 40);
+    // points() は重複度込みで deg(u) 個の点を出力する
+    OUCHI_REQUIRE_EQUAL(v.size(), expected_points);
+    // 出力された点はすべて曲線上のアフィン点
+    for (const auto& p : v) {
+        OUCHI_REQUIRE_TRUE(h.on_curve(p.x, p.y));
+        OUCHI_REQUIRE_EQUAL(p.z, gf(1));
+    }
 }
