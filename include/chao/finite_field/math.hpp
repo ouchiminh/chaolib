@@ -34,7 +34,6 @@ constexpr auto find_non_square() noexcept
         result = field_type::random();
     }
     return result;
-    return result;
 }
 
 template<detail::ff_expr E>
