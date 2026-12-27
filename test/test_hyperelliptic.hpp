@@ -129,15 +129,21 @@ OUCHI_TEST_CASE(test_prime_divisor_distribution) {
 
     chao::default_random_walk<chao::group::additive, divisor, long long> rw(d1, d2, 2617024, 20);
     std::vector<chao::hyperelliptic<gf>::point> v;
+    int split = 0;                       // ループの前に追加
+    std::size_t expected_points = 0;     // ループの前に追加
 
     for (int i = 0; i < 100; ++i) {
-        auto d =rw(d1, d2, a, b);
+        auto d = rw(d1, d2, a, b);
         auto factors = factorize(d.u);
         auto dmax = 0;
-        for(const auto& [f, m] : factors) {
+        for (const auto& [f, m] : factors) {
             dmax = std::max(dmax, f.degree());
         }
-        if (dmax == 1) d.points(std::back_inserter(v));
+        if (dmax == 1) {
+            ++split;
+            expected_points += static_cast<std::size_t>(d.u.degree());
+            d.points(std::back_inserter(v));
+        }
     }
     // 1 つ以上は完全分解できている(分布が極端に偏っていない)
     OUCHI_REQUIRE_TRUE(split >= 2 && split <= 40);
